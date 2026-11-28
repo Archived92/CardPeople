@@ -122,11 +122,12 @@
 </div>
 
 <script>
+const SITE_URL = 'https://archived92.github.io/CardPeople';
 const COLLECTION_ADDRESS = 'EQD7cU-R2qCwWabTEqGQ_YuJ44-b1RKxvfH1keVM50jYhpk5';
 const TON_API_BASE = 'https://tonapi.io/v2';
 
 const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-  manifestUrl: window.location.origin + '/tonconnect-manifest.json',
+  manifestUrl: SITE_URL + '/tonconnect-manifest.json',
   uiPreferences: { theme: 'DARK' }
 });
 
