@@ -1,388 +1,214 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CardGirls — карточная игра на TON</title>
-<style>
-:root{
-  --bg:#0e1120; --surface:#171c30; --surface2:#20274a;
-  --line:#2c3357;
-  --text:#eef1fb; --muted:#9aa4c9;
-  --accent:#ffd166; --accent2:#8b7bff; --danger:#ff6b6b; --ok:#5dd39e;
-  --radius:14px; --pad:16px; --gap:12px; --content:1100px;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
-.wrap{max-width:var(--content);margin:0 auto;padding:0 var(--pad)}
-a{color:var(--accent)}
-h1,h2,h3{line-height:1.15;margin:0 0 .5em}
-h1{font-size:clamp(2.1rem,5vw,3.2rem)}
-h2{font-size:clamp(1.4rem,3vw,1.9rem)}
-h3{font-size:1.1rem}
-p{margin:.4em 0}
-.muted{color:var(--muted)}
-.site-header{position:sticky;top:0;z-index:5;background:rgba(14,17,32,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-.site-header .wrap{display:flex;align-items:center;gap:16px;padding-block:10px}
-.logo{font-weight:800;letter-spacing:.5px;font-size:1.1rem}
-.logo span{color:var(--accent)}
-nav{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}
-nav a{color:var(--muted);text-decoration:none;font-size:.95rem}
-nav a:hover,nav a:focus{color:var(--text)}
-.hero{padding:56px 0 40px}
-.hero .lead{font-size:1.12rem;max-width:660px;color:var(--muted)}
-.btn{display:inline-block;border:1px solid var(--line);background:var(--surface2);color:var(--text);
-  padding:10px 18px;border-radius:999px;font-size:1rem;cursor:pointer;font-family:inherit;
-  transition:transform .06s ease, background .15s;text-decoration:none}
-.btn:hover{transform:translateY(-1px)}
-.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.btn-accent{background:var(--accent);color:#221a00;border-color:var(--accent);font-weight:700}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-section{padding:38px 0;border-top:1px solid var(--line)}
-ol,ul{padding-left:1.3em}
-li{margin:.35em 0}
-.status{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--surface);
-  border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px}
-.status b{font-variant-numeric:tabular-nums}
-.hpval{color:var(--ok)}
-.hpval.low{color:var(--danger)}
-.field-label{margin:2px 0 6px;font-size:.85rem}
-.row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
-.slot{min-height:116px;border:2px dashed var(--line);border-radius:var(--radius);
-  display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.8rem;text-align:center}
-.slot.enemy{border-style:solid;border-color:var(--line)}
-.card{background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius);
-  padding:8px;display:flex;flex-direction:column;gap:3px;min-height:116px}
-.card .face{font-size:2rem;text-align:center;line-height:1.1}
-.card .nm{font-size:.78rem;font-weight:700;text-align:center}
-.card .stats{display:flex;justify-content:space-between;font-size:.85rem;margin-top:auto}
-.card .atk{color:var(--danger);font-weight:700}
-.card .hp{color:var(--ok);font-weight:700}
-.card .hp.low{color:var(--danger)}
-.card .ab{font-size:.68rem;color:var(--accent);text-align:center}
-.card.dead{opacity:.25;filter:grayscale(1)}
-.card.selected{outline:3px solid var(--accent);outline-offset:1px}
-.card.hand{cursor:pointer;transition:transform .08s ease}
-.card.hand:hover{transform:translateY(-4px)}
-.hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:var(--gap)}
-.controls{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-.log{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  padding:10px 14px;max-height:190px;overflow:auto;font-size:.85rem}
-.log div{padding:2px 0;border-bottom:1px dashed var(--line)}
-.log div:last-child{border-bottom:none}
-.verdict{font-size:1.3rem;font-weight:800;padding:14px 16px;border-radius:var(--radius);
-  margin-top:14px;display:none}
-.verdict.win{display:block;color:var(--ok);border:2px solid var(--ok)}
-.verdict.lose{display:block;color:var(--danger);border:2px solid var(--danger)}
-table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem}
-th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-th{background:var(--surface);color:var(--muted);font-weight:600}
-@media (max-width:640px){
-  .row{grid-template-columns:repeat(2,1fr)}
-  .hand{grid-template-columns:repeat(3,1fr)}
-  .slot,.card{min-height:100px}
-}
-@media print{
-  nav,.btn,section#game,.controls{display:none}
-  body{background:#fff;color:#000}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CardGirls</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #000;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+    .accent-yellow { color: #FFD700; }
+    #login-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+      text-align: center;
+    }
+    .logo { font-size: 42px; font-weight: 900; letter-spacing: 2px; margin-bottom: 8px; }
+    .logo .gems { color: #FFD700; }
+    .tagline { font-size: 14px; color: #888; margin-bottom: 48px; max-width: 280px; line-height: 1.5; }
+    #connect-btn {
+      background: linear-gradient(135deg, #FFD700, #FF69B4);
+      color: #000; border: none; padding: 16px 48px; border-radius: 12px;
+      font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; max-width: 320px;
+    }
+    #connect-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    #status { margin-top: 24px; font-size: 13px; color: #666; max-width: 320px; line-height: 1.5; }
+    #status.error { color: #ff4444; }
+    #status.success { color: #44ff44; }
+    #main-screen { display: none; padding-bottom: 80px; }
+    .header {
+      padding: 16px 20px; border-bottom: 1px solid #222;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .header .title { font-weight: 800; font-size: 18px; }
+    .header .wallet { font-size: 11px; color: #666; }
+    .tab-content { display: none; padding: 20px; }
+    .tab-content.active { display: block; }
+    .tab-content h2 { font-size: 22px; margin-bottom: 8px; }
+    .tab-content .sub { font-size: 13px; color: #666; margin-bottom: 24px; }
+    .placeholder-box {
+      background: #111; border: 1px solid #222; border-radius: 12px;
+      padding: 24px; text-align: center; color: #555; font-size: 14px; margin-bottom: 16px;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #0a0a0a; border-top: 1px solid #222;
+      display: flex; justify-content: space-around; padding: 8px 0 12px;
+    }
+    .nav-item {
+      background: none; border: none; color: #555; font-size: 10px;
+      text-align: center; cursor: pointer; padding: 4px 8px; flex: 1;
+    }
+    .nav-item .icon { font-size: 20px; display: block; margin-bottom: 2px; }
+    .nav-item.active { color: #FFD700; }
+  </style>
 </head>
 <body>
-<header class="site-header">
-  <div class="wrap">
-    <div class="logo">Card<span>Girls</span></div>
-    <nav>
-      <a href="#how">Как играть</a>
-      <a href="#game">Играть</a>
-      <a href="#nft">NFT на TON</a>
-    </nav>
+
+<div id="login-screen">
+  <div class="logo">Card<span class="gems">Girls</span></div>
+  <div class="tagline">Твоя карточка — твой ключ.<br>Твоя история — твоя игра.</div>
+  <button id="connect-btn">Подключить кошелёк</button>
+  <div id="status">Проверяем доступ…</div>
+</div>
+
+<div id="main-screen">
+  <div class="header">
+    <div class="title">Card<span class="accent-yellow">Girls</span></div>
+    <div class="wallet" id="wallet-display">—</div>
   </div>
-</header>
-<main>
-  <section class="hero wrap" style="border-top:none">
-    <h1>CardGirls</h1>
-    <p class="lead">Прототип карточной игры по мотивам NFT-коллекции Telegram Game CardGirls: выставляй Girl card на поле и обнуляй HP героя соперника. Колода демо — из 16 карт-заглушек; дальше на её место встанут Girl card из коллекции на блокчейне TON.</p>
-    <p><a class="btn btn-accent" href="#game">Играть прямо сейчас</a></p>
-  </section>
 
-  <section id="how">
-    <div class="wrap">
-      <h2>Как играть</h2>
-      <ol>
-        <li>У каждого героя по 30 HP. Ваш герой — «Вы», соперник — бот.</li>
-        <li>За ход можно выставить до 2 карточек из руки на пустые слоты поля (всего 4 слота).</li>
-        <li>Нажмите «В атаку!» — ваши карточки бьют по полю соперника, а если оно пусто — по его герою.</li>
-        <li>Затем соперник выставляет свои карты и атакует тем же способом. После этого вам приходит новая карта.</li>
-        <li>Способности: 🛡 Щит — гасит первый полученный удар; 🔥 Хайп — первая атака +2 к урону; 💚 Пиар — при выходе лечит героя на 2 HP; 🧲 Тягач — пока жив, враги обязаны бить его первым.</li>
-        <li>Победа — когда HP героя соперника падает до нуля. Поражение — когда до нуля падает ваше.</li>
-      </ol>
-      <p class="muted">Это стартовые правила прототипа: балансы, способности и колоду легко менять в коде.</p>
-    </div>
-  </section>
+  <div id="tab-profile" class="tab-content active">
+    <h2>Профиль</h2>
+    <div class="sub">Твоя коллекция и достижения</div>
+    <div class="placeholder-box">Здесь будет твоя коллекция карточек</div>
+    <div class="placeholder-box">Скиллы и достижения — скоро</div>
+  </div>
 
-  <section id="game">
-    <div class="wrap">
-      <h2>Бой</h2>
-      <div class="status">
-        <span>Вы: <b id="hpP" class="hpval">30</b> HP</span>
-        <span>Соперник: <b id="hpA" class="hpval">30</b> HP</span>
-        <span>Ход <b id="turnNo">1</b></span>
-        <span id="phaseMsg" class="muted">Ваш ход</span>
-      </div>
-      <p class="field-label muted">Поле соперника</p>
-      <div class="row" id="enemyField"></div>
-      <p class="field-label muted">Ваше поле</p>
-      <div class="row" id="playerField"></div>
-      <p class="field-label muted">Ваша рука — клик по карте ставит её на свободный слот</p>
-      <div class="hand" id="hand"></div>
-      <div class="controls">
-        <button class="btn btn-accent" id="attackBtn">В атаку!</button>
-        <button class="btn" id="skipBtn">Пропустить ход</button>
-        <button class="btn" id="restartBtn">Новая игра</button>
-      </div>
-      <h3>Журнал боя</h3>
-      <div class="log" id="log" aria-live="polite"></div>
-      <div class="verdict" id="verdict"></div>
-    </div>
-  </section>
+  <div id="tab-farm" class="tab-content">
+    <h2>Фарм</h2>
+    <div class="sub">Жми Start каждые 12 часов</div>
+    <div class="placeholder-box">Ячейки для фарма NFT<br><small>+3% за карточку (макс. 5)</small></div>
+    <div class="placeholder-box">Поинты в минуту: —</div>
+  </div>
 
-  <section id="nft">
-    <div class="wrap">
-      <h2>Коллекция CardGirls на TON — фундамент игры</h2>
-      <p>Игра строится вокруг коллекции <b>Telegram Game CardGirls</b>. Данные проверены по блокчейну через TonAPI:</p>
-      <ul>
-        <li>Адрес коллекции: <code>EQD7cU-R2qCwWabTEqGQ_YuJ44-b1RKxvfH1keVM50jYhpk5</code></li>
-        <li>Выпущено карточек: <b>1508</b>; владельцев — 597; флор 0.5 TON, объём торгов 1.9K TON (по данным Getgems на момент анализа).</li>
-        <li>Механика уже заявлена в описании коллекции: каждая NFT даёт <b>+3% к накоплению поинтов</b>, пяти карточек достаточно для аккаунта; NFT — ваш ключ и аватар. Игра <b>Sakura</b> анонсирована в описании.</li>
-      </ul>
-      <h3>Как коллекция встроится в игру — четыре шага</h3>
-      <ol>
-        <li><b>TonConnect.</b> Кнопка «Connect TON Wallet»: пользователь подключает Tonkeeper / MyTonWallet / Telegram Wallet, сайт получает его адрес.</li>
-        <li><b>Проверка владения.</b> Серверный запрос к TonAPI по адресу кошелька: есть ли NFT коллекции CardGirls. Хотя бы одна — вход в игру и аватар профиля.</li>
-        <li><b>Маппинг.</b> Каждая Girl card превращается в игровую карту: номер карточки → статы, изображение → портрет на карте и аватар.</li>
-        <li><b>Фарм.</b> Перевод NFT на адрес проекта ускоряет накопление поинтов (+3% за карточку по формуле из описания коллекции). Позже поинты конвертируются в токен на TON.</li>
-      </ol>
-      <p><button class="btn" id="tonBtn">Connect TON Wallet (заглушка)</button> <span class="muted" id="tonMsg"></span></p>
-      <p class="muted">Кнопка пока не подключена к блокчейну — это разметка под TonConnect UI. Выпуск токена и аирдроп — следующий этап; перед ним стоит проверить юридическую сторону с профильным юристом.</p>
-    </div>
-  </section>
-</main>
-<footer>
-  <div class="wrap muted" style="padding:24px 16px 40px">CardGirls — прототип игры по мотивам коллекции Telegram Game CardGirls. Демо-карты — заглушки, не связанные с NFT.</div>
-</footer>
+  <div id="tab-games" class="tab-content">
+    <h2>Мини-игры</h2>
+    <div class="sub">5 игр в день на поинты</div>
+    <div class="placeholder-box">Камень-ножницы-бумага</div>
+    <div class="placeholder-box">Задания с подпиской на каналы</div>
+  </div>
+
+  <div id="tab-guarant" class="tab-content">
+    <h2>Гарант Gems</h2>
+    <div class="sub">Обмен NFT на NFT внутри экосистемы</div>
+    <div class="placeholder-box">Свободный рынок — скоро</div>
+  </div>
+
+  <div id="tab-comics" class="tab-content">
+    <h2>Комиксы</h2>
+    <div class="sub">Читай — получай достижения</div>
+    <div class="placeholder-box">Аниме-комиксы CardGirls</div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" data-tab="profile"><span class="icon">👤</span>Профиль</button>
+    <button class="nav-item" data-tab="farm"><span class="icon">⚡</span>Фарм</button>
+    <button class="nav-item" data-tab="games"><span class="icon">🎮</span>Игры</button>
+    <button class="nav-item" data-tab="guarant"><span class="icon">💎</span>Гарант</button>
+    <button class="nav-item" data-tab="comics"><span class="icon">📖</span>Комиксы</button>
+  </div>
+</div>
+
 <script>
-'use strict';
-const COLLECTION = {
-  name: 'Telegram Game CardGirls',
-  address: 'EQD7cU-R2qCwWabTEqGQ_YuJ44-b1RKxvfH1keVM50jYhpk5',
-  addrRaw: '0:fb714f91daa0b059a6d312a190fd8b89e38f9bd512b1bdf1f591e54ce748d886',
-  itemsMinted: 1508,
-  bonusPerNftPct: 3
-};
-const AB = {
-  shield:{icon:'🛡',name:'Щит'},
-  rage:{icon:'🔥',name:'Хайп'},
-  heal:{icon:'💚',name:'Пиар'},
-  taunt:{icon:'🧲',name:'Тягач'}
-};
-const DECK_DEF = [
-  ['Тимон Кофевар','☕',3,4,'heal'],
-  ['Барбара Шторм','🌩️',5,3,'rage'],
-  ['Дед Пыхтун','👴',2,7,'shield'],
-  ['Люся Молния','⚡',4,3,'rage'],
-  ['Капитан Кашалот','🐋',4,5,'taunt'],
-  ['Мила Пирожок','🥟',2,5,'heal'],
-  ['Гоша Танкист','🚜',5,6,'taunt'],
-  ['Зина Электрик','🔌',3,3,'rage'],
-  ['Кот Батон','🐱',2,2,'shield'],
-  ['Профессор Кекс','🎂',3,4,'heal'],
-  ['Лесоруб Гриша','🪓',5,2,'rage'],
-  ['Нина Ниндзя','🥷',4,3,'shield'],
-  ['Фёдор Фонарь','🔦',2,6,'taunt'],
-  ['Рита Ракета','🚀',5,4,'rage'],
-  ['Полкан','🐶',4,5,'taunt'],
-  ['Клара Клавиатура','⌨️',3,4,'heal']
-].map(function(r){return {id:r[0],n:r[0],e:r[1],a:r[2],h:r[3],ab:r[4]};});
+const COLLECTION_ADDRESS = 'EQD7cU-R2qCwWabTEqGQ_YuJ44-b1RKxvfH1keVM50jYhpk5';
+const TON_API_BASE = 'https://tonapi.io/v2';
 
-const HERO_HP=30, FIELD=4, HAND_MAX=6, PLAY_PER_TURN=2;
-let S=null, uidSeq=0, logs=[];
-
-function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function mk(def){return {uid:++uidSeq,def:def,a:def.a,h:def.h,hp:def.h,ab:def.ab,
-  shieldOn:def.ab==='shield',rageOn:def.ab==='rage'};}
-function drawP(){if(!S.deckP.length)S.deckP=shuffle(DECK_DEF.slice()).map(mk);
-  if(S.hand.length<HAND_MAX)S.hand.push(S.deckP.pop());}
-function drawA(){if(!S.deckA.length)S.deckA=shuffle(DECK_DEF.slice()).map(mk);
-  if(S.aiHand.length<HAND_MAX)S.aiHand.push(S.deckA.pop());}
-function log(msg){logs.push(msg);if(logs.length>80)logs=logs.slice(-80);}
-
-function newGame(){
-  S={hpP:HERO_HP,hpA:HERO_HP,
-     fieldP:[null,null,null,null],fieldA:[null,null,null,null],
-     hand:[],aiHand:[],
-     deckP:shuffle(DECK_DEF.slice()).map(mk),deckA:shuffle(DECK_DEF.slice()).map(mk),
-     turn:1,played:0,over:null};
-  for(var i=0;i<4;i++){S.hand.push(S.deckP.pop());S.aiHand.push(S.deckA.pop());}
-  logs=[];
-  log('Бой начался! Ход 1 — ваш.');
-  render();
-}
-
-function playFromHand(uid){
-  if(!S||S.over)return;
-  if(S.played>=PLAY_PER_TURN){log('За ход можно выставить не больше '+PLAY_PER_TURN+' карт.');render();return;}
-  var idx=S.fieldP.findIndex(function(s){return !s;});
-  if(idx<0){log('Нет свободных слотов на вашем поле.');render();return;}
-  var i=S.hand.findIndex(function(c){return c.uid===uid;});
-  if(i<0)return;
-  var c=S.hand.splice(i,1)[0];
-  S.fieldP[idx]=c;S.played++;
-  if(c.ab==='heal'&&S.hpP<HERO_HP){S.hpP=Math.min(HERO_HP,S.hpP+2);
-    log(c.def.n+' выходит к толпе болельщиков: ваш герой +2 HP.');}
-  log('Вы выставили '+c.def.n+' ('+c.a+'/'+c.h+')'+(c.ab?' · '+AB[c.ab].name:'')+'.');
-  render();
-}
-
-function doAttack(side){
-  var atkF=side==='P'?S.fieldP:S.fieldA;
-  var defF=side==='P'?S.fieldA:S.fieldP;
-  var who=side==='P'?'Вы':'Соперник';
-  var list=atkF.slice();
-  for(var k=0;k<list.length;k++){
-    var c=list[k];
-    if(!c)continue;
-    var dmg=c.a;
-    if(c.ab==='rage'&&c.rageOn){dmg+=2;c.rageOn=false;}
-    var alive=defF.filter(function(x){return x;});
-    var target=null;
-    if(alive.length){
-      var t=null;
-      for(var q=0;q<alive.length;q++){if(alive[q].ab==='taunt'){t=alive[q];break;}}
-      target=t||alive[Math.floor(Math.random()*alive.length)];
-    }
-    if(!target){
-      if(side==='P'){S.hpA-=dmg;log(who+': '+c.def.n+' бьёт героя соперника на '+dmg+'.');}
-      else{S.hpP-=dmg;log(who+': '+c.def.n+' бьёт вашего героя на '+dmg+'.');}
-    }else{
-      var ti=defF.indexOf(target);
-      if(target.ab==='shield'&&target.shieldOn){
-        target.shieldOn=false;
-        log(who+': '+c.def.n+' атакует «'+target.def.n+'» — щит поглотил удар.');
-      }else{
-        target.hp-=dmg;
-        log(who+': '+c.def.n+' бьёт «'+target.def.n+'» на '+dmg+'.');
-        if(target.hp<=0){log('«'+target.def.n+'» выбывает с поля!');defF[ti]=null;}
-      }
-    }
-    if(S.hpA<=0||S.hpP<=0)break;
-  }
-  if(S.hpA<=0)S.over='win';
-  else if(S.hpP<=0)S.over='lose';
-}
-
-function aiTurn(){
-  if(!S||S.over)return;
-  log('— Ход соперника —');
-  var played=0;
-  while(played<PLAY_PER_TURN&&S.aiHand.length&&S.fieldA.some(function(s){return !s;})){
-    var free=[];
-    for(var i=0;i<S.fieldA.length;i++){if(!S.fieldA[i])free.push(i);}
-    var ei=free[Math.floor(Math.random()*free.length)];
-    var ci=Math.floor(Math.random()*S.aiHand.length);
-    var c=S.aiHand.splice(ci,1)[0];
-    S.fieldA[ei]=c;played++;
-    if(c.ab==='heal'&&S.hpA<HERO_HP){S.hpA=Math.min(HERO_HP,S.hpA+2);}
-    log('Соперник выставил '+c.def.n+' ('+c.a+'/'+c.h+')'+(c.ab?' · '+AB[c.ab].name:'')+'.');
-  }
-  doAttack('A');
-  if(S.over){render();return;}
-  S.turn++;S.played=0;
-  drawP();drawA();
-  log('Ход '+S.turn+' — ваш.');
-  render();
-}
-
-function playerAttack(){if(!S||S.over)return;doAttack('P');if(S.over){render();return;}aiTurn();}
-function playerSkip(){if(!S||S.over)return;log('Вы пропустили ход без атаки.');aiTurn();}
-
-function cardHTML(c,extra){
-  var low=c.hp<=Math.max(1,Math.ceil(c.h/3))?' low':'';
-  var ab=c.ab?AB[c.ab]:null;
-  return '<div class="card '+(extra||'')+'" data-uid="'+c.uid+'" role="button" tabindex="0" '+
-    'aria-label="'+c.def.n+', атака '+c.a+', здоровье '+c.hp+' из '+c.h+'">'+
-    '<div class="face">'+c.def.e+'</div>'+
-    '<div class="nm">'+c.def.n+'</div>'+
-    '<div class="stats"><span class="atk">'+c.a+'</span><span class="hp'+low+'">'+c.hp+'/'+c.h+'</span></div>'+
-    (ab?'<div class="ab">'+ab.icon+' '+ab.name+'</div>':'<div class="ab">&nbsp;</div>')+
-    '</div>';
-}
-
-function render(){
-  if(!S)return;
-  var hpP=document.getElementById('hpP'),hpA=document.getElementById('hpA');
-  hpP.textContent=Math.max(0,S.hpP);hpA.textContent=Math.max(0,S.hpA);
-  hpP.className='hpval'+(S.hpP<=10?' low':'');
-  hpA.className='hpval'+(S.hpA<=10?' low':'');
-  document.getElementById('turnNo').textContent=S.turn;
-
-  var phaseMsg=document.getElementById('phaseMsg');
-  var verdict=document.getElementById('verdict');
-  if(S.over==='win'){phaseMsg.textContent='Победа!';verdict.className='verdict win';
-    verdict.textContent='🏆 Победа! Соперник повержен на ходу '+S.turn+'.';}
-  else if(S.over==='lose'){phaseMsg.textContent='Поражение';verdict.className='verdict lose';
-    verdict.textContent='💀 Поражение. Попробуйте другую раскладку — новая игра сбросит всё.';}
-  else{phaseMsg.textContent='Ваш ход: можно выставить '+(PLAY_PER_TURN-S.played)+' карт(ы) и атаковать.';
-    verdict.className='verdict';}
-
-  function fill(id,field,enemy){
-    var el=document.getElementById(id),html='';
-    for(var i=0;i<FIELD;i++){
-      var c=field[i];
-      if(c){html+=cardHTML(c,enemy?'':'');}
-      else{html+='<div class="slot'+(enemy?' enemy':'')+'">'+(enemy?'— пусто —':'свободный слот')+'</div>';}
-    }
-    el.innerHTML=html;
-  }
-  fill('enemyField',S.fieldA,true);
-  fill('playerField',S.fieldP,false);
-
-  var hand=document.getElementById('hand');
-  if(S.hand.length){
-    var h='';
-    for(var j=0;j<S.hand.length;j++){h+=cardHTML(S.hand[j],'hand');}
-    hand.innerHTML=h;
-  }else{hand.innerHTML='<p class="muted" style="grid-column:1/-1">Рука пуста.</p>';}
-
-  var lg=document.getElementById('log');
-  var out='';
-  for(var m=Math.max(0,logs.length-30);m<logs.length;m++){out+='<div>'+logs[m]+'</div>';}
-  lg.innerHTML=out;
-  lg.scrollTop=lg.scrollHeight;
-
-  document.getElementById('attackBtn').disabled=!!S.over;
-  document.getElementById('skipBtn').disabled=!!S.over;
-}
-
-document.addEventListener('click',function(ev){
-  var card=ev.target.closest('.card.hand');
-  if(card){playFromHand(parseInt(card.getAttribute('data-uid'),10));}
+const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+  manifestUrl: window.location.origin + '/tonconnect-manifest.json',
+  uiPreferences: { theme: 'DARK' }
 });
-document.addEventListener('keydown',function(ev){
-  if(ev.key!=='Enter'&&ev.key!==' ')return;
-  var card=ev.target.closest&&ev.target.closest('.card.hand');
-  if(card){ev.preventDefault();playFromHand(parseInt(card.getAttribute('data-uid'),10));}
+
+async function checkNFTOwnership(walletAddress) {
+  const url = `${TON_API_BASE}/accounts/${walletAddress}/nfts?collection=${COLLECTION_ADDRESS}&limit=10`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('TON API error');
+  const data = await res.json();
+  const count = (data.nft_items || []).length;
+  return { hasNFT: count > 0, count };
+}
+
+const loginScreen = document.getElementById('login-screen');
+const mainScreen = document.getElementById('main-screen');
+const statusEl = document.getElementById('status');
+const connectBtn = document.getElementById('connect-btn');
+const walletDisplay = document.getElementById('wallet-display');
+
+function showStatus(text, type = '') {
+  statusEl.textContent = text;
+  statusEl.className = type;
+}
+function shortAddress(addr) {
+  return addr.slice(0, 6) + '…' + addr.slice(-4);
+}
+
+tonConnectUI.onStatusChange(async (wallet) => {
+  if (!wallet) {
+    loginScreen.style.display = 'flex';
+    mainScreen.style.display = 'none';
+    connectBtn.disabled = false;
+    connectBtn.textContent = 'Подключить кошелёк';
+    showStatus('Кошелёк не подключён');
+    return;
+  }
+  const address = wallet.account.address;
+  walletDisplay.textContent = shortAddress(address);
+  loginScreen.style.display = 'flex';
+  mainScreen.style.display = 'none';
+  connectBtn.disabled = true;
+  showStatus('Проверяем карточки…');
+  try {
+    const { hasNFT, count } = await checkNFTOwnership(address);
+    if (hasNFT) {
+      showStatus(`Добро пожаловать! Карточек: ${count}`, 'success');
+      setTimeout(() => {
+        loginScreen.style.display = 'none';
+        mainScreen.style.display = 'block';
+      }, 600);
+    } else {
+      showStatus('Нужен ключ. У тебя нет карточки CardGirls. Приобрети NFT на GetGems и попробуй снова.', 'error');
+      connectBtn.disabled = false;
+      connectBtn.textContent = 'Подключить другой кошелёк';
+    }
+  } catch (err) {
+    console.error(err);
+    showStatus('Ошибка проверки. Попробуй позже.', 'error');
+    connectBtn.disabled = false;
+  }
 });
-document.getElementById('attackBtn').addEventListener('click',playerAttack);
-document.getElementById('skipBtn').addEventListener('click',playerSkip);
-document.getElementById('restartBtn').addEventListener('click',newGame);
-document.getElementById('tonBtn').addEventListener('click',function(){
-  document.getElementById('tonMsg').textContent=
-    'Коллекция ' + COLLECTION.name + ' распознана (' + COLLECTION.itemsMinted + ' карточек). Здесь появится TonConnect UI — блокчейн пока не подключён.';
+
+connectBtn.addEventListener('click', async () => {
+  try {
+    await tonConnectUI.openModal();
+  } catch (e) {
+    console.error(e);
+    showStatus('Не удалось открыть окно кошелька', 'error');
+  }
 });
-newGame();
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+if (window.Telegram?.WebApp) {
+  window.Telegram.WebApp.expand();
+}
 </script>
 </body>
 </html>
