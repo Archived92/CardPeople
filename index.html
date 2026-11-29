@@ -1,10 +1,3 @@
-Готово. Теперь про шкалу, которую просил посчитать: взял геометрическую прогрессию — от +5% (самый дешёвый, Chill Flames) до +1000% (Plush Pepes), каждый следующий по рангу floor-цены растёт на одинаковый множитель. Почему именно так: линейная шкала (5, 26, 47…) была бы нечестной — подарок за \$150 отличался бы от подарка за \$3 всего в 3 раза, а за \$6500 — всего в 30 раз. Геометрия даёт плавный рост по всему диапазону цен: Chill Flames +5%, Snoop Doggs +15%, Diamond Rings +105%, Durov's Caps +798%, Plush Pepes +1000%. Веса лежат в конфиге построчно — поменяешь любую цифру в одной строке, без перелопачивания кода. Общий бонус от всех подарков капается на 1000%.
-
-Пятое правило учёл: ячейки CardGirls — максимум 5, подарков — сколько угодно, каждый перевод добавляет свой процент. Подарок после перевода закрепляется за твоей карточкой CardGirls (маленькие иконки на ячейке). Реферальное правило «вошёл и подтвердил карточку» — в код комментарии заложил, настоящий учёт пойдёт через бота. Адрес приёма вписан.
-
-Полный `index.html` v5:
-
-```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -79,7 +72,6 @@
     .week-row { display: flex; gap: 6px; margin-top: 10px; }
     .week-dot { flex: 1; height: 26px; border-radius: 6px; background: #1a1a1a; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #555; }
     .week-dot.on { background: linear-gradient(135deg, #FFD700, #FF69B4); color: #000; font-weight: 800; }
-    /* ---------- FARM ---------- */
     .farm-cells { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
     .farm-cell { background: #111; border: 1px dashed #333; border-radius: 12px; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; color: #444; text-align: center; padding: 10px; gap: 4px; position: relative; }
     .farm-cell.active { border: 1px solid #FFD700; color: #FFD700; animation: pulse 2.5s infinite; }
@@ -111,7 +103,21 @@
     .rps-choices button { flex: 1; background: #161616; border: 1px solid #2a2a2a; color: #fff; font-size: 28px; padding: 14px 0; border-radius: 12px; cursor: pointer; }
     #rps-result { margin-top: 14px; font-size: 14px; text-align: center; min-height: 20px; color: #ccc; }
     #rps-counter { font-size: 12px; color: #666; margin-top: 8px; text-align: center; }
-    /* ---------- GIFT CATALOG MODAL ---------- */
+    .shelf { display: flex; gap: 12px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: none; }
+    .shelf::-webkit-scrollbar { display: none; }
+    .comic-cover-big { width: 128px; height: 182px; border-radius: 12px; flex-shrink: 0; position: relative; display: flex; align-items: flex-end; padding: 10px; cursor: pointer; font-size: 40px; }
+    .comic-cover-big .cc-title { position: absolute; bottom: 8px; left: 10px; right: 10px; font-size: 11px; font-weight: 700; line-height: 1.3; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+    .cc-new { position: absolute; top: 8px; right: 8px; background: #FF3B30; color: #fff; font-size: 9px; font-weight: 800; padding: 3px 7px; border-radius: 8px; }
+    .cc-lock { position: absolute; top: 8px; left: 8px; font-size: 14px; opacity: .7; }
+    #reader { position: fixed; inset: 0; background: #000; z-index: 30; display: none; flex-direction: column; }
+    #reader.open { display: flex; }
+    .reader-head { padding: 14px 20px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #000; }
+    .reader-body { flex: 1; overflow-y: auto; padding: 20px; font-size: 15px; line-height: 1.7; color: #ddd; }
+    .reader-body h4 { font-size: 18px; margin-bottom: 14px; color: #FFD700; }
+    .reader-body p { margin-bottom: 12px; }
+    .reader-foot { padding: 14px 20px; border-top: 1px solid #222; }
+    #finish-read { width: 100%; padding: 15px; border: none; border-radius: 12px; background: linear-gradient(135deg, #FFD700, #FF69B4); color: #000; font-size: 15px; font-weight: 800; cursor: pointer; }
+    #finish-read:disabled { opacity: .4; cursor: not-allowed; }
     #gift-modal { position: fixed; inset: 0; background: rgba(0,0,0,.9); z-index: 50; display: none; flex-direction: column; }
     #gift-modal.open { display: flex; }
     .gm-head { padding: 16px 20px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; }
@@ -123,7 +129,6 @@
     .gm-row .gr-floor { font-size: 11px; color: #666; margin-top: 2px; }
     .gm-row .gr-bonus { font-size: 13px; font-weight: 800; color: #FFD700; min-width: 52px; text-align: right; }
     .gm-buy { border: none; border-radius: 9px; padding: 8px 10px; font-size: 11px; font-weight: 700; cursor: pointer; background: #1e1e1e; color: #FFD700; text-decoration: none; }
-    /* ---------- NAV / TOAST ---------- */
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0a0a0a; border-top: 1px solid #222; display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 10; }
     .nav-item { background: none; border: none; color: #555; font-size: 10px; text-align: center; cursor: pointer; padding: 4px 8px; flex: 1; }
     .nav-item .icon { font-size: 20px; display: block; margin-bottom: 2px; }
@@ -136,19 +141,19 @@
 
 <div id="login-screen">
   <div class="age-badge">18+</div>
-  <div class="logo">Card<span class="gems">Gems</span></div>
+  <div class="logo">Карточка<span class="gems">Драгоценности</span></div>
   <div class="tagline">Твоя карточка — твой ключ.<br>Твоя история — твоя игра.</div>
   <label id="age-check"><input type="checkbox" id="age-checkbox"> Мне есть 18 лет — согласен с правилами игры</label>
-  <button id="connect-btn" disabled>Подключить кошелёк</button>
+  <button id="connect-btn" отключен>Подключить кошелёк</button>
   <button id="demo-btn">Посмотреть, как это работает</button>
-  <div id="status">Игра связана с NFT-коллекцией. Покупка и владение карточками доступны только совершеннолетним.</div>
+  <div id="status">Игра связана с NFT-коллекцией. Покупка и использование карточек доступны только совсем летом.</div>
 </div>
 
 <div id="main-screen">
   <div class="header">
     <div class="brand-col">
-      <span class="beta-badge">BETA</span>
-      <div class="title">Card<span class="accent-yellow">Gems</span></div>
+      <span class="beta-badge">БЕТА</span>
+      <div class="title">Карточка<span class="accent-yellow">Драгоценные камни</span></div>
     </div>
     <div class="wallet-row">
       <div class="points-chip" id="points-chip">—</div>
@@ -157,7 +162,6 @@
     </div>
   </div>
 
-  <!-- PROFILE -->
   <div id="tab-profile" class="tab-content active">
     <div id="demo-profile" class="demo-strip" style="display:none;">Демо-режим: данные показаны для примера. Подключи кошелёк с карточкой CardGirls, чтобы играть.</div>
     <div class="card">
@@ -168,7 +172,7 @@
       <h3>Коллекция CardGirls</h3>
       <p id="collection-sub">Загружаем твои карточки…</p>
       <div class="nft-stats">
-        <div class="stat"><b id="stat-count">—</b>карточек</div>
+        <div class="stat"><b id="stat-count">—</b>картооборот</div>
         <div class="stat"><b id="stat-bonus">+0%</b>к фарму</div>
         <div class="stat"><b>1508</b>выпущено</div>
       </div>
@@ -181,14 +185,14 @@
         <div class="stat-box"><b id="st-streak">1</b><span>стрик 🔥</span></div>
         <div class="stat-box"><b id="st-farm">0</b><span>фарм-сессий</span></div>
         <div class="stat-box"><b id="st-rps-wins">0</b><span>побед в КНБ</span></div>
-        <div class="stat-box"><b id="st-points">0</b><span>поинтов всего</span></div>
+        <div class="stat-box"><b id="st-points">0</b><span>Всего баллов</span></div>
         <div class="stat-box"><b id="st-gifts">0</b><span>подарков</span></div>
       </div>
       <div class="week-row" id="week-row"></div>
     </div>
     <div class="card">
       <h3>Приглашай друзей</h3>
-      <p>Рефералом становится тот, кто зашёл по твоей ссылке и подтвердил вход карточкой CardGirls. За каждого: <b style="color:#FFD700">+2% к фарм-скорости</b> (до 10).</p>
+      <p>Рефералом становится тот, кто зашёл по Твоей ссылке и подтвердил вход карточкой CardGirls. За каждого: <b style="color:#FFD700">+2% к фарм-скорости</b> (до 10 друзей).</p>
       <div class="ref-box">
         <div class="ref-link" id="ref-link">создаётся…</div>
         <button class="ref-copy" id="ref-copy">Копировать</button>
@@ -202,72 +206,72 @@
       <h3>Скиллы и достижения</h3>
       <div class="ach-grid" id="ach-grid"></div>
     </div>
-    <div class="footer-note">By Telegram Game CardGirls</div>
+    <div class="footer-note">От Telegram Game CardGirls</div>
   </div>
 
-  <!-- FARM -->
   <div id="tab-farm" class="tab-content">
     <h2>Фарм</h2>
-    <div class="sub">Жми Start каждые 12 часов</div>
+    <div class="sub">Жми начало работы в 12 часов</div>
     <div class="card">
-      <h3>⚡ Карточки CardGirls</h3>
-      <p>Каждая карточка — ячейка фарма: <b style="color:#FFD700">+3%</b>. Подарки, переведённые на адрес проекта, закрепляются за карточками и добавляют свой процент.</p>
+      <h3>⚡ Карочки CardGirls</h3>
+      <p>Каждая карточка — ячейка фарма: <b style="color:#FFD700">+3%</b>. Подарки, переведённые на адрес проекта, фиксируются за карточками и включают свой процент.</p>
       <div class="farm-cells" id="cg-cells"></div>
       <button id="farm-btn">START</button>
       <div id="farm-timer">Загрузка…</div>
       <div class="farm-rate">Скорость: <b id="farm-rate">—</b> поинтов/мин · бонусы: <b id="bonus-detail">—</b></div>
     </div>
     <div class="card">
-      <h3>🎁 Подарки · усиление фарма</h3>
-      <p>Переведи подарок со своего кошелька на адрес проекта — ячейка активируется, подарок закрепится за карточкой.</p>
+      <h3>🎁 Подарки · сельскохозяйственная фарма</h3>
+      <p>Переведи подарок со своего кошелька на адрес проекта — ячейка активируется, подарок закрепится на Твоей карточке CardGirls.</p>
       <div class="gift-own" id="gift-own"></div>
       <div class="gift-installed" id="gift-installed"></div>
       <button id="gift-add">+ Добавить подарок · каталог коллекций</button>
       <div class="burn-row">Адрес проекта: <b id="burn-addr"></b></div>
     </div>
-    <div class="footer-note">By Telegram Game CardGirls</div>
+    <div class="footer-note">От Telegram Game CardGirls</div>
   </div>
 
-  <!-- GAMES -->
   <div id="tab-games" class="tab-content">
     <h2>Мини-игры</h2>
     <div class="sub">5 игр в день на поинты</div>
     <div class="card">
       <h3>Камень · Ножницы · Бумага</h3>
-      <p>Победа <b style="color:#FFD700">+10</b>, ничья <b style="color:#FFD700">+3</b>.</p>
+      <p>Побеждай ИИ — забирай поинты. Победа <b style="color:#FFD700">+10</b>, ничья <b style="color:#FFD700">+3</b>.</p>
       <div class="rps-choices">
         <button data-chose="rock">✊</button>
         <button data-chose="paper">✋</button>
         <button data-chose="scissors">✌️</button>
       </div>
       <div id="rps-result"></div>
-      <div id="rps-counter">Игр сегодня: 0 из 5</div>
+      <div id="rps-counter">Игры сегодня: 0 из 5</div>
     </div>
     <div class="card">
       <h3>Задания с подпиской на каналы</h3>
-      <p>Скоро: выполняй задания — получай поинты.</p>
+      <p>Скоро: выполнишь задание — получи поинты.</p>
     </div>
-    <div class="footer-note">By Telegram Game CardGirls</div>
+    <div class="footer-note">От Telegram Game CardGirls</div>
   </div>
 
-  <!-- GUARANT -->
   <div id="tab-guarant" class="tab-content">
-    <h2>Гарант Gems</h2>
+    <h2> Гарантированные драгоценные камни</h2>
     <div class="sub">Обмен NFT на NFT внутри экосистемы</div>
     <div class="card">
       <h3>Свободный рынок CardGirls</h3>
-      <p>Обменяй карточки напрямую с другими держателями — без посредников. Гарант удерживает TON до подтверждения передачи обеими сторонами.</p>
+      <p>Обменяй карты напрямую с другими держателями — без посредников. Гарант удерживает TON до подтверждения передачи обеими надежностью. Запуск — после холодного старта фарма.</p>
     </div>
-    <div class="card soon">Место под первый орден — скоро 💎</div>
-    <div class="footer-note">By Telegram Game CardGirls</div>
+    <div class="cardскоро">Место под первый орден — скоро 💎</div>
+    <div class="footer-note">От Telegram Game CardGirls</div>
   </div>
 
-  <!-- COMICS -->
   <div id="tab-comics" class="tab-content">
     <h2>Комиксы</h2>
     <div class="sub">Читай — получай достижения</div>
     <div class="shelf" id="comic-shelf"></div>
-    <div class="footer-note">By Telegram Game CardGirls</div>
+    <div class="card">
+      <h3>О стране Сакура</h3>
+      <p>Девушки из альтернативной реальности, где уникальная карта — осколок чужой судьбы. Читай главу, собирая контекстную коллекцию CardGirls и открывая достижения.</p>
+    </div>
+    <div class="footer-note">От Telegram Game CardGirls</div>
   </div>
 
   <div id="reader">
@@ -281,7 +285,6 @@
     </div>
   </div>
 
-  <!-- GIFT CATALOG MODAL -->
   <div id="gift-modal">
     <div class="gm-head">
       <div class="title">Каталог подарков</div>
@@ -294,7 +297,7 @@
     <button class="nav-item active" data-tab="profile"><span class="icon">👤</span>Профиль</button>
     <button class="nav-item" data-tab="farm"><span class="icon">⚡</span>Фарм</button>
     <button class="nav-item" data-tab="games"><span class="icon">🎮</span>Игры</button>
-    <button class="nav-item" data-tab="guarant"><span class="icon">💎</span>Гарант</button>
+    <button class="nav-item" data-tab="guarant"><span class="icon">💎</span> Гарант</button>
     <button class="nav-item" data-tab="comics"><span class="icon">📖</span>Комиксы</button>
   </div>
 
@@ -310,66 +313,63 @@ const COLLECTION_URL = 'https://getgems.io/girls-game';
 const TON_API_BASE = 'https://tonapi.io/v2';
 const BURN_ADDRESS = 'UQCptdQlbLP2jO-MLEdoJi-jaigjRSrhK9REV2b7sFhqQ8QP';
 
-/* ==================== КАТАЛОГ ПОДАРКОВ (48 из 126) ====================
-   Шкала: геометрическая прогрессия 5% → 1000% по рангу floor-цены.
-   Бонус одного подарка = bonus его коллекции. Общий кап 1000%.
-   Вес любой коллекции правится в одной строке. */
+/* ==== КАТАЛОГ ПОДАРКОВ (48 из 126). Шкала: геометрическая 5% -> 1000% по рангу минимальной цены. Вся коллекция любая правится в одной строке. ==== */
 const GIFT_CATALOG = [
-  { name: 'Chill Flames',    floor: 3.8,   bonus: 5,    addr: 'EQBlBJ4n01pmYez5VPd8Wo598s8agbQCyVOjucXKxLDAi9r7' },
-  { name: 'Pool Floats',     floor: 5.2,   bonus: 6,    addr: 'EQD1YFp12AGEgX6C3uiWh751EcRxPZo6GtBmHziY29jcbQzS' },
-  { name: 'Vice Creams',     floor: 5.2,   bonus: 6,    addr: 'EQDc08YxzZWtlKAohSybNc3kXAkAPPtHch-jY_E6KMQ3b1mn' },
-  { name: 'Mood Packs',      floor: 5.7,   bonus: 7,    addr: 'EQBV5XozKA0e06Z5y6eL7pWrUUpEolbPhNdcNS0K4ZDk1jCs' },
-  { name: 'Stellar Rockets', floor: 6,     bonus: 8,    addr: 'EQDIruSTyxvq60gUH8j2kkj3qzoBrBaJy9WkKbeNNRasWe4j' },
-  { name: 'Homemade Cakes',  floor: 6.1,   bonus: 9,    addr: 'EQCefrjhCD2_7HRIr2lmwt9ZaqeG_tdseBvADC66833kBS3y' },
-  { name: 'Clover Pins',     floor: 6.3,   bonus: 10,   addr: 'EQAXHW9KVYYgDmLaUNcgzNPZ4WKGek97-ldsd0fPUHg4K7SU' },
-  { name: 'Moon Pendants',   floor: 6.6,   bonus: 11,   addr: 'EQC7oPa-gJDZ6JRwW0WW4WH_Vjn7ioKmfDdFItD7nYFGdbuU' },
-  { name: 'Spring Baskets',  floor: 6.9,   bonus: 12,   addr: 'EQCZ4-h65iTiWDPRPcLlS63gbcS40YBadEFLA4W-iIWUZld0' },
-  { name: 'Liberty Figures', floor: 7,     bonus: 14,   addr: 'EQBEngWldzev9oqzctu59Go9afX8HF8HksZ9pJ7x1bRJXsc7' },
-  { name: 'Snoop Doggs',     floor: 7.2,   bonus: 15,   addr: 'EQAoJw7BpOcBD3y9voMuEQ-qhS3K4gtM-6EePLxkzk8iSifX' },
-  { name: 'Swag Bags',       floor: 7.2,   bonus: 17,   addr: 'EQCgaTxb2wA_3Bi8Ec4FFNu8CauoHo0VPpnwxdrhAgOrOXvA' },
-  { name: 'Input Keys',      floor: 7.6,   bonus: 19,   addr: 'EQBSIId7sMmlqN8oBGaMNtUeuaLeSQPUR1ByMwpnfWL3hhZq' },
-  { name: 'Light Swords',    floor: 7.7,   bonus: 22,   addr: 'EQDRrfw5pgIC4e6NafUAx52Z9Ym6q1k26xxaXR_qx0LKJJ7D' },
-  { name: 'Myth Masks',      floor: 9.6,   bonus: 24,   addr: 'EQAl7z15dToc3k4Znk77i9laWPU3HvNXkwhn76fgHcUi9YSa' },
-  { name: 'Evil Eyes',       floor: 10.2,  bonus: 27,   addr: 'EQDQ6DjRabTYSAxf2xrZsnsXtqcIm1bj9dF5x_h8lNjWPmH4' },
-  { name: 'Hanging Stars',   floor: 11.5,  bonus: 30,   addr: 'EQB8zLzEOFQK3qTyMYgPD8BuzmNwblnouqaB80PW-s2E7nct' },
-  { name: 'Record Players',  floor: 15.2,  bonus: 34,   addr: 'EQDr4xn5_GoCzDxhGJMek7fv3nm6W7bhRvlDSBjcNZul52tZ' },
-  { name: 'Crystal Balls',   floor: 16.1,  bonus: 38,   addr: 'EQAtgbhSHOqTxjuRLLOAab6T66FPcQWTNd_DT3VgCG1-tHJw' },
-  { name: 'Lucky Lockets',   floor: 16.5,  bonus: 43,   addr: 'EQArKKrJoXA8ZF4wBoP88HfW1bB6WsD2fyZSoTThDNEZRcoo' },
-  { name: 'Snoop Cigars',    floor: 19.3,  bonus: 48,   addr: 'EQA72Uevr_MHvzYwSCHJUK-uC6kd-w8kbxzhJ49WIiG-o6CD' },
-  { name: 'UFC Strikes',     floor: 21,    bonus: 53,   addr: 'EQDaj18cd61VLZHCHsM7sKbfxBudD3gaSfcN02olVnQ3BCIB' },
-  { name: 'Rare Birds',      floor: 32.2,  bonus: 60,   addr: 'EQAIwEMO6wB8Iby8Va0EQGPkDWcVc6uUmMOfXmEyqZmM93sl' },
-  { name: 'Bling Binkies',   floor: 32.3,  bonus: 67,   addr: 'EQARIAumGWBmKSv2BoMxtunCEFybIn6nimCq_laeqkD-AVSk' },
-  { name: 'Eternal Roses',   floor: 34,    bonus: 75,   addr: 'EQDumy3bnZYzV4bSWMSSZkmXqx50XuH5d9RlX_yEi2FNlivk' },
-  { name: 'Electric Skulls', floor: 36.6,  bonus: 84,   addr: 'EQAOYYJib8K6-91TjeOYRbWEtbtRJHXKoWltnULwdaqd7mR5' },
-  { name: 'Toy Bears',       floor: 43,    bonus: 94,   addr: 'EQC1gud6QO8NdJjVrqr7qFBMO0oQsktkvzhmIRoMKo8vxiyL' },
-  { name: 'Diamond Rings',   floor: 45,    bonus: 105,  addr: 'EQCWh1lPltyTwCWxCXm4umL5tPZoXR8kTIcT-pd0JqoadLHo' },
-  { name: 'Voodoo Dolls',    floor: 48.4,  bonus: 117,  addr: 'EQCNsmpHqRSY_Dxnyh6P0MMO7zcABf8sVvG0wr245pBzO3B3' },
-  { name: 'Vintage Cigars',  floor: 50,    bonus: 131,  addr: 'EQACcQpR2fmdeENWdE2YGQWHVxSTyA8Zq4_k7rk_IaxCRXNe' },
-  { name: 'Bonded Rings',    floor: 52.2,  bonus: 147,  addr: 'EQCMBgeRNOjZo6A_GpF4G66VTA8V4vpSitIZzJP3Qz4ZO5YM' },
-  { name: 'Kissed Frogs',    floor: 54.9,  bonus: 165,  addr: 'EQDTro-ogJbS7o-OBD6bt2NysPt7SnGm5zfuRXGB1nE_rbGa' },
-  { name: 'Sharp Tongues',   floor: 56.7,  bonus: 184,  addr: 'EQBw2tO5UaJ4c_YXt3I8y5KD0k37staZxedV2O5HmryiK0dN' },
-  { name: 'Swiss Watches',   floor: 71.9,  bonus: 206,  addr: 'EQBI07PXew94YQz7GwN72nPNGF6htSTOJkuU4Kx_bjTZv32U' },
-  { name: 'Gem Signets',     floor: 79,    bonus: 231,  addr: 'EQAqtF5tZIgNZal80ChzdPMvZCN8OEbJCVJPn_0xNPghQJPW' },
-  { name: 'Ion Gems',        floor: 89.6,  bonus: 259,  addr: 'EQDL7HMbca0FufrjHFcRoiLkEiOXkXoO_vH2gVUN8JNp4khK' },
-  { name: 'Low Riders',      floor: 95.8,  bonus: 289,  addr: 'EQDCPq7QSUvCmq7kBhmDulxVdeFHKFc1wT9MQxnesanl1Hql' },
-  { name: 'Loot Bags',       floor: 151,   bonus: 324,  addr: 'EQCE80Aln8YfldnQLwWMvOfloLGgmPY0eGDJz9ufG3gRui3D' },
-  { name: 'Nail Bracelets',  floor: 152.9, bonus: 363,  addr: 'EQAZjuUJmbP-V4Ryowjexh7bIcdNrrojr0WKSpdggB0zbst5' },
-  { name: 'Westside Signs',  floor: 152.9, bonus: 406,  addr: 'EQDvZ_9Z3tJ9k6eELLtTeuQAz4yOOWyYFZfzqNv2dGJiHvrF' },
-  { name: 'Astral Shards',   floor: 154.8, bonus: 454,  addr: 'EQDIReleOkTxCD4g_XEm8xj0LYNg6-zMsTGAAwCA-vEbkGBu' },
-  { name: 'Hoarse Horses',   floor: 186,   bonus: 508,  addr: 'EQCg0hbGPZjRBdcrE4yyPfMkdpZsYlVzlWQffqgT0r-r_4ya' },
-  { name: 'Heroic Helmets',  floor: 206,   bonus: 569,  addr: 'EQAlROpjm1k1mW30r61qRx3lYHsZkTKXVSiaHEIhOlnYA4oy' },
-  { name: 'Scared Cats',     floor: 279.1, bonus: 637,  addr: 'EQATuUGdvrjLvTWE5ppVFOVCqU2dlCLUnKTsu0n1JYm9la10' },
-  { name: 'Precious Peaches',floor: 304.7, bonus: 713,  addr: 'EQA4i58iuS9DUYRtUZ97sZo5mnkbiYUBpWXQOe3dEUCcP1W8' },
-  { name: "Durov's Caps",    floor: 423,   bonus: 798,  addr: 'EQD9ikZq6xPgKjzmdBG0G0S80RvUJjbwgHrPZXDKc_wsE84w' },
-  { name: 'Resistance Dogs', floor: 515.1, bonus: 893,  addr: 'EQAHWCcCPemUaTE5FCrsMkD07LdYIlitIJqi-IYNHldKEhCH' },
-  { name: 'Plush Pepes',     floor: 6500,  bonus: 1000, addr: 'EQBG-g6ahkAUGWpefWbx-D_9sQ8oWbvy6puuq78U2c4NUDFS' }
+  { name: 'Chill Flames', floor: 3.8, bonus: 5, addr: 'EQBlBJ4n01pmYez5VPd8Wo598s8agbQCyVOjucXKxLDAi9r7' },
+  { name: 'Pool Floats', floor: 5.2, bonus: 6, addr: 'EQD1YFp12AGEgX6C3uiWh751EcRxPZo6GtBmHziY29jcbQzS' },
+  { name: 'Vice Creams', floor: 5.2, bonus: 6, addr: 'EQDc08YxzZWtlKAohSybNc3kXAkAPPtHch-jY_E6KMQ3b1mn' },
+  { name: 'Наборы настроения', floor: 5.7, bonus: 7, addr: 'EQBV5XozKA0e06Z5y6eL7pWrUUpEolbPhNdcNS0K4ZDk1jCs' },
+  { name: 'Stellar Rockets', floor: 6, bonus: 8, addr: 'EQDIruSTyxvq60gUH8j2kkj3qzoBrBaJy9WkKbeNNRasWe4j' },
+  { name: 'Домашние торты', floor: 6.1, bonus: 9, addr: 'EQCefrjhCD2_7HRIr2lmwt9ZaqeG_tdseBvADC66833kBS3y' },
+  { name: 'Clover Pins', floor: 6.3, bonus: 10, addr: 'EQAXHW9KVYYgDmLaUNcgzNPZ4WKGek97-ldsd0fPUHg4K7SU' },
+  { name: 'Moon Pendants', floor: 6.6, bonus: 11, addr: 'EQC7oPa-gJDZ6JRwW0WW4WH_Vjn7ioKmfDdFItD7nYFGdbuU' },
+  { name: 'Spring Baskets', floor: 6.9, bonus: 12, addr: 'EQCZ4-h65iTiWDPRPcLlS63gbcS40YBadEFLA4W-iIWUZld0' },
+  { name: 'Liberty Figures', floor: 7, bonus: 14, addr: 'EQBEngWldzev9oqzctu59Go9afX8HF8HksZ9pJ7x1bRJXsc7' },
+  { name: 'Snoop Doggs', floor: 7.2, bonus: 15, addr: 'EQAoJw7BpOcBD3y9voMuEQ-qhS3K4gtM-6EePLxkzk8iSifX' },
+  { name: 'Swag Bags', floor: 7.2, bonus: 17, addr: 'EQCgaTxb2wA_3Bi8Ec4FFNu8CauoHo0VPpnwxdrhAgOrOXvA' },
+  { name: 'Input Keys', floor: 7.6, bonus: 19, addr: 'EQBSIId7sMmlqN8oBGaMNtUeuaLeSQPUR1ByMwpnfWL3hhZq' },
+  { name: 'Light Swords', floor: 7.7, bonus: 22, addr: 'EQDRrfw5pgIC4e6NafUAx52Z9Ym6q1k26xxaXR_qx0LKJJ7D' },
+  { name: 'Myth Masks', floor: 9.6, bonus: 24, addr: 'EQAl7z15dToc3k4Znk77i9laWPU3HvNXkwhn76fgHcUi9YSa' },
+  { name: 'Злые глаза', floor: 10.2, bonus: 27, addr: 'EQDQ6DjRabTYSAxf2xrZsnsXtqcIm1bj9dF5x_h8lNjWPmH4' },
+  { name: 'Hanging Stars', floor: 11.5, bonus: 30, addr: 'EQB8zLzEOFQK3qTyMYgPD8BuzmNwblnouqaB80PW-s2E7nct' },
+  { name: 'Record Players', floor: 15.2, bonus: 34, addr: 'EQDr4xn5_GoCzDxhGJMek7fv3nm6W7bhRvlDSBjcNZul52tZ' },
+  { name: 'Хрустальные шары', floor: 16.1, bonus: 38, addr: 'EQAtgbhSHOqTxjuRLLOAab6T66FPcQWTNd_DT3VgCG1-tHJw' },
+  { name: 'Lucky Lockets', floor: 16.5, bonus: 43, addr: 'EQArKKrJoXA8ZF4wBoP88HfW1bB6WsD2fyZSoTThDNEZRcoo' },
+  { name: 'Snoop Cigars', floor: 19.3, bonus: 48, addr: 'EQA72Uevr_MHvzYwSCHJUK-uC6kd-w8kbxzhJ49WIiG-o6CD' },
+  { name: 'UFC Strikes', floor: 21, bonus: 53, addr: 'EQDaj18cd61VLZHCHsM7sKbfxBudD3gaSfcN02olVnQ3BCIB' },
+  { name: 'Редкие птицы', floor: 32.2, bonus: 60, addr: 'EQAIwEMO6wB8Iby8Va0EQGPkDWcVc6uUmMOfXmEyqZmM93sl' },
+  { name: 'Bling Binkies', floor: 32.3, bonus: 67, addr: 'EQARIAumGWBmKSv2BoMxtunCEFybIn6nimCq_laeqkD-AVSk' },
+  { name: 'Вечные розы', floor: 34, bonus: 75, addr: 'EQDumy3bnZYzV4bSWMSSZkmXqx50XuH5d9RlX_yEi2FNlivk' },
+  { name: 'Electric Skulls', floor: 36.6, bonus: 84, addr: 'EQAOYYJib8K6-91TjeOYRbWEtbtRJHXKoWltnULwdaqd7mR5' },
+  { name: 'Игрушечные медведи', floor: 43, bonus: 94, addr: 'EQC1gud6QO8NdJjVrqr7qFBMO0oQsktkvzhmIRoMKo8vxiyL' },
+  { name: 'Diamond Rings', floor: 45, bonus: 105, addr: 'EQCWh1lPltyTwCWxCXm4umL5tPZoXR8kTIcT-pd0JqoadLHo' },
+  { name: 'Voodoo Dolls', floor: 48.4, bonus: 117, addr: 'EQCNsmpHqRSY_Dxnyh6P0MMO7zcABf8sVvG0wr245pBzO3B3' },
+  { name: 'Винтажные сигары', floor: 50, bonus: 131, addr: 'EQACcQpR2fmdeENWdE2YGQWHVxSTyA8Zq4_k7rk_IaxCRXNe' },
+  { name: 'Bonded Rings', floor: 52.2, bonus: 147, addr: 'EQCMBgeRNOjZo6A_GpF4G66VTA8V4vpSitIZzJP3Qz4ZO5YM' },
+  { name: 'Kissed Frogs', floor: 54.9, bonus: 165, addr: 'EQDTro-ogJbS7o-OBD6bt2NysPt7SnGm5zfuRXGB1nE_rbGa' },
+  { name: 'Острые языки', floor: 56.7, bonus: 184, addr: 'EQBw2tO5UaJ4c_YXt3I8y5KD0k37staZxedV2O5HmryiK0dN' },
+  { name: 'Swiss Watches', floor: 71.9, bonus: 206, addr: 'EQBI07PXew94YQz7GwN72nPNGF6htSTOJkuU4Kx_bjTZv32U' },
+  { name: 'Gem Signets', floor: 79, bonus: 231, addr: 'EQAqtF5tZIgNZal80ChzdPMvZCN8OEbJCVJPn_0xNPghQJPW' },
+  { name: 'Ion Gems', floor: 89.6, bonus: 259, addr: 'EQDL7HMbca0FufrjHFcRoiLkEiOXkXoO_vH2gVUN8JNp4khK' },
+  { name: 'Low Riders', floor: 95.8, bonus: 289, addr: 'EQDCPq7QSUvCmq7kBhmDulxVdeFHKFc1wT9MQxnesanl1Hql' },
+  { name: 'Loot Bags', floor: 151, bonus: 324, addr: 'EQCE80Aln8YfldnQLwWMvOfloLGgmPY0eGDJz9ufG3gRui3D' },
+  { name: 'Браслеты из гвоздей', floor: 152.9, bonus: 363, addr: 'EQAZjuUJmbP-V4Ryowjexh7bIcdNrrojr0WKSpdggB0zbst5' },
+  { name: 'Westside Signs', floor: 152.9, bonus: 406, addr: 'EQDvZ_9Z3tJ9k6eELLtTeuQAz4yOOWyYFZfzqNv2dGJiHvrF' },
+  { name: 'Astral Shards', floor: 154.8, bonus: 454, addr: 'EQDIReleOkTxCD4g_XEm8xj0LYNg6-zMsTGAAwCA-vEbkGBu' },
+  { name: 'Хриплые лошади', floor: 186, bonus: 508, addr: 'EQCg0hbGPZjRBdcrE4yyPfMkdpZsYlVzlWQffqgT0r-r_4ya' },
+  { name: 'Героические шлемы', floor: 206, bonus: 569, addr: 'EQAlROpjm1k1mW30r61qRx3lYHsZkTKXVSiaHEIhOlnYA4oy' },
+  { name: 'Scared Cats', floor: 279.1, bonus: 637, addr: 'EQATuUGdvrjLvTWE5ppVFOVCqU2dlCLUnKTsu0n1JYm9la10' },
+  { name: 'Precious Peaches',floor: 304.7, bonus: 713, addr: 'EQA4i58iuS9DUYRtUZ97sZo5mnkbiYUBpWXQOe3dEUCcP1W8' },
+  { name: "Капсулы Дурова", floor: 423, bonus: 798, addr: 'EQD9ikZq6xPgKjzmdBG0G0S80RvUJjbwgHrPZXDKc_wsE84w' },
+  { name: 'Собаки сопротивления', floor: 515.1, bonus: 893, addr: 'EQAHWCcCPemUaTE5FCrsMkD07LdYIlitIJqi-IYNHldKEhCH' },
+  { name: 'Plush Pepes', floor: 6500, bonus: 1000, addr: 'EQBG-g6ahkAUGWpefWbx-D_9sQ8oWbvy6puuq78U2c4NUDFS' }
 ];
 
 const MAX_CG_CELLS = 5;
 const BASE_RATE = 0.000001;
 const COOLDOWN_MS = 12 * 60 * 60 * 1000;
 
-/* ================= STATE ================= */
+/* ================= СОСТОЯНИЕ ================= */
 const LS = 'cardgems_v5';
 let state = JSON.parse(localStorage.getItem(LS) || JSON.stringify({
   points: 0, lastStart: null, rpsDate: '', rpsToday: 0,
@@ -379,16 +379,16 @@ let state = JSON.parse(localStorage.getItem(LS) || JSON.stringify({
 function saveState() { localStorage.setItem(LS, JSON.stringify(state)); }
 
 let demoMode = false;
-let nftCount = 0;
-let walletGifts = []; // подарки, найденные в кошельке
+пусть nftCount = 0;
+let walletGifts = [];
 let myWalletAddr = null;
 
 const nftBonusPercent = () => Math.min(nftCount, MAX_CG_CELLS) * 3;
 const giftBonusPercent = () => Math.min(1000, (state.transferred || []).reduce((s, g) => s + (g.bonus || 0), 0));
 const refBonusPercent = n => Math.min(n || 0, 10) * 2;
-const ratePerSecond = () => BASE_RATE * (1 + (nftBonusPercent() + giftBonusPercent() + refBonusPercent(state.refCount || 0)) / 100);
+constratePerSecond = () => BASE_RATE * (1 + (nftBonusPercent() + GiftBonusPercent() + refBonusPercent(state.refCount || 0)) / 100);
 
-/* ================= ВИЗИТЫ ================= */
+/* ================= ВИЗИТЫ / СТРИК ================ */
 function trackVisit() {
   const today = new Date().toISOString().slice(0, 10);
   if (!state.firstSeen) state.firstSeen = today;
@@ -403,19 +403,21 @@ function trackVisit() {
 }
 const daysInGame = () => state.firstSeen ? Math.max(1, Math.round((Date.now() - new Date(state.firstSeen).getTime()) / 86400000) + 1) : 1;
 
-/* ================= NFT SCAN ================= */
-async function fetchAllNfts(address) {
-  const res = await fetch(`${TON_API_BASE}/accounts/${address}/nfts?limit=1000`);
+/* ================= NFT-сканирование ================= */
+асинхронная функция fetchAllNfts(address) {
+  const res = await fetch(TON_API_BASE + '/accounts/' + address + '/nfts?limit=1000');
   if (!res.ok) throw new Error('TON API error');
   const data = await res.json();
   return data.nft_items || [];
 }
-async function checkNFTOwnership(address) {
+асинхронная функция checkNFTOwnership(address) {
   const items = await fetchAllNfts(address);
-  const mine = items.filter(it => it.collection && it.collection.address === COLLECTION_ADDRESS.replace('EQ', 'EQ'));
-  // точный матч по адресу коллекции (TonAPI отдаёт тот же формат, что и в запросе)
-  const byAddr = items.filter(it => it.collection && (it.collection.address === COLLECTION_ADDRESS));
-  const cg = byAddr.length ? byAddr : mine;
+  const cg = items.filter(it => {
+    if (!it.collection) return false;
+    const nameEq = (it.collection.name || '').toLowerCase().indexOf('cardgirls') !== -1;
+    const addrEq = (it.collection.address || '') === COLLECTION_ADDRESS;
+    return nameEq || addrEq;
+  });
   return { hasNFT: cg.length > 0, items: cg, allItems: items };
 }
 function matchCatalog(collName) {
@@ -426,25 +428,25 @@ function matchCatalog(collName) {
 function pickNftImage(meta) {
   if (!meta) return null;
   if (meta.previews && typeof meta.previews === 'object') {
-    for (const s of ['600x600', '450x450', '150x150'])
-      if (meta.previews[s] && meta.previews[s].startsWith('http')) return meta.previews[s];
+    const sizes = ['600x600', '450x450', '150x150'];
+    for (const s of sizes) if (meta.previews[s] && meta.previews[s].startsWith('http')) return meta.previews[s];
   }
   return meta.image && meta.image.startsWith('http') ? meta.image : null;
 }
-async function scanWalletGifts(address, allItems) {
+асинхронная функция scanWalletGifts(address, allItems) {
   try {
     const items = allItems || await fetchAllNfts(address);
     const transferredIds = (state.transferred || []).map(t => t.id);
     const out = [];
     items.forEach(it => {
-      if (!it.collection) return;
+      Если (!it.collection) вернуть;
       const g = matchCatalog(it.collection.name);
-      if (g && it.address && !transferredIds.includes(it.address)) {
+      if (g && it.address && transferredIds.indexOf(it.address) === -1) {
         out.push({ id: it.address, name: g.name, bonus: g.bonus, img: pickNftImage(it.metadata), item: it });
       }
     });
     return out;
-  } catch { return []; }
+  } catch (e) { return []; }
 }
 
 /* ================= NFT GRID ================= */
@@ -453,11 +455,11 @@ function renderNftGrid(items, demo) {
   const grid = document.getElementById('nft-grid');
   grid.innerHTML = '';
   let avatarSrc = null;
-  if (demo) {
+  если (демо) {
     for (let i = 0; i < 3; i++) {
       const c = document.createElement('div');
       c.className = 'nft-card';
-      c.innerHTML = `<div class="nft-fake" style="background:${DEMO_GRADS[i]}">🎴</div><div class="nft-name">Girl card · демо #${i + 1}</div>`;
+      c.innerHTML = '<div class="nft-fake" style="background:' + DEMO_GRADS[i] + '">🎴</div><div class="nft-name">Girl card · demo #' + (i + 1) + '</div>';
       grid.appendChild(c);
     }
     return;
@@ -466,21 +468,20 @@ function renderNftGrid(items, demo) {
     const meta = it.metadata || {};
     const img = pickNftImage(meta);
     if (idx === 0 && img) avatarSrc = img;
-    const name = meta.name || ('Girl card #' + (idx + 1));
+    const name = meta.name || ('Номер карты девочки' + (idx + 1));
     const card = document.createElement('div');
     card.className = 'nft-card';
     card.innerHTML = (idx === 0 ? '<div class="nft-badge">АВАТАР</div>' : '') +
-      (img ? `<img src="${img}" loading="lazy" alt="">` : '<div class="nft-fake">🎴</div>') +
-      `<div class="nft-name">${name}</div>`;
+      (img ? '<img src="' + img + '" loading="lazy" alt="">' : '<div class="nft-fake">🎴</div>') +
+      '<div class="nft-name">' + name + '</div>';
     grid.appendChild(card);
   });
   const avatar = document.getElementById('avatar');
   if (avatarSrc) { avatar.src = avatarSrc; avatar.style.display = 'block'; }
 }
 
-/* ================= FARM ================= */
+/* ================= ФЕРМА ================= */
 function renderFarm() {
-  // CardGirls cells + привязанные подарки
   const cells = document.getElementById('cg-cells');
   cells.innerHTML = '';
   const tr = state.transferred || [];
@@ -490,117 +491,118 @@ function renderFarm() {
       c.className = 'farm-cell' + (state.lastStart ? ' active' : '');
       const myGifts = tr.filter((g, k) => k % Math.max(1, nftCount) === i);
       const show = myGifts.slice(0, 3);
-      const more = myGifts.length > 3 ? `<span class="more">+${myGifts.length - 3}</span>` : '';
+      const more = myGifts.length > 3 ? '<span class="more">+' + (myGifts.length - 3) + '</span>' : '';
       c.innerHTML = (state.lastStart ? '⚡<span>NFT #' + (i + 1) + '</span>' : '🎴<span>Карточка #' + (i + 1) + '</span>') +
-        (myGifts.length ? `<div class="cell-gifts">${show.map(g => g.img ? `<img src="${g.img}" alt="">` : '<span>🎁</span>').join('')}${more}</div>` : '');
+        (myGifts.length ? '<div class="cell-gifts">' + show.map(g => g.img ? '<img src="' + g.img + '" alt="">' : '<span>🎁</span>').join('') + more + '</div>' : '');
     } else {
       c.className = 'farm-cell reserve';
-      c.innerHTML = `<span class="plus">+</span><span>Резерв · нужна<br>CardGirls</span>`;
+      c.innerHTML = '<span class="plus">+</span><span>Резерв · нужны<br>CardGirls</span>';
       c.addEventListener('click', () => window.open(COLLECTION_URL, '_blank'));
     }
     cells.appendChild(c);
   }
-  // подарки в кошельке
   const go = document.getElementById('gift-own');
   go.innerHTML = '';
-  if (demoMode) {
+  если (demoMode) {
     go.innerHTML = '<div class="gift-installed">Демо: переводы доступны после подключения кошелька.</div>';
   } else if (walletGifts.length) {
     walletGifts.forEach((g, idx) => {
       const el = document.createElement('div');
       el.className = 'gift-item';
-      el.innerHTML = `${g.img ? `<img src="${g.img}" alt="">` : '<div class="nft-fake" style="width:56px;height:56px;font-size:26px;">🎁</div>'}
-        <div class="g-name">${g.name}</div>
-        <div class="g-bonus">+${g.bonus}% к фарм-скорости</div>
-        <button data-gidx="${idx}">Перевести на адрес проекта</button>`;
+      el.innerHTML = (g.img ? '<img src="' + g.img + '" alt="">' : '<div style="width:56px;height:56px;font-size:26px;">🎁</div>') +
+        '<div class="g-name">' + g.name + '</div>' +
+        '<div class="g-bonus">+' + g.bonus + '% к фарм-скорости</div>' +
+        '<button data-gidx="' + idx + '">Перевести на адрес проекта</button>';
       el.querySelector('button').addEventListener('click', () => sendNftTransfer(g));
       go.appendChild(el);
     });
   } else {
-    go.innerHTML = '<div class="gift-installed">В кошельке нет подарков из поддерживаемых коллекций — открой каталог ниже 👇</div>';
+    go.innerHTML = '<div class="gift-installed">В кошельке нет подарков из потребительских коллекций — откройте каталог ниже 👇</div>';
   }
   const inst = document.getElementById('gift-installed');
-  inst.innerHTML = tr.length
-    ? `Установлено: <b>${tr.length}</b> подарок(ов) · суммарный бонус <b>+${giftBonusPercent()}%</b>`
-    : '';
+  inst.innerHTML = tr.length? 'Установлено: <b>' + tr.length + '</b> подарок(ов) · суммарный бонус <b>+' + GiftBonusPercent() + '%</b>' : '';
   document.getElementById('burn-addr').textContent = BURN_ADDRESS;
   const btn = document.getElementById('farm-btn');
-  if (!state.lastStart) {
+  если (!state.lastStart) {
     btn.disabled = false; btn.textContent = 'START';
-    document.getElementById('farm-timer').textContent = 'Фарм остановлен — нажми Start';
+    document.getElementById('farm-timer').textContent = 'Ферма остановлена ​​— нажми Старт';
   } else {
     const left = COOLDOWN_MS - (Date.now() - state.lastStart);
-    if (left <= 0) { btn.disabled = false; btn.textContent = 'START'; document.getElementById('farm-timer').textContent = 'Кулдаун завершён — можно запускать снова'; }
-    else { btn.disabled = true; btn.textContent = 'PHARMING…'; document.getElementById('farm-timer').textContent = 'До перезапуска: ' + fmtTime(left); }
+    если (left <= 0) {
+      btn.disabled = false; btn.textContent = 'START';
+      document.getElementById('farm-timer').textContent = 'Кулдаун завершён — можно запустить снова';
+    } else {
+      btn.disabled = true; btn.textContent = 'ФАРМИРОВАНИЕ…';
+      document.getElementById('farm-timer').textContent = 'До перезапуска: ' + fmtTime(left);
+    }
   }
   document.getElementById('farm-rate').textContent = (ratePerSecond() * 60).toFixed(4);
-  document.getElementById('bonus-detail').textContent =
-    `карточки +${nftBonusPercent()}% · подарки +${giftBonusPercent()}% · друзья +${refBonusPercent(state.refCount || 0)}%`;
+  document.getElementById('bonus-detail').textContent = 'карточки +' + nftBonusPercent() + '% · подарки +' + GiftBonusPercent() + '% · друзья +' + refBonusPercent(state.refCount || 0) + '%';
 }
 function fmtTime(ms) {
   const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
-  return `${h}ч ${String(m).padStart(2,'0')}м ${String(s).padStart(2,'0')}с`;
+  return h + 'ч ' + String(m).padStart(2, '0') + 'м ' + String(s).padStart(2, '0') + 'с';
 }
 document.getElementById('farm-btn').addEventListener('click', () => {
   if (state.lastStart && Date.now() - state.lastStart < COOLDOWN_MS) return;
   state.lastStart = Date.now();
   state.totalFarmRuns = (state.totalFarmRuns || 0) + 1;
   saveState(); renderFarm(); renderProfileStats(); renderAchievements();
-  toast('Фарм запущен на 12 часов ⚡');
+  toast('Ферма запущена на 12 часов ⚡');
 });
 
-/* ================= NFT TRANSFER (TonConnect) ================= */
-async function sendNftTransfer(gift) {
-  if (!tonConnectUI.wallet) { toast('Сначала подключи кошелёк'); return; }
-  if (typeof TonWeb === 'undefined') { toast('Служба перевода не загрузилась — обнови страницу'); return; }
+/* ================= Передача NFT (TonConnect + tonweb) ================= */
+асинхронная функция sendNftTransfer(gift) {
+  if (!tonConnectUI.wallet) { toast('Сначала подключился кошелёк'); возвращаться; }
+  if (typeof TonWeb === 'undefined') { toast('Служба перевода не загрузилась — обнови страницу'); возвращаться; }
   try {
     toast('Готовим перевод…');
     const cell = new TonWeb.boc.Cell();
-    cell.bits.writeUint(0x5fcc3c14, 32);              // nft transfer op
-    cell.bits.writeUint(0, 64);                        // query id
-    cell.bits.writeAddress(new TonWeb.Address(BURN_ADDRESS));      // новый владелец = адрес проекта
-    cell.bits.writeAddress(new TonWeb.Address(myWalletAddr || tonConnectUI.wallet.account.address)); // response addr
-    cell.bits.writeUint(0, 1);                         // custom payload нет
+    cell.bits.writeUint(0x5fcc3c14, 32); // операция: передача nft
+    cell.bits.writeUint(0, 64); // идентификатор запроса
+    cell.bits.writeAddress(новый TonWeb.Address(BURN_ADDRESS)); // новый владелец = адрес проекта
+    cell.bits.writeAddress(new TonWeb.Address(myWalletAddr || tonConnectUI.wallet.account.address)); // возврат ?
+    cell.bits.writeUint(0, 1); // пользовательская полезная нагрузка отсутствует
     cell.bits.writeCoins(new TonWeb.utils.BN('10000000')); // forward_amount 0.01 TON
-    cell.bits.writeBit(false);                         // forward payload нет
+    cell.bits.writeBit(false); // пересылка полезной нагрузки отсутствует
     const boc = await cell.toBoc();
     const body = TonWeb.utils.bytesToBase64(boc);
     await tonConnectUI.sendTransaction({
       validUntil: Math.floor(Date.now() / 1000) + 300,
-      messages: [{ address: gift.address, amount: '50000000', payload: body }]
+      сообщения: [{ адрес: gift.address, сумма: '50000000', полезная нагрузка: тело сообщения }]
     });
     state.transferred = state.transferred || [];
     state.transferred.push({ id: gift.id, name: gift.name, bonus: gift.bonus, img: gift.img, ts: Date.now() });
     saveState();
     walletGifts = walletGifts.filter(w => w.id !== gift.id);
     renderFarm(); renderProfileStats(); renderAchievements();
-    toast(`Подарок принят: +${gift.bonus}% к фарм-скорости 🎉`);
+    toast('Подарок принят: +' + Gift.bonus + '% к фарм-скорости 🎉');
   } catch (e) {
     console.error(e);
     toast('Перевод не состоялся — проверь кошелёк');
   }
 }
 
-/* ================= GIFT CATALOG ================= */
+/* ================= КАТАЛОГ ПОДАРКОВ ================ */
 document.getElementById('gift-add').addEventListener('click', () => {
   const body = document.getElementById('gm-body');
   body.innerHTML = '';
   GIFT_CATALOG.forEach(g => {
     const row = document.createElement('div');
     row.className = 'gm-row';
-    row.innerHTML = `<div class="gr-ico">🎁</div>
-      <div class="gr-mid"><div class="gr-name">${g.name}</div><div class="gr-floor">floor ≈ ${g.floor} TON</div></div>
-      <div class="gr-bonus">+${g.bonus}%</div>
-      <a class="gm-buy" href="https://getgems.io/collection/${g.addr}" target="_blank">Купить</a>`;
+    row.innerHTML = '<div class="gr-ico">🎁</div>' +
+      '<div class="gr-mid"><div class="gr-name">' + g.name + '</div><div class="gr-floor">floor ≈ ' + g.floor + ' TON</div></div>' +
+      '<div class="gr-bonus">+' + g.bonus + '%</div>' +
+      '<a class="gm-buy" href="https://getgems.io/collection/' + g.addr + '" target="_blank">Купить</a>';
     body.appendChild(row);
   });
   document.getElementById('gift-modal').classList.add('open');
 });
 document.getElementById('gift-modal-close').addEventListener('click', () => document.getElementById('gift-modal').classList.remove('open'));
 
-/* ================= POINTS ================= */
+/* ================= БАЛЛЫ ================= */
 function tickPoints() {
-  if (state.lastStart) {
+  если (state.lastStart) {
     const passed = Date.now() - state.lastStart;
     if (passed >= COOLDOWN_MS) {
       state.points += ratePerSecond() * (COOLDOWN_MS / 1000);
@@ -616,7 +618,7 @@ function tickPoints() {
 }
 function renderPointsChip() {
   const p = state.points;
-  document.getElementById('points-chip').textContent = p >= 1 ? p.toFixed(2) + ' пт' : p.toFixed(6) + ' пт';
+  document.getElementById('points-chip').textContent = p >= 1? p.toFixed(2) + 'пт' : p.toFixed(6) + 'пт';
 }
 function addPoints(a) { state.points += a; saveState(); renderPointsChip(); }
 
@@ -626,14 +628,14 @@ const todayKey = () => new Date().toISOString().slice(0, 10);
 document.querySelectorAll('.rps-choices button').forEach(btn => {
   btn.addEventListener('click', () => {
     if (state.rpsDate !== todayKey()) { state.rpsDate = todayKey(); state.rpsToday = 0; }
-    if (state.rpsToday >= 5) { document.getElementById('rps-result').textContent = 'На сегодня всё — приходи завтра 😉'; return; }
+    if (state.rpsToday >= 5) { document.getElementById('rps-result').textContent = 'На сегодня всё — приходи завтра 😉'; возвращаться; }
     const user = btn.dataset.chose;
     const ai = ['rock', 'paper', 'scissors'][Math.floor(Math.random() * 3)];
     const win = (user === 'rock' && ai === 'scissors') || (user === 'paper' && ai === 'rock') || (user === 'scissors' && ai === 'paper');
     let msg, delta;
-    if (user === ai) { msg = `Ничья: ${RPS_MAP[user]} против ${RPS_MAP[ai]} — +3`; delta = 3; }
-    else if (win) { msg = `Победа: ${RPS_MAP[user]} бьёт ${RPS_MAP[ai]} — +10!`; delta = 10; state.rpsWins = (state.rpsWins || 0) + 1; }
-    else { msg = `Проигрыш: ${RPS_MAP[ai]} бьёт ${RPS_MAP[user]}`; delta = 0; }
+    if (user === ai) { msg = 'Ничья: ' + RPS_MAP[user] + 'против' + RPS_MAP[ai] + ' — +3'; дельта = 3; }
+    else if (win) { msg = 'Победа: ' + RPS_MAP[user] + ' бьёт ' + RPS_MAP[ai] + ' — +10!'; delta = 10; state.rpsWins = (state.rpsWins || 0) + 1; }
+    else { msg = 'Проигрыш:' + RPS_MAP[ai] + 'бьёт' + RPS_MAP[user]; дельта = 0; }
     document.getElementById('rps-result').textContent = msg;
     if (delta) addPoints(delta);
     state.rpsToday++; state.rpsTotal = (state.rpsTotal || 0) + 1;
@@ -642,11 +644,11 @@ document.querySelectorAll('.rps-choices button').forEach(btn => {
 });
 function renderRpsCounter() {
   if (state.rpsDate !== todayKey()) { state.rpsDate = todayKey(); state.rpsToday = 0; saveState(); }
-  document.getElementById('rps-counter').textContent = `Игр сегодня: ${state.rpsToday} из 5`;
+  document.getElementById('rps-counter').textContent = 'Игра сегодня: ' + state.rpsToday + ' из 5';
 }
 
-/* ================= PROFILE STATS ================= */
-const RANKS = [[0,'Новичок','Набирай поинты — растёшь в статусе.'],[50,'Коллекционер','Ты уже в игре всерьёз.'],[200,'Куратор','Твоя коллекция говорит за тебя.'],[500,'Легенда','Об этом ранге мечтают в Тонкоуте.']];
+/* ================= СТАТИСТИКА ПРОФИЛЯ ================= */
+const RANKS = [[0,'Новичок','Набирай поинты — растёшь в статусе.'],[50,'Коллекционер','Ты уже в игре серьезен.'],[200,'Куратор','Твоя коллекция говорит за тебя.'],[500,'Легенда','Об этом ранге мечтают в Тонкоуте.']];
 function rankOf(p) { let r = RANKS[0]; RANKS.forEach(x => { if (p >= x[0]) r = x; }); return r; }
 function renderProfileStats() {
   const r = rankOf(state.points);
@@ -672,22 +674,22 @@ function renderProfileStats() {
   }
 }
 
-/* ================= ACHIEVEMENTS ================= */
+/* ================= ДОСТИЖЕНИЯ ================= */
 const CHAPTERS = [
-  { id: 'sakura1', title: 'Sakura. Глава 1 — Пробуждение', emoji: '🌸', grad: 'linear-gradient(160deg,#2a1f3d,#7a2b56)', new: true, locked: false },
-  { id: 'sakura2', title: 'Sakura. Глава 2 — Первая карта', emoji: '🎴', grad: 'linear-gradient(160deg,#1f2a3d,#2b5a7a)', locked: true },
-  { id: 'sakura3', title: 'Sakura. Глава 3 — Дуэль у канала', emoji: '⚔️', grad: 'linear-gradient(160deg,#3d1f1f,#7a2b2b)', locked: true }
+  { id: 'sakura1', title: 'Сакура. Глава 1 — Пробуждение', emoji: '🌸', grad: 'linear-gradient(160deg,#2a1f3d,#7a2b56)', new: true, locked: false },
+  { id: 'sakura2', title: 'Сакура. Глава 2 — Первая карта', emoji: '🎴', grad: 'linear-gradient(160deg,#1f2a3d,#2b5a7a)', locked: true },
+  { id: 'sakura3', title: 'Сакура. Глава 3 — Дуэль у канала', emoji: '⚔️', grad: 'linear-gradient(160deg,#3d1f1f,#7a2b2b)', locked: true }
 ];
 function renderAchievements() {
   const list = [
-    { icon: '🎴', name: 'Первые карты', hint: 'Подключи карточку CardGirls', prog: nftCount > 0 ? 1 : 0, max: 1 },
-    { icon: '👑', name: 'Полная рука', hint: '5 карточек в кошельке', prog: Math.min(nftCount, 5), max: 5 },
-    { icon: '⚡', name: 'Фармер', hint: 'Запусти фарм', prog: (state.totalFarmRuns || 0) > 0 ? 1 : 0, max: 1 },
-    { icon: '🔋', name: 'Три сессии', hint: 'Запусти фарм 3 раза', prog: Math.min(state.totalFarmRuns || 0, 3), max: 3 },
-    { icon: '🎮', name: 'Дуэлянт', hint: 'Сыграй 5 раз в КНБ', prog: Math.min(state.rpsTotal || 0, 5), max: 5 },
-    { icon: '🏆', name: 'Везунчик', hint: '3 победы в КНБ', prog: Math.min(state.rpsWins || 0, 3), max: 3 },
-    { icon: '📖', name: 'Читатель', hint: 'Прочитай главу 1', prog: state.comicsRead.includes('sakura1') ? 1 : 0, max: 1 },
-    { icon: '🎁', name: 'Даритель', hint: 'Переведи первый подарок', prog: (state.transferred || []).length > 0 ? 1 : 0, max: 1 }
+    { icon: '🎴', name: 'Первые карты', подсказка: 'Подключи карточку CardGirls', prog: nftCount > 0 ? 1:0, макс: 1},
+    { icon: '👑', name: 'Полная рука', подсказка: '5 карточек в кошельке', prog: Math.min(nftCount, 5), max: 5 },
+    { icon: '⚡', имя: 'Фермер', подсказка: 'Запусти фарм', prog: (state.totalFarmRuns || 0) > 0 ? 1:0, макс: 1},
+    { icon: '🔋', name: 'Три сессии', подсказка: 'Запусти фарм 3 раза', prog: Math.min(state.totalFarmRuns || 0, 3), max: 3 },
+    { icon: '🎮', name: 'Дуэлянт', подсказка: 'Сыграй 5 раз в КНБ', prog: Math.min(state.rpsTotal || 0, 5), max: 5 },
+    { icon: '🏆', name: 'Везунчик', подсказка: '3 победы в КНБ', prog: Math.min(state.rpsWins || 0, 3), max: 3 },
+    { icon: '📖', name: 'Читатель', подсказка: 'Прочитай главу 1', prog: state.comicsRead.indexOf('sakura1') !== -1 ? 1:0, макс: 1},
+    { icon: '🎁', name: 'Даритель', подсказка: 'Переведи первый подарок', prog: (state.transferred || []).length > 0 ? 1 : 0, макс: 1 }
   ];
   const grid = document.getElementById('ach-grid');
   grid.innerHTML = '';
@@ -695,10 +697,10 @@ function renderAchievements() {
     const done = a.prog >= a.max;
     const el = document.createElement('div');
     el.className = 'ach' + (done ? ' done' : '');
-    el.innerHTML = `<div class="icon">${done ? '✅' : a.icon}</div>
-      <div class="name">${a.name}</div>
-      <div class="bar"><i style="width:${Math.round(100 * a.prog / a.max)}%"></i></div>
-      <div class="hint">${done ? 'Открыто!' : a.hint + ` (${a.prog}/${a.max})`}</div>`;
+    el.innerHTML = '<div class="icon">' + (done ? '✅' : a.icon) + '</div>' +
+      '<div class="name">' + a.name + '</div>' +
+      '<div class="bar"><i style="width:' + Math.round(100 * a.prog / a.max) + '%"></i></div>' +
+      '<div class="hint">' + (done ? 'Открыт!' : a.hint + ' (' + a.prog + '/' + a.max + ')') + '</div>';
     grid.appendChild(el);
   });
 }
@@ -711,30 +713,30 @@ function renderRef() {
   document.getElementById('ref-bonus').textContent = '+' + refBonusPercent(state.refCount || 0) + '%';
 }
 document.getElementById('ref-copy').addEventListener('click', () => {
-  if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById('ref-link').textContent);
+  Если (navigator.clipboard) navigator.clipboard.writeText(document.getElementById('ref-link').textContent);
   toast('Ссылка скопирована 🔗');
 });
 
-/* ================= COMICS ================= */
-const CHAPTER1 = `<h4>Глава 1 — Пробуждение</h4>
-<p>Город Тонкоут никогда не спал: неоновые вывески каналов гудели даже в три часа ночи. Сакура открыла глаза на крыше старого ломбарда карт — там, где коллекционеры хранили то, за что не готовы были отвечать вслух.</p>
-<p>— Ты проснулась, — сказал голос у её плеча. Не напугал — будто говорил давно. — Значит, пора.</p>
-<p>В руке Сакура держала карточку, которой не помнила: тёмный фон, золотая кромка, лицо — её собственное, но старше на один разрыв сердца.</p>
-<p>— Карточка — это ключ, — продолжил голос. — Кто-то запер эту реальность, и сделал это красиво: каждый ключ спрятан в чужих руках, в чужих кошельках, в чужих воспоминаниях.</p>
-<p>Сакура перевернула карту. На обороте тонким золотым шрифтом: «Береги того, кто пришёл первым». Внизу — номер: №0001.</p>
-<p>— Пятнадцатьсот таких, — вздохнул голос. — И одна из них — твоя.</p>
-<p><i>Продолжение — в Главе 2: «Первая карта».</i></p>`;
+/* ================= КОМИКСЫ ================= */
+const CHAPTER1 = '<h4>Глава 1 — Пробуждение</h4>' +
+  '<p>Город Тонкоут никогда не спал: неоновые вывески каналы гудели даже в три часа ночи. Сакура открыла глаза на старой ломбардной карте — там, где коллекционеры хранили то, за что не готовы были всегда вслух.</p>' +
+  '<p>— Ты проснулась, — сказал голос у её плеча. Не напугал — ведь говорил давно. — Значит, пора.</p>' +
+  '<p>В руке Сакура держала карточку, которую не помнила: темный фон, золотая кромка, лицо — ее собственное, но старше на один разрыв сердца.</p>' +
+  '<p>— Карточка — это ключ, — продолжает голос. — Кто-то запер эту реальность, и сделал это красиво: каждый ключ спрятан в чужих руках, в чужих кошельках, в чужих воспоминаниях.</p>' +
+  '<p>Сакура перевернула карту. На обороте защищен черным шрифтом: «Береги того, кто пришёл первым». Внизу — номер: №0001.</p>' +
+  '<p>— Пятнадцатьсот таких, — звучит голос. — И одна из них — твоя.</p>' +
+  '<p><i>Продолжение — в Главе 2: «Первая карта».</i></p>';
 function renderShelf() {
   const shelf = document.getElementById('comic-shelf');
   shelf.innerHTML = '';
   CHAPTERS.forEach(ch => {
-    const read = state.comicsRead.includes(ch.id);
+    const read = state.comicsRead.indexOf(ch.id) !== -1;
     const el = document.createElement('div');
     el.className = 'comic-cover-big';
     el.style.background = ch.grad;
-    el.innerHTML = `${ch.emoji}${ch.new && !read ? '<div class="cc-new">NEW</div>' : ''}${ch.locked ? '<div class="cc-lock">🔒</div>' : ''}<div class="cc-title">${ch.title}${read ? ' · ✔' : ''}</div>`;
+    el.innerHTML = ch.emoji + (ch.new && !read ? '<div class="cc-new">NEW</div>' : '') + (ch.locked ? '<div class="cc-lock">🔒</div>' : '') + '<div class="cc-title">' + ch.title + (read ? ' · ✔' : '') + '</div>';
     el.addEventListener('click', () => {
-      if (ch.locked) { toast('Глава выйдет позже 🔒'); return; }
+      if (ch.locked) { toast('Глава выйдет позже 🔒'); возвращаться; }
       openReader(ch);
     });
     shelf.appendChild(el);
@@ -744,8 +746,8 @@ function openReader(ch) {
   document.getElementById('reader-title').textContent = ch.title;
   document.getElementById('reader-body').innerHTML = CHAPTER1;
   const btn = document.getElementById('finish-read');
-  if (state.comicsRead.includes(ch.id)) { btn.disabled = true; btn.textContent = 'Прочитано ✔'; }
-  else { btn.disabled = false; btn.textContent = 'Завершить чтение · +10 поинтов'; }
+  if (state.comicsRead.indexOf(ch.id) !== -1) { btn.disabled = true; btn.textContent = 'Прочитано ✔'; }
+  еще { btn.disabled = ложь; btn.textContent = 'Завершить чтение · +10 поинтов'; }
   document.getElementById('reader').classList.add('open');
 }
 document.getElementById('reader-close').addEventListener('click', () => document.getElementById('reader').classList.remove('open'));
@@ -753,10 +755,10 @@ document.getElementById('finish-read').addEventListener('click', () => {
   state.comicsRead.push('sakura1'); addPoints(10); saveState();
   document.getElementById('finish-read').disabled = true;
   document.getElementById('finish-read').textContent = 'Прочитано ✔';
-  renderShelf(); renderAchievements(); toast('+10 поинтов 📖');
+  рендерШельф(); рендерДостижения(); тост('+10 баллов 📖');
 });
 
-/* ================= TOAST ================= */
+/* ================= ТОСТ ================= */
 let toastTimer = null;
 function toast(text) {
   const t = document.getElementById('toast');
@@ -765,9 +767,10 @@ function toast(text) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/* ================= TON CONNECT ================= */
+/* ================= TON CONNECT =================
+   ВАЖНО: ManifestUrl с лучшим регистром CardPeople — кошелёк сверяет его с полем url в манифесте. */
 const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-  manifestUrl: SITE_URL + '/tonconnect-manifest.json',
+  manifestUrl: 'https://archived92.github.io/CardPeople/tonconnect-manifest.json',
   uiPreferences: { theme: 'DARK' }
 });
 const loginScreen = document.getElementById('login-screen');
@@ -781,7 +784,7 @@ const shortAddress = a => a.slice(0, 6) + '…' + a.slice(-4);
 
 function enterApp(mode, items) {
   demoMode = (mode === 'demo');
-  if (demoMode) {
+  если (demoMode) {
     walletDisplay.textContent = 'Демо';
     document.getElementById('demo-profile').style.display = 'block';
     nftCount = 3;
@@ -794,4 +797,74 @@ function enterApp(mode, items) {
     renderNftGrid(items, false);
   }
   trackVisit();
-  renderFarm(); renderRpsCounter(); renderProfileStats(); renderRef
+  renderFarm(); renderRpsCounter(); renderProfileStats(); renderRef(); renderAchievements(); renderShelf(); renderPointsChip();
+  setTimeout(() => { loginScreen.style.display = 'none'; }, 300);
+}
+
+const ageCheckbox = document.getElementById('age-checkbox');
+ageCheckbox.addEventListener('change', () => {
+  connectBtn.disabled = !ageCheckbox.checked;
+  localStorage.setItem('cardgems_age18', '1');
+});
+if (localStorage.getItem('cardgems_age18') === '1') { ageCheckbox.checked = true; connectBtn.disabled = false; }
+
+document.getElementById('demo-btn').addEventListener('click', () => enterApp('demo'));
+
+tonConnectUI.onStatusChange(async (wallet) => {
+  если (!wallet) {
+    loginScreen.style.display = 'flex';
+    mainScreen.style.display = 'none';
+    connectBtn.disabled = !document.getElementById('age-checkbox').checked;
+    ConnectBtn.textContent = 'Подключить кошелёк';
+    showStatus('Кошелёк не подключён');
+    return;
+  }
+  const address = wallet.account.address;
+  state.walletAddr = адрес;
+  myWalletAddr = адрес;
+  walletDisplay.textContent = shortAddress(address);
+  loginScreen.style.display = 'flex';
+  mainScreen.style.display = 'none';
+  connectBtn.disabled = true;
+  showStatus('Проверяем карточки…');
+  try {
+    const { hasNFT, items, allItems } = await checkNFTOwnership(address);
+    если (hasNFT) {
+      nftCount = items.length;
+      walletGifts = await scanWalletGifts(address, allItems);
+      showStatus('Добро пожаловать! Карточек: ' + nftCount, 'успех');
+      document.getElementById('stat-count').textContent = nftCount;
+      document.getElementById('stat-bonus').textContent = '+' + nftBonusPercent() + '%';
+      document.getElementById('collection-sub').textContent = nftCount + 'из 1508 выпущенных карточек в вашем кошельке';
+      enterApp('wallet', items);
+    } else {
+      showStatus('Нужен ключ. У тебя нет карточки CardGirls. Приобрети NFT на GetGems и попробуй снова.', 'error');
+      connectBtn.disabled = false;
+      ConnectBtn.textContent = 'Изменить другой кошелёк';
+    }
+  } catch (err) {
+    console.error(err);
+    showStatus('Ошибка проверки. Попробуй позже.', 'error');
+    connectBtn.disabled = false;
+  }
+});
+
+connectBtn.addEventListener('click', async () => {
+  try { await tonConnectUI.openModal(); }
+  поймать (е) { console.error(e); showStatus('Не удалось открыть окно кошелька', 'ошибка'); }
+});
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+setInterval(tickPoints, 1000);
+if (window.Telegram?.WebApp) window.Telegram.WebApp.expand();
+</script>
+</body>
+</html>
