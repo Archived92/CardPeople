@@ -6,7 +6,7 @@
   <title>CardGems</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <meta name="google" content="notranslate">
-  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tonconnect/ui@latest/dist/tonconnect-ui.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js';document.head.appendChild(s);"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
@@ -142,19 +142,19 @@
 
 <div id="login-screen">
   <div class="age-badge">18+</div>
-  <div class="logo" translate="no">Карточка<span class="gems">Драгоценные камни</span></div>
+  <div class="logo" translate="no">Card<span class="gems">Gems</span></div>
   <div class="tagline">Твоя карточка — твой ключ.<br>Твоя история — твоя игра.</div>
   <label id="age-check"><input type="checkbox" id="age-checkbox"> Мне есть 18 лет — согласен с правилами игры</label>
-  <button id="connect-btn" отключен>Подключить кошелёк</button>
+  <button id="connect-btn" disabled>Подключить кошелёк</button>
   <button id="demo-btn">Посмотреть, как это работает</button>
-  <div id="status">Игра связана с NFT-коллекцией. Покупка и использование карточек доступны только совсем летом.</div>
+  <div id="status">Игра связана с NFT-коллекцией. Покупка и использование карточек доступны только совершеннолетним пользователям.</div>
 </div>
 
 <div id="main-screen">
   <div class="header">
     <div class="brand-col">
       <span class="beta-badge">БЕТА</span>
-      <div class="title" translate="no">Карточка<span class="accent-yellow">Драгоценные камни</span></div>
+      <div class="title" translate="no">Card<span class="accent-yellow">Gems</span></div>
     </div>
     <div class="wallet-row">
       <div class="points-chip" id="points-chip">—</div>
@@ -260,7 +260,7 @@
       <h3>Свободный рынок CardGirls</h3>
       <p>Обменяй карты напрямую с другими держателями — без посредников. Гарант удерживает TON до подтверждения передачи обеими надежностью. Запуск — после холодного старта фарма.</p>
     </div>
-    <div class="cardскоро">Место под первый орден — скоро 💎</div>
+    <div class="card-soon">Место под первый орден — скоро 💎</div>
     <div class="footer-note">От Telegram Game CardGirls</div>
   </div>
 
@@ -380,14 +380,14 @@ let state = JSON.parse(localStorage.getItem(LS) || JSON.stringify({
 function saveState() { localStorage.setItem(LS, JSON.stringify(state)); }
 
 let demoMode = false;
-пусть nftCount = 0;
+let nftCount = 0;
 let walletGifts = [];
 let myWalletAddr = null;
 
 const nftBonusPercent = () => Math.min(nftCount, MAX_CG_CELLS) * 3;
 const giftBonusPercent = () => Math.min(1000, (state.transferred || []).reduce((s, g) => s + (g.bonus || 0), 0));
 const refBonusPercent = n => Math.min(n || 0, 10) * 2;
-constratePerSecond = () => BASE_RATE * (1 + (nftBonusPercent() + GiftBonusPercent() + refBonusPercent(state.refCount || 0)) / 100);
+const ratePerSecond = () => BASE_RATE * (1 + (nftBonusPercent() + giftBonusPercent() + refBonusPercent(state.refCount || 0)) / 100);
 
 /* ================= ВИЗИТЫ / СТРИК ================ */
 function trackVisit() {
@@ -405,13 +405,13 @@ function trackVisit() {
 const daysInGame = () => state.firstSeen ? Math.max(1, Math.round((Date.now() - new Date(state.firstSeen).getTime()) / 86400000) + 1) : 1;
 
 /* ================= NFT-сканирование ================= */
-асинхронная функция fetchAllNfts(address) {
+async function fetchAllNfts(address) {
   const res = await fetch(TON_API_BASE + '/accounts/' + address + '/nfts?limit=1000');
   if (!res.ok) throw new Error('TON API error');
   const data = await res.json();
   return data.nft_items || [];
 }
-асинхронная функция checkNFTOwnership(address) {
+async function checkNFTOwnership(address) {
   const url = TON_API_BASE + '/accounts/' + address + '/nfts?collection=' + COLLECTION_ADDRESS + '&limit=1000';
   const res = await fetch(url);
   if (!res.ok) throw new Error('TON API error');
@@ -432,13 +432,13 @@ function pickNftImage(meta) {
   }
   return meta.image && meta.image.startsWith('http') ? meta.image : null;
 }
-асинхронная функция scanWalletGifts(address, allItems) {
+async function scanWalletGifts(address, allItems) {
   try {
     const items = allItems || await fetchAllNfts(address);
     const transferredIds = (state.transferred || []).map(t => t.id);
     const out = [];
     items.forEach(it => {
-      Если (!it.collection) вернуть;
+      if (!it.collection) return;
       const g = matchCatalog(it.collection.name);
       if (g && it.address && transferredIds.indexOf(it.address) === -1) {
         out.push({ id: it.address, name: g.name, bonus: g.bonus, img: pickNftImage(it.metadata), item: it });
@@ -454,7 +454,7 @@ function renderNftGrid(items, demo) {
   const grid = document.getElementById('nft-grid');
   grid.innerHTML = '';
   let avatarSrc = null;
-  если (демо) {
+  if (demo) {
     for (let i = 0; i < 3; i++) {
       const c = document.createElement('div');
       c.className = 'nft-card';
@@ -502,7 +502,7 @@ function renderFarm() {
   }
   const go = document.getElementById('gift-own');
   go.innerHTML = '';
-  если (demoMode) {
+  if (demoMode) {
     go.innerHTML = '<div class="gift-installed">Демо: переводы доступны после подключения кошелька.</div>';
   } else if (walletGifts.length) {
     walletGifts.forEach((g, idx) => {
@@ -519,15 +519,15 @@ function renderFarm() {
     go.innerHTML = '<div class="gift-installed">В кошельке нет подарков из потребительских коллекций — откройте каталог ниже 👇</div>';
   }
   const inst = document.getElementById('gift-installed');
-  inst.innerHTML = tr.length? 'Установлено: <b>' + tr.length + '</b> подарок(ов) · суммарный бонус <b>+' + GiftBonusPercent() + '%</b>' : '';
+  inst.innerHTML = tr.length? 'Установлено: <b>' + tr.length + '</b> подарок(ов) · суммарный бонус <b>+' + giftBonusPercent() + '%</b>' : '';
   document.getElementById('burn-addr').textContent = BURN_ADDRESS;
   const btn = document.getElementById('farm-btn');
-  если (!state.lastStart) {
+  if (!state.lastStart) {
     btn.disabled = false; btn.textContent = 'START';
     document.getElementById('farm-timer').textContent = 'Ферма остановлена ​​— нажми Старт';
   } else {
     const left = COOLDOWN_MS - (Date.now() - state.lastStart);
-    если (left <= 0) {
+    if (left <= 0) {
       btn.disabled = false; btn.textContent = 'START';
       document.getElementById('farm-timer').textContent = 'Кулдаун завершён — можно запустить снова';
     } else {
@@ -536,7 +536,7 @@ function renderFarm() {
     }
   }
   document.getElementById('farm-rate').textContent = (ratePerSecond() * 60).toFixed(4);
-  document.getElementById('bonus-detail').textContent = 'карточки +' + nftBonusPercent() + '% · подарки +' + GiftBonusPercent() + '% · друзья +' + refBonusPercent(state.refCount || 0) + '%';
+  document.getElementById('bonus-detail').textContent = 'карточки +' + nftBonusPercent() + '% · подарки +' + giftBonusPercent() + '% · друзья +' + refBonusPercent(state.refCount || 0) + '%';
 }
 function fmtTime(ms) {
   const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
@@ -555,21 +555,21 @@ function loadTonWeb() {
   if (window.TonWeb) return Promise.resolve();
   return new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = 'https://unpkg.com/tonweb@0.0.66/dist/tonweb.js';
+    s.src = 'https://cdn.jsdelivr.net/npm/tonweb@0.0.66/dist/tonweb.js';
     s.onload = () => res();
     s.onerror = () => rej(new Error('tonweb load failed'));
     document.head.appendChild(s);
   });
 }
-асинхронная функция sendNftTransfer(gift) {
-  if (!tonConnectUI.wallet) { toast('Сначала подключился кошелёк'); возвращаться; }
-  попробуйте {ждём loadTonWeb(); } catch (e) { toast('Служба перевода не загрузилась — попробуй ещё раз'); возвращаться; }
+async function sendNftTransfer(gift) {
+  if (!tonConnectUI.wallet) { toast('Сначала подключился кошелёк'); return; }
+  try {await loadTonWeb(); } catch (e) { toast('Служба перевода не загрузилась — попробуй ещё раз'); return; }
   try {
     toast('Готовим перевод…');
     const cell = new TonWeb.boc.Cell();
     cell.bits.writeUint(0x5fcc3c14, 32); // операция: передача nft
     cell.bits.writeUint(0, 64); // идентификатор запроса
-    cell.bits.writeAddress(новый TonWeb.Address(BURN_ADDRESS)); // новый владелец = адрес проекта
+    cell.bits.writeAddress(new TonWeb.Address(BURN_ADDRESS)); // новый владелец = адрес проекта
     cell.bits.writeAddress(new TonWeb.Address(myWalletAddr || tonConnectUI.wallet.account.address)); // возврат ?
     cell.bits.writeUint(0, 1); // пользовательская полезная нагрузка отсутствует
     cell.bits.writeCoins(new TonWeb.utils.BN('10000000')); // forward_amount 0.01 TON
@@ -578,14 +578,14 @@ function loadTonWeb() {
     const body = TonWeb.utils.bytesToBase64(boc);
     await tonConnectUI.sendTransaction({
       validUntil: Math.floor(Date.now() / 1000) + 300,
-      сообщения: [{ адрес: gift.address, сумма: '50000000', полезная нагрузка: тело сообщения }]
+      messages: [{ address: gift.address, amount: '50000000', payload: body }]
     });
     state.transferred = state.transferred || [];
     state.transferred.push({ id: gift.id, name: gift.name, bonus: gift.bonus, img: gift.img, ts: Date.now() });
     saveState();
     walletGifts = walletGifts.filter(w => w.id !== gift.id);
     renderFarm(); renderProfileStats(); renderAchievements();
-    toast('Подарок принят: +' + Gift.bonus + '% к фарм-скорости 🎉');
+    toast('Подарок принят: +' + gift.bonus + '% к фарм-скорости 🎉');
   } catch (e) {
     console.error(e);
     toast('Перевод не состоялся — проверь кошелёк');
@@ -611,7 +611,7 @@ document.getElementById('gift-modal-close').addEventListener('click', () => docu
 
 /* ================= БАЛЛЫ ================= */
 function tickPoints() {
-  если (state.lastStart) {
+  if (state.lastStart) {
     const passed = Date.now() - state.lastStart;
     if (passed >= COOLDOWN_MS) {
       state.points += ratePerSecond() * (COOLDOWN_MS / 1000);
@@ -637,14 +637,14 @@ const todayKey = () => new Date().toISOString().slice(0, 10);
 document.querySelectorAll('.rps-choices button').forEach(btn => {
   btn.addEventListener('click', () => {
     if (state.rpsDate !== todayKey()) { state.rpsDate = todayKey(); state.rpsToday = 0; }
-    if (state.rpsToday >= 5) { document.getElementById('rps-result').textContent = 'На сегодня всё — приходи завтра 😉'; возвращаться; }
+    if (state.rpsToday >= 5) { document.getElementById('rps-result').textContent = 'На сегодня всё — приходи завтра 😉'; return; }
     const user = btn.dataset.chose;
     const ai = ['rock', 'paper', 'scissors'][Math.floor(Math.random() * 3)];
     const win = (user === 'rock' && ai === 'scissors') || (user === 'paper' && ai === 'rock') || (user === 'scissors' && ai === 'paper');
     let msg, delta;
-    if (user === ai) { msg = 'Ничья: ' + RPS_MAP[user] + 'против' + RPS_MAP[ai] + ' — +3'; дельта = 3; }
+    if (user === ai) { msg = 'Ничья: ' + RPS_MAP[user] + 'против' + RPS_MAP[ai] + ' — +3'; delta = 3; }
     else if (win) { msg = 'Победа: ' + RPS_MAP[user] + ' бьёт ' + RPS_MAP[ai] + ' — +10!'; delta = 10; state.rpsWins = (state.rpsWins || 0) + 1; }
-    else { msg = 'Проигрыш:' + RPS_MAP[ai] + 'бьёт' + RPS_MAP[user]; дельта = 0; }
+    else { msg = 'Проигрыш:' + RPS_MAP[ai] + 'бьёт' + RPS_MAP[user]; delta = 0; }
     document.getElementById('rps-result').textContent = msg;
     if (delta) addPoints(delta);
     state.rpsToday++; state.rpsTotal = (state.rpsTotal || 0) + 1;
@@ -691,14 +691,14 @@ const CHAPTERS = [
 ];
 function renderAchievements() {
   const list = [
-    { icon: '🎴', name: 'Первые карты', подсказка: 'Подключи карточку CardGirls', prog: nftCount > 0 ? 1:0, макс: 1},
-    { icon: '👑', name: 'Полная рука', подсказка: '5 карточек в кошельке', prog: Math.min(nftCount, 5), max: 5 },
-    { icon: '⚡', имя: 'Фермер', подсказка: 'Запусти фарм', prog: (state.totalFarmRuns || 0) > 0 ? 1:0, макс: 1},
-    { icon: '🔋', name: 'Три сессии', подсказка: 'Запусти фарм 3 раза', prog: Math.min(state.totalFarmRuns || 0, 3), max: 3 },
-    { icon: '🎮', name: 'Дуэлянт', подсказка: 'Сыграй 5 раз в КНБ', prog: Math.min(state.rpsTotal || 0, 5), max: 5 },
-    { icon: '🏆', name: 'Везунчик', подсказка: '3 победы в КНБ', prog: Math.min(state.rpsWins || 0, 3), max: 3 },
-    { icon: '📖', name: 'Читатель', подсказка: 'Прочитай главу 1', prog: state.comicsRead.indexOf('sakura1') !== -1 ? 1:0, макс: 1},
-    { icon: '🎁', name: 'Даритель', подсказка: 'Переведи первый подарок', prog: (state.transferred || []).length > 0 ? 1 : 0, макс: 1 }
+    { icon: '🎴', name: 'Первые карты', hint: 'Подключи карточку CardGirls', prog: nftCount > 0 ? 1:0, max: 1},
+    { icon: '👑', name: 'Полная рука', hint: '5 карточек в кошельке', prog: Math.min(nftCount, 5), max: 5 },
+    { icon: '⚡', name: 'Фермер', hint: 'Запусти фарм', prog: (state.totalFarmRuns || 0) > 0 ? 1:0, max: 1},
+    { icon: '🔋', name: 'Три сессии', hint: 'Запусти фарм 3 раза', prog: Math.min(state.totalFarmRuns || 0, 3), max: 3 },
+    { icon: '🎮', name: 'Дуэлянт', hint: 'Сыграй 5 раз в КНБ', prog: Math.min(state.rpsTotal || 0, 5), max: 5 },
+    { icon: '🏆', name: 'Везунчик', hint: '3 победы в КНБ', prog: Math.min(state.rpsWins || 0, 3), max: 3 },
+    { icon: '📖', name: 'Читатель', hint: 'Прочитай главу 1', prog: state.comicsRead.indexOf('sakura1') !== -1 ? 1:0, max: 1},
+    { icon: '🎁', name: 'Даритель', hint: 'Переведи первый подарок', prog: (state.transferred || []).length > 0 ? 1 : 0, max: 1 }
   ];
   const grid = document.getElementById('ach-grid');
   grid.innerHTML = '';
@@ -722,7 +722,7 @@ function renderRef() {
   document.getElementById('ref-bonus').textContent = '+' + refBonusPercent(state.refCount || 0) + '%';
 }
 document.getElementById('ref-copy').addEventListener('click', () => {
-  Если (navigator.clipboard) navigator.clipboard.writeText(document.getElementById('ref-link').textContent);
+  if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById('ref-link').textContent);
   toast('Ссылка скопирована 🔗');
 });
 
@@ -745,7 +745,7 @@ function renderShelf() {
     el.style.background = ch.grad;
     el.innerHTML = ch.emoji + (ch.new && !read ? '<div class="cc-new">NEW</div>' : '') + (ch.locked ? '<div class="cc-lock">🔒</div>' : '') + '<div class="cc-title">' + ch.title + (read ? ' · ✔' : '') + '</div>';
     el.addEventListener('click', () => {
-      if (ch.locked) { toast('Глава выйдет позже 🔒'); возвращаться; }
+      if (ch.locked) { toast('Глава выйдет позже 🔒'); return; }
       openReader(ch);
     });
     shelf.appendChild(el);
@@ -756,7 +756,7 @@ function openReader(ch) {
   document.getElementById('reader-body').innerHTML = CHAPTER1;
   const btn = document.getElementById('finish-read');
   if (state.comicsRead.indexOf(ch.id) !== -1) { btn.disabled = true; btn.textContent = 'Прочитано ✔'; }
-  еще { btn.disabled = ложь; btn.textContent = 'Завершить чтение · +10 поинтов'; }
+  else { btn.disabled = false; btn.textContent = 'Завершить чтение · +10 поинтов'; }
   document.getElementById('reader').classList.add('open');
 }
 document.getElementById('reader-close').addEventListener('click', () => document.getElementById('reader').classList.remove('open'));
@@ -764,7 +764,7 @@ document.getElementById('finish-read').addEventListener('click', () => {
   state.comicsRead.push('sakura1'); addPoints(10); saveState();
   document.getElementById('finish-read').disabled = true;
   document.getElementById('finish-read').textContent = 'Прочитано ✔';
-  рендерШельф(); рендерДостижения(); тост('+10 баллов 📖');
+  renderShelf(); renderAchievements(); toast('+10 баллов 📖');
 });
 
 /* ================= ТОСТ ================= */
@@ -783,6 +783,12 @@ window.addEventListener('error', (e) => {
   const st = document.getElementById('status');
   if (st) { st.textContent = 'Ошибка: ' + msg; st.className = 'error'; }
 });
+if (typeof TON_CONNECT_UI === 'undefined') {
+  const st = document.getElementById('status');
+  st.textContent = 'Модуль кошелька не загрузился — проверьте интернет и обновите страницу.';
+  st.className = 'error';
+  throw new Error('TON_CONNECT_UI not loaded');
+}
 const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
   manifestUrl: SITE_URL + '/tonconnect-manifest.json',
   uiPreferences: { theme: 'DARK' }
@@ -798,7 +804,7 @@ const shortAddress = a => a.slice(0, 6) + '…' + a.slice(-4);
 
 function enterApp(mode, items) {
   demoMode = (mode === 'demo');
-  если (demoMode) {
+  if (demoMode) {
     walletDisplay.textContent = 'Демо';
     document.getElementById('demo-profile').style.display = 'block';
     nftCount = 3;
@@ -825,7 +831,7 @@ if (localStorage.getItem('cardgems_age18') === '1') { ageCheckbox.checked = true
 document.getElementById('demo-btn').addEventListener('click', () => enterApp('demo'));
 
 tonConnectUI.onStatusChange(async (wallet) => {
-  если (!wallet) {
+  if (!wallet) {
     loginScreen.style.display = 'flex';
     mainScreen.style.display = 'none';
     connectBtn.disabled = !document.getElementById('age-checkbox').checked;
@@ -834,8 +840,8 @@ tonConnectUI.onStatusChange(async (wallet) => {
     return;
   }
   const address = wallet.account.address;
-  state.walletAddr = адрес;
-  myWalletAddr = адрес;
+  state.walletAddr = address;
+  myWalletAddr = address;
   walletDisplay.textContent = shortAddress(address);
   loginScreen.style.display = 'flex';
   mainScreen.style.display = 'none';
@@ -843,7 +849,7 @@ tonConnectUI.onStatusChange(async (wallet) => {
   showStatus('Проверяем карточки…');
   try {
     const { hasNFT, items, allItems } = await checkNFTOwnership(address);
-    если (hasNFT) {
+    if (hasNFT) {
       nftCount = items.length;
       walletGifts = await scanWalletGifts(address, allItems);
       showStatus('Добро пожаловать! Карточек: ' + nftCount, 'успех');
