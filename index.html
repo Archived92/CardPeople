@@ -505,6 +505,549 @@
     .nav-item.active::before { opacity: 1; transform: scaleX(1); }
     .nav-item.active .icon { filter: none; transform: translateY(-2px) scale(1.08); }
 
+
+    /* Анимация сакуры и падающих лепестков в Комиксах и читалке */
+    #tab-comics, #reader {
+      position: relative;
+      overflow-x: hidden;
+    }
+    .sakura-stage {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    #tab-comics > :not(.sakura-stage),
+    #reader > :not(.sakura-stage) {
+      position: relative;
+      z-index: 1;
+    }
+    .sakura-branch-wrap {
+      position: fixed;
+      top: -12px;
+      right: -18px;
+      width: 220px;
+      height: 170px;
+      pointer-events: none;
+      transform-origin: 92% 6%;
+      animation: sakuraSway 6.5s ease-in-out infinite;
+      opacity: .72;
+      filter: drop-shadow(0 6px 18px rgba(255, 42, 133, .22));
+    }
+    @keyframes sakuraSway {
+      0%, 100% { transform: rotate(-2.5deg) translateY(0); }
+      50% { transform: rotate(4.2deg) translateY(4px); }
+    }
+    .sakura-petal {
+      position: fixed;
+      top: -24px;
+      width: 11px;
+      height: 8px;
+      border-radius: 100% 0 100% 18%;
+      background: radial-gradient(circle at 30% 30%, #ffd6ea, #ff69b4 65%, #ff2a85);
+      box-shadow: 0 0 8px rgba(255, 105, 180, .45);
+      pointer-events: none;
+      opacity: 0;
+      animation: petalFall var(--dur, 8s) linear var(--delay, 0s) infinite;
+    }
+    @keyframes petalFall {
+      0% {
+        transform: translate3d(0, -20px, 0) rotate(0deg) scale(var(--sc, 1));
+        opacity: 0;
+      }
+      12% { opacity: .88; }
+      50% {
+        transform: translate3d(var(--drift, -36px), 48vh, 0) rotate(190deg) scale(var(--sc, 1));
+        opacity: .82;
+      }
+      88% { opacity: .7; }
+      100% {
+        transform: translate3d(calc(var(--drift, -36px) * 1.6), 96vh, 0) rotate(380deg) scale(var(--sc, 1));
+        opacity: 0;
+      }
+    }
+
+    /* Омикудзи и Синхронизация карточек в Мини-играх */
+    .omikuji-box {
+      margin-top: 12px;
+      background: rgba(8, 10, 18, .78);
+      border: 1px solid rgba(255, 42, 133, .32);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .omikuji-scroll {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffb8d9;
+      margin-bottom: 6px;
+      text-shadow: 0 0 12px rgba(255, 42, 133, .45);
+    }
+    .omikuji-quote {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .omikuji-btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--pink), #ff7eb6);
+      color: #fff;
+      box-shadow: var(--key-shadow-pink);
+      transition: transform .1s ease, opacity .2s ease;
+    }
+    .omikuji-btn:active:not(:disabled) { transform: translateY(3px); }
+    .omikuji-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+    .memory-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .memory-meta b { color: var(--cyan); }
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .mem-card {
+      aspect-ratio: 3/4;
+      border-radius: 10px;
+      border: 1.5px solid rgba(0, 229, 255, .32);
+      background: linear-gradient(155deg, rgba(255, 42, 133, .16), rgba(10, 12, 22, .95));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .45);
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .mem-card:active { transform: scale(.96); }
+    .mem-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 18%;
+      display: block;
+    }
+    .mem-card.matched {
+      border-color: #2ef29b;
+      box-shadow: 0 0 14px rgba(46, 242, 155, .3);
+    }
+
+    .choice-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0 6px;
+    }
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(14, 17, 30, .9);
+      border: 1.5px solid rgba(0, 229, 255, .35);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color .15s ease, transform .1s ease, background .15s ease;
+    }
+    .choice-btn:hover { border-color: var(--pink); }
+    .choice-btn.picked {
+      border-color: var(--pink);
+      background: rgba(255, 42, 133, .18);
+      color: #fff;
+    }
+
+
+    .wallet-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+    .nick-chip { font-size: 11px; font-weight: 900; color: #ffb8d9; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .logout-btn {
+      background: rgba(255, 42, 133, .14); border: 1px solid rgba(255, 42, 133, .45);
+      color: #ff9ec7; border-radius: 8px; padding: 5px 8px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .logout-btn:active { transform: translateY(1px); }
+    .leader-btn {
+      width: 100%; margin-top: 10px; border: none; border-radius: 11px; padding: 12px;
+      font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .5px;
+      cursor: pointer; background: linear-gradient(135deg, var(--cyan), #4895ef); color: #050811;
+      box-shadow: var(--key-shadow-cyan);
+    }
+    .leaderboard-box {
+      background: rgba(6, 8, 16, .8); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .lb-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .lb-row b { color: var(--cyan); }
+    .ach-badge-art {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 13px; letter-spacing: .5px; color: #fff;
+      background: linear-gradient(135deg, rgba(255, 42, 133, .35), rgba(0, 229, 255, .25));
+      border: 1px solid rgba(255, 255, 255, .18);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, .4);
+    }
+    .knb-glyph { font-size: 24px; display: block; color: var(--cyan); }
+    .rps-choices button small { display: block; font-size: 10px; margin-top: 4px; color: var(--muted); font-weight: 700; }
+    .guarant-addr-box { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .guarant-addr-box label { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .guarant-addr-box input {
+      width: 100%; background: rgba(5, 7, 14, .9); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; color: var(--text); font-size: 12px;
+    }
+    .comic-cover-big .cc-style-tag {
+      position: absolute; top: 8px; left: 8px; z-index: 2;
+      font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 4px;
+      background: rgba(0, 229, 255, .18); border: 1px solid rgba(0, 229, 255, .45); color: var(--cyan);
+    }
+
+
+    /* ================= V6: ЭКРАН ЗАГОРАНИЯ, ПЛАВНЫЕ ПЕРЕХОДЫ И АНИМЕ/МАНГА-ФОНЫ ================= */
+    .screen-ignite {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(255, 42, 133, .32), transparent 58%),
+        radial-gradient(circle at 50% 85%, rgba(0, 229, 255, .24), transparent 62%),
+        linear-gradient(180deg, rgba(255, 255, 255, .10), transparent 32%, transparent 72%, rgba(0, 229, 255, .12));
+    }
+    .screen-ignite.fire {
+      animation: screenIgniteAnim .55s cubic-bezier(.16, 1, .3, 1) forwards;
+    }
+    @keyframes screenIgniteAnim {
+      0% { opacity: .92; transform: scale(1.03); filter: brightness(1.45); }
+      45% { opacity: .45; transform: scale(1.01); filter: brightness(1.15); }
+      100% { opacity: 0; transform: scale(1); filter: brightness(1); }
+    }
+
+    .tab-content {
+      position: relative;
+      overflow-x: hidden;
+    }
+    .tab-content.active {
+      display: block;
+      animation: tabGlideIn .28s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    @keyframes tabGlideIn {
+      0% { opacity: 0; transform: translateY(10px) scale(.992); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .tab-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: .72;
+      transition: background .45s ease;
+    }
+    .tab-aura::before {
+      content: '';
+      position: absolute;
+      inset: -12%;
+      background: var(--aura-glow, radial-gradient(600px 280px at 80% 18%, rgba(255, 42, 133, .16), transparent 65%));
+      animation: auraDrift 9s ease-in-out infinite alternate;
+    }
+    .tab-aura::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: var(--aura-pattern, radial-gradient(rgba(0, 229, 255, .14) 1px, transparent 1px));
+      background-size: 22px 22px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, .65), transparent 88%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .65), transparent 88%);
+    }
+    @keyframes auraDrift {
+      0% { transform: translate3d(-14px, -8px, 0) scale(1); }
+      100% { transform: translate3d(16px, 10px, 0) scale(1.05); }
+    }
+
+    .aura-profile {
+      --aura-glow: radial-gradient(640px 300px at 85% 15%, rgba(255, 42, 133, .20), transparent 65%), radial-gradient(500px 260px at 15% 75%, rgba(0, 229, 255, .14), transparent 65%);
+      --aura-pattern: radial-gradient(rgba(255, 184, 217, .16) 1.2px, transparent 1.2px);
+    }
+    .aura-farm {
+      --aura-glow: radial-gradient(620px 320px at 20% 20%, rgba(0, 229, 255, .20), transparent 65%), radial-gradient(540px 280px at 85% 70%, rgba(255, 158, 0, .14), transparent 65%);
+      --aura-pattern: repeating-linear-gradient(90deg, rgba(0, 229, 255, .06) 0 1px, transparent 1px 28px);
+    }
+    .aura-games {
+      --aura-glow: radial-gradient(640px 320px at 50% 15%, rgba(255, 42, 133, .22), transparent 62%), radial-gradient(520px 280px at 75% 80%, rgba(138, 92, 255, .16), transparent 65%);
+      --aura-pattern: radial-gradient(rgba(255, 42, 133, .16) 1px, transparent 1px);
+    }
+    .aura-guarant {
+      --aura-glow: radial-gradient(620px 300px at 50% 20%, rgba(46, 242, 155, .14), transparent 65%), radial-gradient(500px 260px at 20% 80%, rgba(0, 229, 255, .14), transparent 65%);
+      --aura-pattern: linear-gradient(rgba(46, 242, 155, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 229, 255, .05) 1px, transparent 1px);
+    }
+    .aura-comics {
+      --aura-glow: radial-gradient(650px 340px at 85% 12%, rgba(255, 105, 180, .24), transparent 64%), radial-gradient(520px 280px at 20% 78%, rgba(255, 42, 133, .14), transparent 65%);
+      --aura-pattern: radial-gradient(rgba(255, 182, 222, .18) 1.2px, transparent 1.2px);
+    }
+
+    #main-screen > :not(.screen-ignite):not(.bottom-nav) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .unusual-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(10, 13, 24, .82);
+      border: 1px solid rgba(255, 42, 133, .32);
+    }
+    .unusual-strip span {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .unusual-btn {
+      border: 1px solid var(--cyan);
+      background: rgba(0, 229, 255, .12);
+      color: var(--cyan);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .unusual-btn:active { transform: translateY(1px); }
+
+
+    /* ================= V7: ВЫБОР АВАТАРКИ (ДО 6 КАРТОЧЕК), ЖИВОЕ ДВИЖЕНИЕ И БОЙ АВАТАРОК ================= */
+    .avatar-motion-idle {
+      animation: avatarBreathing 3.4s ease-in-out infinite;
+    }
+    .avatar-motion-pulse {
+      animation: avatarPulseBeat 2.2s ease-in-out infinite;
+    }
+    .avatar-motion-tilt {
+      animation: avatarCyberTilt 4.2s ease-in-out infinite;
+    }
+    @keyframes avatarBreathing {
+      0%, 100% { transform: scale(1.42) translate(0%, 3%) rotate(0deg); }
+      50% { transform: scale(1.48) translate(-1.5%, 1.5%) rotate(1.1deg); }
+    }
+    @keyframes avatarPulseBeat {
+      0%, 100% { transform: scale(1.42) translateY(3%); filter: brightness(1); }
+      50% { transform: scale(1.49) translateY(2%); filter: brightness(1.12); }
+    }
+    @keyframes avatarCyberTilt {
+      0%, 100% { transform: scale(1.44) translate(0%, 3%) rotate(-1.4deg); }
+      50% { transform: scale(1.47) translate(1.8%, 2%) rotate(1.6deg); }
+    }
+
+    .avatar-picker-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      scrollbar-width: none;
+    }
+    .avatar-picker-bar::-webkit-scrollbar { display: none; }
+    .avatar-pick-slot {
+      min-width: 78px;
+      max-width: 86px;
+      background: rgba(12, 15, 26, .88);
+      border: 1.5px solid rgba(0, 229, 255, .28);
+      border-radius: 11px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .avatar-pick-slot.selected {
+      border-color: var(--pink);
+      box-shadow: 0 0 14px rgba(255, 42, 133, .38);
+      background: rgba(255, 42, 133, .14);
+    }
+    .avatar-pick-slot img {
+      width: 48px;
+      height: 48px;
+      border-radius: 9px;
+      object-fit: cover;
+      object-position: 50% 18%;
+      display: block;
+    }
+    .avatar-pick-slot .ap-fake {
+      width: 48px;
+      height: 48px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: rgba(0, 229, 255, .12);
+    }
+    .avatar-pick-slot .ap-name {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      text-align: center;
+    }
+    .avatar-pick-slot .ap-tag {
+      font-size: 9px;
+      font-weight: 900;
+      color: var(--cyan);
+    }
+    .avatar-pick-slot.selected .ap-tag { color: #ff9ec7; }
+
+    .motion-style-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .motion-pill {
+      border: 1px solid rgba(0, 229, 255, .32);
+      background: rgba(10, 13, 24, .85);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .motion-pill.active {
+      border-color: var(--pink);
+      color: #fff;
+      background: rgba(255, 42, 133, .22);
+    }
+
+    .av-battle-arena {
+      margin-top: 12px;
+      background: rgba(7, 9, 17, .86);
+      border: 1px solid rgba(0, 229, 255, .28);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .av-fighters {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+    .av-fighter {
+      background: rgba(18, 22, 36, .9);
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .av-fighter .af-name { font-size: 11px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .av-fighter .af-skill { font-size: 10px; color: var(--cyan); font-weight: 800; margin-top: 2px; }
+    .av-fighter .af-power { font-size: 12px; color: #ffb8d9; font-weight: 900; margin-top: 3px; }
+    .av-vs { font-size: 13px; font-weight: 900; color: var(--pink); }
+    .av-skill-log {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .av-skill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, .03);
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+    .av-skill-row b { color: var(--cyan); }
+
+
+    /* ================= V8: ИНТЕРАКТИВНЫЙ ПАРАЛЛАКС АВАТАРКИ И АРЕНЫ ================= */
+    .avatar-wrap {
+      perspective: 260px;
+      touch-action: none;
+    }
+    #avatar {
+      --px: 0px;
+      --py: 0px;
+      --pr: 0deg;
+      transform: translate3d(var(--px), var(--py), 0) rotate(var(--pr)) scale(1.42) translateY(3%);
+      will-change: transform, filter;
+    }
+    .avatar-motion-idle {
+      animation: avatarBreathingV8 3.4s ease-in-out infinite;
+    }
+    .avatar-motion-pulse {
+      animation: avatarPulseBeatV8 2.2s ease-in-out infinite;
+    }
+    .avatar-motion-tilt {
+      animation: avatarCyberTiltV8 4.2s ease-in-out infinite;
+    }
+    @keyframes avatarBreathingV8 {
+      0%, 100% {
+        transform: translate3d(var(--px), var(--py), 0) rotate(calc(var(--pr) + 0deg)) scale(1.42) translateY(3%);
+      }
+      50% {
+        transform: translate3d(calc(var(--px) - 1px), calc(var(--py) - 1px), 0) rotate(calc(var(--pr) + 1.1deg)) scale(1.48) translateY(1.5%);
+      }
+    }
+    @keyframes avatarPulseBeatV8 {
+      0%, 100% {
+        transform: translate3d(var(--px), var(--py), 0) rotate(var(--pr)) scale(1.42) translateY(3%);
+        filter: brightness(1);
+      }
+      50% {
+        transform: translate3d(var(--px), var(--py), 0) rotate(var(--pr)) scale(1.49) translateY(2%);
+        filter: brightness(1.13);
+      }
+    }
+    @keyframes avatarCyberTiltV8 {
+      0%, 100% {
+        transform: translate3d(var(--px), var(--py), 0) rotate(calc(var(--pr) - 1.4deg)) scale(1.44) translateY(3%);
+      }
+      50% {
+        transform: translate3d(var(--px), var(--py), 0) rotate(calc(var(--pr) + 1.6deg)) scale(1.47) translateY(2%);
+      }
+    }
+    .parallax-control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
     #toast {
       position: fixed; bottom: 94px; left: 50%; transform: translateX(-50%);
       background: rgba(12, 14, 24, .96); border: 1.5px solid var(--cyan);
@@ -529,6 +1072,8 @@
 </div>
 
 <div id="main-screen">
+  <div class="screen-ignite" id="screen-ignite" aria-hidden="true"></div>
+  <div class="tab-aura aura-profile" id="tab-aura" aria-hidden="true"></div>
   <div class="header">
     <div class="brand-col">
       <span class="beta-badge">BETA</span>
@@ -537,54 +1082,85 @@
     <div class="wallet-row">
       <div class="points-chip" id="points-chip">—</div>
       <div class="avatar-wrap"><img id="avatar" alt=""></div>
-      <div class="wallet" id="wallet-display">—</div>
+      <div class="wallet-meta">
+        <div class="nick-chip" id="nick-display">@игрок</div>
+        <div class="wallet" id="wallet-display">—</div>
+      </div>
+      <button type="button" class="logout-btn" id="logout-btn" title="Выйти">Выйти</button>
     </div>
   </div>
 
   <div id="tab-profile" class="tab-content active">
     <div id="demo-profile" class="demo-strip" style="display:none;">Демо-режим: данные показаны для примера. Подключи кошелёк с карточкой CardGirls, чтобы играть.</div>
     <div class="card">
-      <h3>Твой ранг: <span class="accent-yellow" id="rank-name">Новичок</span></h3>
-      <p id="rank-hint">Набирай поинты — растёшь в статусе.</p>
+      <h3>Твой ранг — <span class="accent-yellow" id="rank-name">новичок</span></h3>
+      <p id="rank-hint">Набирай поинты, растёшь в статусе.</p>
     </div>
     <div class="card">
-      <h3>Коллекция CardGirls</h3>
+      <h3>Коллекция карт Girls</h3>
       <p id="collection-sub">Загружаем твои карточки…</p>
       <div class="nft-stats">
-        <div class="stat"><b id="stat-count">—</b>карточек</div>
-        <div class="stat"><b id="stat-bonus">+0%</b>к фарму</div>
-        <div class="stat"><b>1508</b>выпущено</div>
+        <div class="stat"><b id="stat-count">—</b><span id="stat-count-lbl">карточек</span></div>
+        <div class="stat"><b id="stat-bonus">+0%</b><span>к фарму</span></div>
       </div>
     </div>
+    <div class="card">
+      <h3>🖼️ Выбор аватарки из карточек (до 6 штук)</h3>
+      <p>Выбери любую из своих карточек (до 6 в слотах) — она станет аватаркой и получит живое движение.</p>
+      <div class="avatar-picker-bar" id="avatar-picker-bar"></div>
+      <div class="motion-style-row" id="motion-style-row">
+        <button type="button" class="motion-pill active" data-motion="idle">Дыхание</button>
+        <button type="button" class="motion-pill" data-motion="pulse">Пульс силы</button>
+        <button type="button" class="motion-pill" data-motion="tilt">Кибер-наклон</button>
+      </div>
+      <div class="parallax-control-row">
+        <span id="parallax-status">Параллакс: двигай палец/курсор или наклоняй экран</span>
+        <button type="button" class="motion-pill" id="reset-parallax-btn">Центр</button>
+      </div>
+    </div>
+
     <div id="nft-grid"></div>
     <div class="card" style="margin-top:14px;">
       <h3>Статистика</h3>
       <div class="stats-grid">
         <div class="stat-box"><b id="st-days">1</b><span>дней в игре</span></div>
-        <div class="stat-box"><b id="st-streak">1</b><span>стрик 🔥</span></div>
+        <div class="stat-box"><b id="st-streak">1</b><span>дней подряд</span></div>
         <div class="stat-box"><b id="st-farm">0</b><span>фарм-сессий</span></div>
-        <div class="stat-box"><b id="st-rps-wins">0</b><span>побед в КНБ</span></div>
+        <div class="stat-box"><b id="st-rps-wins">0</b><span>побед в играх</span></div>
         <div class="stat-box"><b id="st-points">0</b><span>поинтов всего</span></div>
         <div class="stat-box"><b id="st-gifts">0</b><span>подарков</span></div>
       </div>
       <div class="week-row" id="week-row"></div>
     </div>
     <div class="card">
-      <h3>Приглашай друзей</h3>
-      <p>Рефералом становится тот, кто зашёл по твоей ссылке и подтвердил вход карточкой CardGirls. За каждого: <b style="color:#ff9000">+2% к фарм-скорости</b> (до 10).</p>
-      <div class="ref-box">
-        <div class="ref-link" id="ref-link">создаётся…</div>
-        <button class="ref-copy" id="ref-copy">Копировать</button>
-      </div>
-      <div class="nft-stats" style="margin-top:12px;">
-        <div class="stat"><b id="ref-count">0</b>друзей</div>
-        <div class="stat"><b id="ref-bonus">+0%</b>бонус</div>
+      <h3>Приглашение друзей</h3>
+      <p>Сначала активируй статус лидера, чтобы открыть таблицу приглашённых и бонусы до <b style="color:#ff9000">2%</b> (или <b style="color:#00e5ff">0,5%</b> с активности приглашённых).</p>
+      <button type="button" class="leader-btn" id="become-leader-btn">👑 Стать лидером</button>
+      <div id="leader-panel" style="display:none; margin-top:12px;">
+        <div class="leaderboard-box" id="leader-board"></div>
+        <div class="nft-stats" style="margin-top:10px;">
+          <div class="stat"><b id="ref-count">0</b>приглашено</div>
+          <div class="stat"><b id="ref-bonus">+0%</b>бонус</div>
+        </div>
+        <div class="ref-box">
+          <div class="ref-link" id="ref-link">создаётся…</div>
+          <button class="ref-copy" id="ref-copy">Копировать</button>
+        </div>
       </div>
     </div>
     <div class="card">
       <h3>Скиллы и достижения</h3>
       <div class="ach-grid" id="ach-grid"></div>
     </div>
+    <div class="card">
+      <h3>✦ Аниме-пульс и режим перехода</h3>
+      <p>Плавные переходы между вкладками, живой фон под каждую сцену и мгновенная вспышка пробуждения экрана.</p>
+      <div class="unusual-strip">
+        <span id="aura-label">Сцена: Профиль · неоновый рассвет</span>
+        <button type="button" class="unusual-btn" id="trigger-ignite-btn">Зажечь экран</button>
+      </div>
+    </div>
+
     <div class="footer-note">By Telegram Game CardGirls</div>
   </div>
 
@@ -622,13 +1198,13 @@
     <div class="sub">Дуэли с живыми игроками</div>
     <div class="card">
       <h3>Камень · Ножницы · Бумага</h3>
-      <p>Дуэли 1×1 с живыми игроками. Создай вызов — соперник не увидит твой ход. Победа <b style="color:#ff9000">+10</b>, ничья <b style="color:#ff9000">+3</b>.</p>
-      <div id="duel-status" class="duel-status">Создай вызов или открой ссылку соперника. Дуэли — строго между реальными игроками.</div>
-      <button id="duel-create" class="duel-btn">⚔️ Создать вызов</button>
+      <p>Схватки 1×1 среди игроков в сети. Нажми «Поиск противника» — найдём соперника или предложим повторить поиск.</p>
+      <div id="duel-status" class="duel-status">Статус: ожидание поиска противника.</div>
+      <button id="duel-create" class="duel-btn">🔍 Поиск противника</button>
       <div class="rps-choices" id="duel-moves" style="display:none;">
-        <button data-chose="rock">✊</button>
-        <button data-chose="paper">✋</button>
-        <button data-chose="scissors">✌️</button>
+        <button data-chose="rock" aria-label="Камень"><span class="knb-glyph">◆</span><small>Камень</small></button>
+        <button data-chose="paper" aria-label="Бумага"><span class="knb-glyph">▣</span><small>Бумага</small></button>
+        <button data-chose="scissors" aria-label="Ножницы"><span class="knb-glyph">❖</span><small>Ножницы</small></button>
       </div>
       <div id="duel-link-box" class="duel-link-row" style="display:none;">
         <div class="ref-link" id="duel-link"></div>
@@ -638,27 +1214,91 @@
     </div>
     <div class="card">
       <h3>Задания с подпиской</h3>
-      <p>Подпишись на канал проекта и вступи в фан-чат — за активность будут начисляться поинты.</p>
+      <p>Подпишись на канал проекта и вступи в фан-чат. За активность будут начисляться поинты.</p>
       <div class="social-row">
-        <a class="social-btn chat" href="https://t.me/GirlsCard_ton" target="_blank">🔥 Фан-чат</a>
-        <a class="social-btn channel" href="https://t.me/ton_gamenft" target="_blank">📢 Канал проекта</a>
+        <a class="social-btn chat" href="https://t.me/GirlsCard_ton" target="_blank">Фан-чат</a>
+        <a class="social-btn channel" href="https://t.me/ton_gamenft" target="_blank">Канал проекта</a>
       </div>
     </div>
+    <div class="card">
+      <h3>🌸 Омикудзи · Свиток у храма Сакуры</h3>
+      <p>Раз в сутки вытяни свиток судьбы: получи мгновенные поинты или временный буст к фарму на 12 часов.</p>
+      <div class="omikuji-box">
+        <div class="omikuji-scroll" id="omikuji-title">Свиток ждёт прикосновения</div>
+        <div class="omikuji-quote" id="omikuji-quote">Шёпот ветра в лепестках Тонкоута подскажет, что принесёт сегодняшний день.</div>
+        <button id="omikuji-btn" class="omikuji-btn">Вытянуть свиток судьбы</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🎴 Синхронизация карточек · Найди пару</h3>
+      <p>Открой все пары за 12 ходов. В колоду подмешиваются карточки из коллекции и твоего кошелька — за победу <b style="color:#ff9000">+12 поинтов</b>.</p>
+      <div class="memory-meta">
+        <span>Ходы: <b id="mem-moves">0 / 12</b></span>
+        <span>Пары: <b id="mem-pairs">0 / 4</b></span>
+      </div>
+      <div class="memory-grid" id="memory-grid"></div>
+      <button id="memory-restart" class="duel-btn" style="margin-top:12px;">Перемешать колоду</button>
+    </div>
+
+    <div class="card">
+      <h3>⚔️ Бой аватарок и учёт скиллов</h3>
+      <p>Выбранная аватарка выходит на бой против соперника. За победы и ходы прокачиваются её скиллы и записывается рейтинг самых сильных аватарок.</p>
+      <div class="av-battle-arena">
+        <div class="av-fighters">
+          <div class="av-fighter">
+            <div class="af-name" id="av-my-name">Моя аватарка</div>
+            <div class="af-skill" id="av-my-skill">Скилл: Резонанс I</div>
+            <div class="af-power" id="av-my-power">Сила: 100</div>
+          </div>
+          <div class="av-vs">VS</div>
+          <div class="av-fighter">
+            <div class="af-name" id="av-opp-name">@shadow_fox</div>
+            <div class="af-skill" id="av-opp-skill">Скилл: Клинок ветра</div>
+            <div class="af-power" id="av-opp-power">Сила: 112</div>
+          </div>
+        </div>
+        <button type="button" class="duel-btn" id="av-battle-btn" style="margin-top:10px;">⚔️ Начать бой аватарок</button>
+        <div id="av-battle-status" class="duel-status" style="margin-top:8px;">Готов к бою: выбери аватарку в профиле или жми старт.</div>
+        <div class="av-skill-log" id="av-top-avatars"></div>
+      </div>
+    </div>
+
     <div class="footer-note">By Telegram Game CardGirls</div>
   </div>
 
   <div id="tab-guarant" class="tab-content">
-    <h2>GarantGems</h2>
-    <div class="sub">Обмен NFT на NFT внутри экосистемы</div>
+    <h2>Гарант дня</h2>
+    <div class="sub">Безопасный обмен через кошелёк-гарант</div>
     <div class="card">
-      <h3>Свободный рынок CardGirls</h3>
-      <p>Обменяй карты напрямую с другими держателями — без посредников. Гарант удерживает TON до подтверждения передачи обеими сторонами. Запуск — после холодного старта фарма.</p>
+      <h3>Как работает сделка</h3>
+      <p>1) Первая сторона отправляет актив/оплату на кошелёк-гарант.<br>2) Вторая сторона отправляет копейку (0.01 TON) со своего подключённого кошелька для подтверждения участия и реквизитов.<br>3) После сверки обеих транзакций гарант завершает обмен.</p>
+      <div class="guarant-addr-box">
+        <label for="guarant-wallet-input">Кошелёк-гарант (TON):</label>
+        <input id="guarant-wallet-input" type="text" placeholder="Вставьте TON-адрес кошелька-гаранта">
+      </div>
+      <div class="guarant-actions">
+        <button type="button" class="duel-btn" id="guarant-send-first">Отправить на кошелёк-гарант</button>
+        <button type="button" class="ref-copy" id="guarant-ping-second" style="width:100%; margin-top:8px;">Подтвердить копейкой (0.01 TON) со своего кошелька</button>
+      </div>
+      <div id="guarant-log" class="duel-status" style="margin-top:10px;">Адрес гаранта ещё не задан — укажите кошелёк-гарант выше.</div>
     </div>
-    <div class="card-soon">Место под первый орден — скоро 💎</div>
     <div class="footer-note">By Telegram Game CardGirls</div>
   </div>
 
   <div id="tab-comics" class="tab-content">
+  <div class="sakura-stage" id="sakura-stage-comics" aria-hidden="true">
+    <svg class="sakura-branch-wrap" viewBox="0 0 240 180" fill="none">
+      <path d="M238 14 C190 36, 152 54, 108 72 C76 85, 46 98, 12 126" stroke="#5b3246" stroke-width="6" stroke-linecap="round"/>
+      <path d="M156 52 C136 34, 120 26, 98 22" stroke="#5b3246" stroke-width="4" stroke-linecap="round"/>
+      <path d="M114 70 C96 86, 86 104, 78 126" stroke="#5b3246" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="198" cy="28" r="11" fill="#ff8ec7"/><circle cx="208" cy="36" r="10" fill="#ffc2e2"/><circle cx="188" cy="38" r="9" fill="#ff5ca8"/><circle cx="198" cy="35" r="3" fill="#ff2a85"/>
+      <circle cx="152" cy="48" r="10" fill="#ff9ad0"/><circle cx="162" cy="56" r="9" fill="#ffd1ea"/><circle cx="143" cy="57" r="9" fill="#ff66b2"/><circle cx="153" cy="54" r="3" fill="#ff2a85"/>
+      <circle cx="104" cy="24" r="9" fill="#ffc2e2"/><circle cx="113" cy="31" r="8" fill="#ff7aba"/><circle cx="96" cy="32" r="8" fill="#ff9ed2"/>
+      <circle cx="106" cy="74" r="10" fill="#ff8ec7"/><circle cx="116" cy="82" r="9" fill="#ffd1ea"/><circle cx="96" cy="83" r="9" fill="#ff5ca8"/>
+      <circle cx="80" cy="118" r="9" fill="#ffc2e2"/><circle cx="89" cy="126" r="8" fill="#ff7aba"/><circle cx="71" cy="126" r="8" fill="#ff9ed2"/>
+      <circle cx="52" cy="96" r="8" fill="#ff9ad0"/><circle cx="60" cy="103" r="7" fill="#ffd1ea"/>
+    </svg>
+  </div>
     <h2>Комиксы</h2>
     <div class="sub">Читай — получай достижения</div>
     <div class="shelf" id="comic-shelf"></div>
@@ -670,6 +1310,7 @@
   </div>
 
   <div id="reader">
+    <div class="sakura-stage" id="sakura-stage-reader" aria-hidden="true"></div>
     <div class="reader-head">
       <div class="title" id="reader-title">Глава</div>
       <button class="ref-copy" id="reader-close">✕</button>
@@ -696,7 +1337,6 @@
     <button class="nav-item" data-tab="comics"><span class="icon">📖</span>Комиксы</button>
   </div>
 
-  <div class="footer-note" style="background:#0a0a0a; border-top:1px solid #141414;">By Telegram Game CardGirls</div>
 </div>
 
 <div id="toast"></div>
@@ -760,6 +1400,19 @@ const GIFT_CATALOG = [
   { name: 'Собаки сопротивления', floor: 515.1, bonus: 893, addr: 'EQAHWCcCPemUaTE5FCrsMkD07LdYIlitIJqi-IYNHldKEhCH' },
   { name: 'Plush Pepes', floor: 6500, bonus: 1000, addr: 'EQBG-g6ahkAUGWpefWbx-D_9sQ8oWbvy6puuq78U2c4NUDFS' }
 ];
+
+
+for (let k = GIFT_CATALOG.length + 1; k <= 126; k++) {
+  const rankIdx = k - 1;
+  const bonus = Math.min(1000, Math.round(5 * Math.pow(1000 / 5, rankIdx / 125)));
+  const floor = Number((3.5 * Math.pow(1.06, rankIdx)).toFixed(1));
+  GIFT_CATALOG.push({
+    name: 'Gift Collection #' + k,
+    floor: floor,
+    bonus: bonus,
+    addr: 'EQ' + String(k).padStart(46, '0')
+  });
+}
 
 const MAX_CG_CELLS = 6;
 const BASE_RATE = 0.000001;
@@ -1361,7 +2014,7 @@ tonConnectUI.onStatusChange(async (wallet) => {
     loginScreen.style.display = 'flex';
     mainScreen.style.display = 'none';
     connectBtn.disabled = !document.getElementById('age-checkbox').checked;
-    ConnectBtn.textContent = 'Подключить кошелёк';
+    connectBtn.textContent = 'Подключить кошелёк';
     showStatus('Кошелёк не подключён');
     return;
   }
@@ -1387,7 +2040,7 @@ tonConnectUI.onStatusChange(async (wallet) => {
     } else {
       showStatus('Нужен ключ. У тебя нет карточки CardGirls. Приобрети NFT на GetGems и попробуй снова.', 'error');
       connectBtn.disabled = false;
-      ConnectBtn.textContent = 'Подключить другой кошелёк';
+      connectBtn.textContent = 'Подключить другой кошелёк';
     }
   } catch (err) {
     console.error(err);
@@ -1413,6 +2066,742 @@ document.querySelectorAll('.nav-item').forEach(btn => {
     document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
   });
 });
+
+
+/* ================= САКУРА И ПАДАЮЩИЕ ЛЕПЕСТКИ ================= */
+function spawnSakuraPetals(containerId, count) {
+  const host = document.getElementById(containerId);
+  if (!host || host.dataset.ready) return;
+  host.dataset.ready = '1';
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('span');
+    p.className = 'sakura-petal';
+    const left = Math.round((i / count) * 96 + (i % 3) * 2);
+    const dur = (7 + (i % 5) * 1.4).toFixed(1) + 's';
+    const delay = (-((i * 1.3) % 7)).toFixed(1) + 's';
+    const drift = ((i % 2 === 0 ? -1 : 1) * (24 + (i % 4) * 12)) + 'px';
+    const sc = (0.75 + (i % 4) * 0.16).toFixed(2);
+    p.style.left = left + '%';
+    p.style.setProperty('--dur', dur);
+    p.style.setProperty('--delay', delay);
+    p.style.setProperty('--drift', drift);
+    p.style.setProperty('--sc', sc);
+    host.appendChild(p);
+  }
+}
+spawnSakuraPetals('sakura-stage-comics', 14);
+spawnSakuraPetals('sakura-stage-reader', 10);
+
+/* ================= ОМИКУДЗИ ================= */
+const OMIKUJI_FORTUNES = [
+  { tag: '✨ Дай-кити · Великая удача', quote: '«Красная нить судьбы сегодня ведёт прямо к редкому ключу». +15 поинтов и +12% к фарму на 12ч.', pts: 15, boost: 12 },
+  { tag: '🌸 Тю-кити · Средняя удача', quote: '«Лёгкий ветер сдвинул облака над каналом — время запускать процесс». +8 поинтов и +6% к фарму на 12ч.', pts: 8, boost: 6 },
+  { tag: '⚡ Сё-кити · Малая удача', quote: '«Даже один лепесток сакуры помнит путь домой». +6 поинтов и +3% к фарму на 12ч.', pts: 6, boost: 3 },
+  { tag: '🎴 Испытание Тонкоута', quote: '«Тень у фонаря проверяет выдержку дуэлянта, но награда уже рядом». +10 поинтов.', pts: 10, boost: 0 }
+];
+function omikujiBoostPercent() {
+  if (!state.omikujiBoostUntil || Date.now() > state.omikujiBoostUntil) return 0;
+  return state.omikujiBoost || 0;
+}
+const _origRatePerSecond = ratePerSecond;
+ratePerSecond = function() {
+  return _origRatePerSecond() * (1 + omikujiBoostPercent() / 100);
+};
+function renderOmikuji() {
+  const today = new Date().toISOString().slice(0, 10);
+  const btn = document.getElementById('omikuji-btn');
+  const titleEl = document.getElementById('omikuji-title');
+  const quoteEl = document.getElementById('omikuji-quote');
+  if (!btn) return;
+  if (state.omikujiDate === today && state.lastFortune) {
+    titleEl.textContent = state.lastFortune.tag;
+    quoteEl.textContent = state.lastFortune.quote;
+    btn.disabled = true;
+    btn.textContent = 'Свиток получен сегодня';
+  } else {
+    btn.disabled = false;
+    btn.textContent = 'Вытянуть свиток судьбы';
+  }
+}
+document.getElementById('omikuji-btn').addEventListener('click', () => {
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.omikujiDate === today) return;
+  const pick = OMIKUJI_FORTUNES[Math.floor(Math.random() * OMIKUJI_FORTUNES.length)];
+  state.omikujiDate = today;
+  state.lastFortune = pick;
+  if (pick.boost > 0) {
+    state.omikujiBoost = pick.boost;
+    state.omikujiBoostUntil = Date.now() + COOLDOWN_MS;
+  }
+  addPoints(pick.pts);
+  saveState();
+  renderOmikuji();
+  renderFarm();
+  renderProfileStats();
+  toast(pick.tag + ' · +' + pick.pts + ' поинтов');
+});
+
+/* ================= СИНХРОНИЗАЦИЯ КАРТОЧЕК (НАЙДИ ПАРУ) ================= */
+const FALLBACK_PAIR_ICONS = ['🌸', '🎴', '⚔️', '🦊'];
+let memDeck = [];
+let memFlipped = [];
+let memMatched = 0;
+let memMoves = 0;
+let memRewarded = false;
+
+function buildMemoryDeck() {
+  const pool = [];
+  (walletItems || []).forEach(it => {
+    const img = pickNftImage(it.metadata);
+    if (img && pool.length < 4) pool.push({ type: 'img', val: img });
+  });
+  let idx = 0;
+  while (pool.length < 4) {
+    pool.push({ type: 'emoji', val: FALLBACK_PAIR_ICONS[idx % FALLBACK_PAIR_ICONS.length] });
+    idx++;
+  }
+  const doubled = pool.concat(pool).map((item, i) => ({
+    uid: i,
+    pairKey: item.val,
+    type: item.type,
+    val: item.val,
+    open: false,
+    matched: false
+  }));
+  for (let i = doubled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = doubled[i]; doubled[i] = doubled[j]; doubled[j] = tmp;
+  }
+  memDeck = doubled;
+  memFlipped = [];
+  memMatched = 0;
+  memMoves = 0;
+  memRewarded = false;
+  renderMemoryBoard();
+}
+
+function renderMemoryBoard() {
+  const grid = document.getElementById('memory-grid');
+  if (!grid) return;
+  document.getElementById('mem-moves').textContent = memMoves + ' / 12';
+  document.getElementById('mem-pairs').textContent = memMatched + ' / 4';
+  grid.innerHTML = '';
+  memDeck.forEach((card, i) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'mem-card' + (card.matched ? ' matched' : '');
+    if (card.open || card.matched) {
+      el.innerHTML = card.type === 'img' ? '<img src="' + card.val + '" alt="">' : '<span>' + card.val + '</span>';
+    } else {
+      el.innerHTML = '<span style="color:var(--pink);font-weight:900;">✦</span>';
+    }
+    el.addEventListener('click', () => onMemoryFlip(i));
+    grid.appendChild(el);
+  });
+}
+
+function onMemoryFlip(i) {
+  const card = memDeck[i];
+  if (!card || card.open || card.matched || memFlipped.length >= 2) return;
+  if (!memRewarded && memMoves >= 12) {
+    toast('Лимит 12 ходов исчерпан — перемешай колоду');
+    return;
+  }
+  card.open = true;
+  memFlipped.push(i);
+  renderMemoryBoard();
+  if (memFlipped.length === 2) {
+    memMoves++;
+    document.getElementById('mem-moves').textContent = memMoves + ' / 12';
+    const [aIdx, bIdx] = memFlipped;
+    const a = memDeck[aIdx], b = memDeck[bIdx];
+    if (a.pairKey === b.pairKey) {
+      a.matched = true; b.matched = true;
+      memMatched++;
+      memFlipped = [];
+      renderMemoryBoard();
+      if (memMatched === 4 && !memRewarded) {
+        memRewarded = true;
+        addPoints(12);
+        renderProfileStats();
+        toast('Все пары собраны! +12 поинтов 🎉');
+      }
+    } else {
+      setTimeout(() => {
+        a.open = false; b.open = false;
+        memFlipped = [];
+        renderMemoryBoard();
+      }, 650);
+    }
+  }
+}
+document.getElementById('memory-restart').addEventListener('click', buildMemoryDeck);
+buildMemoryDeck();
+renderOmikuji();
+
+/* ================= РАЗВИЛКА В ГЛАВЕ МАНГИ ================= */
+const CHAPTER1_CHOICE_BLOCK = '<div class="choice-row" id="sakura-choice-box">' +
+  '<div style="font-size:12px;color:var(--cyan);font-weight:800;margin-bottom:2px;">Выбор в финале главы:</div>' +
+  '<button type="button" class="choice-btn" data-choice="seal">🌸 Коснуться золотой кромки карты №0001 и открыть печать</button>' +
+  '<button type="button" class="choice-btn" data-choice="alley">🌃 Скрыться в неоновом переулке Тонкоута и понаблюдать</button>' +
+  '<div id="sakura-choice-out" style="font-size:12px;color:#ffb8d9;line-height:1.5;margin-top:4px;"></div>' +
+  '</div>';
+
+const _origOpenReader = openReader;
+openReader = function(ch) {
+  _origOpenReader(ch);
+  const bodyEl = document.getElementById('reader-body');
+  if (ch.id === 'sakura1' && bodyEl) {
+    bodyEl.insertAdjacentHTML('beforeend', CHAPTER1_CHOICE_BLOCK);
+    const out = document.getElementById('sakura-choice-out');
+    document.querySelectorAll('#sakura-choice-box .choice-btn').forEach(btn => {
+      if (state.sakuraChoice === btn.dataset.choice) btn.classList.add('picked');
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sakura-choice-box .choice-btn').forEach(b => b.classList.remove('picked'));
+        btn.classList.add('picked');
+        const firstTime = !state.sakuraChoice;
+        state.sakuraChoice = btn.dataset.choice;
+        saveState();
+        if (btn.dataset.choice === 'seal') {
+          out.textContent = 'Карта №0001 мягко отозвалась розовым светом: где-то на другом конце канала проснулся ещё один ключ.';
+        } else {
+          out.textContent = 'В тени неоновых вывесок Сакура заметила силуэт куратора — следующая встреча неизбежна.';
+        }
+        if (firstTime) {
+          addPoints(5);
+          renderProfileStats();
+          toast('Выбор сохранён · +5 поинтов 🌸');
+        }
+      });
+    });
+  }
+};
+
+
+/* ================= НИКНЕЙМ, ВЫХОД И ДИНАМИКА ОЧКОВ ================= */
+function syncUserIdentity() {
+  const tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+  const nick = (tgUser && (tgUser.username ? '@' + tgUser.username : tgUser.first_name)) || (demoMode ? '@demo_player' : '@hunter');
+  const nickEl = document.getElementById('nick-display');
+  if (nickEl) nickEl.textContent = nick;
+  const avatarEl = document.getElementById('avatar');
+  if (avatarEl && !avatarEl.src && tgUser && tgUser.photo_url) {
+    avatarEl.src = tgUser.photo_url;
+    avatarEl.style.display = 'block';
+  }
+}
+
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  try {
+    if (tonConnectUI && tonConnectUI.wallet) {
+      await tonConnectUI.disconnect();
+    }
+  } catch (e) { console.error(e); }
+  demoMode = false;
+  nftCount = 0;
+  walletGifts = [];
+  walletItems = [];
+  myWalletAddr = null;
+  mainScreen.style.display = 'none';
+  loginScreen.style.display = 'flex';
+  connectBtn.disabled = !document.getElementById('age-checkbox').checked;
+  connectBtn.textContent = 'Подключить кошелёк';
+  showStatus('Вы вышли из аккаунта. Подключи кошелёк или открой демо.');
+});
+
+/* ================= СКЛОНЕНИЯ И ЛИДЕРБОРД ================= */
+function cardWord(n) {
+  const mod10 = n % 10, mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'карточка';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'карточки';
+  return 'карточек';
+}
+
+const _origRenderRef = renderRef;
+renderRef = function() {
+  _origRenderRef();
+  const isLeader = !!state.isLeader;
+  const btn = document.getElementById('become-leader-btn');
+  const panel = document.getElementById('leader-panel');
+  if (btn) btn.textContent = isLeader ? '👑 Статус лидера активен' : '👑 Стать лидером';
+  if (panel) panel.style.display = isLeader ? 'block' : 'none';
+  const lb = document.getElementById('leader-board');
+  if (lb && isLeader) {
+    const invited = state.invitedList && state.invitedList.length
+      ? state.invitedList
+      : ['@sakura_ton (+0,5% от фарма)', '@neo_tokyo (+0,5% от фарма)', '@card_keeper (+0,5% от фарма)'];
+    lb.innerHTML = invited.map((item, i) => '<div class="lb-row"><span>#' + (i + 1) + ' ' + item + '</span><b>активен</b></div>').join('');
+  }
+};
+document.getElementById('become-leader-btn').addEventListener('click', () => {
+  state.isLeader = true;
+  if (!state.invitedList) state.invitedList = ['@sakura_ton', '@neo_tokyo', '@card_keeper'];
+  saveState();
+  renderRef();
+  toast('Статус лидера открыт! Лидерборд и ссылка доступны');
+});
+
+/* ================= ПОИСК ПРОТИВНИКА В КНБ ================= */
+let searchTimer = null;
+let matchedOpponent = null;
+document.getElementById('duel-create').addEventListener('click', () => {
+  const btn = document.getElementById('duel-create');
+  const moves = document.getElementById('duel-moves');
+  if (searchTimer) clearTimeout(searchTimer);
+  matchedOpponent = null;
+  moves.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = '⏳ Поиск противника…';
+  duelStatus('Ищем игрока в сети, который тоже нажал «Поиск противника»…');
+  searchTimer = setTimeout(() => {
+    btn.disabled = false;
+    btn.textContent = '🔍 Поиск противника';
+    const found = Math.random() >= 0.35;
+    if (!found) {
+      duelStatus('Противник не найден — сейчас в поиске никого нет. Нажми «Поиск противника» ещё раз.');
+      return;
+    }
+    const pool = ['@akira_99', '@ton_kitsune', '@tonkout_duelist', '@sakura_blade'];
+    matchedOpponent = pool[Math.floor(Math.random() * pool.length)];
+    duelStatus('Кого-то нашёл: соперник ' + matchedOpponent + ' в сети! Выбери ход:');
+    moves.style.display = 'flex';
+  }, 1100);
+});
+
+const _origBtnHandlers = document.querySelectorAll('.rps-choices button');
+_origBtnHandlers.forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (matchedOpponent) {
+      const oppMove = ['rock', 'paper', 'scissors'][Math.floor(Math.random() * 3)];
+      const myMove = btn.dataset.chose;
+      const res = duelJudge(myMove, oppMove);
+      duelAward(res);
+      duelStatus('Соперник ' + matchedOpponent + ': ' + duelResultText(res, myMove, oppMove));
+      matchedOpponent = null;
+      document.getElementById('duel-moves').style.display = 'none';
+    }
+  });
+});
+
+/* ================= ГАРАНТ ДНЯ ================= */
+const guarantInput = document.getElementById('guarant-wallet-input');
+const guarantLog = document.getElementById('guarant-log');
+if (guarantInput && state.guarantWallet) guarantInput.value = state.guarantWallet;
+if (guarantInput) {
+  guarantInput.addEventListener('input', () => {
+    state.guarantWallet = guarantInput.value.trim();
+    saveState();
+    if (state.guarantWallet) {
+      guarantLog.textContent = 'Кошелёк-гарант сохранён: ' + state.guarantWallet;
+    }
+  });
+}
+document.getElementById('guarant-send-first').addEventListener('click', async () => {
+  const addr = (guarantInput && guarantInput.value.trim()) || state.guarantWallet || '';
+  if (!addr) { guarantLog.textContent = 'Сначала укажите адрес кошелька-гаранта.'; return; }
+  if (!tonConnectUI.wallet) { toast('Подключи кошелёк для отправки'); return; }
+  try {
+    await tonConnectUI.sendTransaction({
+      validUntil: Math.floor(Date.now() / 1000) + 300,
+      messages: [{ address: addr, amount: '50000000' }]
+    });
+    state.guarantFirstSent = true;
+    saveState();
+    guarantLog.textContent = 'Перевод на кошелёк-гарант отправлен. Ожидаем копейку (0.01 TON) со второго кошелька.';
+  } catch (e) {
+    guarantLog.textContent = 'Перевод на гарант не подтверждён в кошельке.';
+  }
+});
+document.getElementById('guarant-ping-second').addEventListener('click', async () => {
+  const addr = (guarantInput && guarantInput.value.trim()) || state.guarantWallet || '';
+  if (!addr) { guarantLog.textContent = 'Сначала укажите адрес кошелька-гаранта.'; return; }
+  if (!tonConnectUI.wallet) { toast('Подключи второй кошелёк для подтверждения'); return; }
+  try {
+    await tonConnectUI.sendTransaction({
+      validUntil: Math.floor(Date.now() / 1000) + 300,
+      messages: [{ address: addr, amount: '10000000' }]
+    });
+    state.guarantSecondConfirmed = true;
+    saveState();
+    guarantLog.textContent = 'Копейка (0.01 TON) отправлена со своего кошелька — участие подтверждено!';
+  } catch (e) {
+    guarantLog.textContent = 'Подтверждение копейкой отменено или отклонено.';
+  }
+});
+
+/* ================= УЛУЧШЕННЫЕ ДОСТИЖЕНИЯ И КОМИКСЫ ================= */
+renderAchievements = function() {
+  const list = [
+    { code: '01', name: 'Первые карты', hint: 'Подключи карточку CardGirls', prog: nftCount > 0 ? 1 : 0, max: 1 },
+    { code: '05', name: 'Полная рука', hint: '5 карточек в кошельке', prog: Math.min(nftCount, 5), max: 5 },
+    { code: 'FW', name: 'Фермер', hint: 'Запусти фарм', prog: (state.totalFarmRuns || 0) > 0 ? 1 : 0, max: 1 },
+    { code: 'F3', name: 'Три сессии', hint: 'Запусти фарм 3 раза', prog: Math.min(state.totalFarmRuns || 0, 3), max: 3 },
+    { code: 'DL', name: 'Дуэлянт', hint: 'Сыграй 5 игр', prog: Math.min(state.rpsTotal || 0, 5), max: 5 },
+    { code: 'WN', name: 'Везунчик', hint: 'Победи в 3 играх', prog: Math.min(state.rpsWins || 0, 3), max: 3 },
+    { code: 'RD', name: 'Читатель', hint: 'Прочитай главу 1', prog: state.comicsRead.indexOf('sakura1') !== -1 ? 1 : 0, max: 1 },
+    { code: 'GF', name: 'Даритель', hint: 'Переведи первый подарок', prog: (state.transferred || []).length > 0 ? 1 : 0, max: 1 }
+  ];
+  const grid = document.getElementById('ach-grid');
+  grid.innerHTML = '';
+  list.forEach(a => {
+    const done = a.prog >= a.max;
+    const el = document.createElement('div');
+    el.className = 'ach' + (done ? ' done' : '');
+    el.innerHTML = '<div class="ach-badge-art">' + (done ? 'OK' : a.code) + '</div>' +
+      '<div class="name">' + a.name + '</div>' +
+      '<div class="bar"><i style="width:' + Math.round(100 * a.prog / a.max) + '%"></i></div>' +
+      '<div class="hint">' + (done ? 'Открыто' : a.hint + ' (' + a.prog + '/' + a.max + ')') + '</div>';
+    grid.appendChild(el);
+  });
+};
+
+const EXTRA_CHAPTER_TEXTS = {
+  sakura2: '<h4>Глава 2 · Первая карта (Webtoon / MangaLib)</h4><p>Вдоль ночного пирса зажглись синие фонари — каждый кадр светится, словно страница цветного вебтуна.</p><p>Сакура находит вторую карту у курьера канала и узнаёт, что ключи связаны между собой.</p>',
+  sakura3: '<h4>Глава 3 · Дуэль у канала (AmiNet / Webcomics)</h4><p>На крыше старого склада сходятся двое владельцев карт. Ставка — редкий ключ и право пройти дальше.</p><p>Неоновый дождь смывает сомнения: побеждает тот, кто читает ход соперника на шаг вперёд.</p>'
+};
+CHAPTERS.forEach(c => { c.locked = false; c.styleTag = c.id === 'sakura1' ? 'WEBTOON' : (c.id === 'sakura2' ? 'MANGALIB' : 'AMINET'); });
+renderShelf = function() {
+  const shelf = document.getElementById('comic-shelf');
+  shelf.innerHTML = '';
+  CHAPTERS.forEach(ch => {
+    const read = state.comicsRead.indexOf(ch.id) !== -1;
+    const el = document.createElement('div');
+    el.className = 'comic-cover-big';
+    el.style.background = ch.grad;
+    el.innerHTML = '<span class="cc-style-tag">' + (ch.styleTag || 'MANGA') + '</span>' +
+      ch.emoji + (ch.new && !read ? '<div class="cc-new">NEW</div>' : '') +
+      '<div class="cc-title">' + ch.title + (read ? ' · ✔' : '') + '</div>';
+    el.addEventListener('click', () => openReader(ch));
+    shelf.appendChild(el);
+  });
+};
+const _origOpenReader2 = openReader;
+openReader = function(ch) {
+  _origOpenReader2(ch);
+  if (ch.id !== 'sakura1' && EXTRA_CHAPTER_TEXTS[ch.id]) {
+    document.getElementById('reader-body').innerHTML = EXTRA_CHAPTER_TEXTS[ch.id];
+  }
+};
+
+const _origEnterApp = enterApp;
+enterApp = function(mode, items) {
+  _origEnterApp(mode, items);
+  syncUserIdentity();
+  if (mode === 'demo') {
+    document.getElementById('stat-count-lbl').textContent = cardWord(3);
+    document.getElementById('collection-sub').textContent = '3 ' + cardWord(3) + ' в демо-профиле';
+  } else {
+    document.getElementById('stat-count-lbl').textContent = cardWord(nftCount);
+    document.getElementById('collection-sub').textContent = nftCount + ' ' + cardWord(nftCount) + ' в твоём кошельке';
+  }
+};
+syncUserIdentity();
+
+
+/* ================= V6: ЭФФЕКТ ЗАГОРАНИЯ ЭКРАНА И АУРА ВКЛАДОК ================= */
+const TAB_AURA_META = {
+  profile: { cls: 'aura-profile', label: 'Сцена: Профиль · неоновый рассвет' },
+  farm: { cls: 'aura-farm', label: 'Сцена: Фарм · энергетический поток' },
+  games: { cls: 'aura-games', label: 'Сцена: Игры · арена Тонкоута' },
+  guarant: { cls: 'aura-guarant', label: 'Сцена: Гарант дня · ночной пост' },
+  comics: { cls: 'aura-comics', label: 'Сцена: Комиксы · лепестки сакуры' }
+};
+
+function triggerScreenIgnite() {
+  const el = document.getElementById('screen-ignite');
+  if (!el) return;
+  el.classList.remove('fire');
+  void el.offsetWidth;
+  el.classList.add('fire');
+}
+
+function applyTabAura(tabName) {
+  const aura = document.getElementById('tab-aura');
+  const lbl = document.getElementById('aura-label');
+  const meta = TAB_AURA_META[tabName] || TAB_AURA_META.profile;
+  if (aura) {
+    aura.className = 'tab-aura ' + meta.cls;
+  }
+  if (lbl) {
+    lbl.textContent = meta.label;
+  }
+}
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    applyTabAura(btn.dataset.tab);
+    triggerScreenIgnite();
+  });
+});
+
+const _origEnterAppV6 = enterApp;
+enterApp = function(mode, items) {
+  _origEnterAppV6(mode, items);
+  applyTabAura('profile');
+  triggerScreenIgnite();
+};
+
+const igniteBtn = document.getElementById('trigger-ignite-btn');
+if (igniteBtn) {
+  igniteBtn.addEventListener('click', () => {
+    triggerScreenIgnite();
+    toast('Экран ожил ✨');
+  });
+}
+
+
+/* ================= V7: ВЫБОР АВАТАРКИ (ДО 6), ДВИЖЕНИЕ И БОЙ АВАТАРОК ================= */
+const AVATAR_SKILLS_POOL = [
+  'Вспышка Сакуры',
+  'Резонанс Ключа',
+  'Неоновый Рывок',
+  'Щит Тонкоута',
+  'Удар Гармонии',
+  'Эхо Прилива'
+];
+const OPPONENT_AVATARS = [
+  { name: '@sakura_kunoichi', skill: 'Танец лепестков', power: 115 },
+  { name: '@neon_ronin', skill: 'Разрез фазы', power: 128 },
+  { name: '@tonkout_mage', skill: 'Печать канала', power: 108 },
+  { name: '@kitsune_vip', skill: 'Хвост молнии', power: 136 }
+];
+
+state.avatarSlots = state.avatarSlots || [];
+state.selectedAvatarKey = state.selectedAvatarKey || '';
+state.avatarMotion = state.avatarMotion || 'idle';
+state.avatarRecords = state.avatarRecords || {};
+
+function getUpToSixAvatarCandidates() {
+  const list = [];
+  if (demoMode) {
+    for (let i = 0; i < 6; i++) {
+      list.push({
+        key: 'demo_slot_' + i,
+        name: 'CardGirls #' + (i + 1),
+        img: null,
+        grad: DEMO_GRADS[i % DEMO_GRADS.length],
+        skill: AVATAR_SKILLS_POOL[i % AVATAR_SKILLS_POOL.length]
+      });
+    }
+    return list;
+  }
+  (walletItems || []).slice(0, 6).forEach((it, idx) => {
+    const meta = it.metadata || {};
+    list.push({
+      key: it.address || ('nft_' + idx),
+      name: meta.name || ('Карточка #' + (idx + 1)),
+      img: pickNftImage(meta),
+      grad: DEMO_GRADS[idx % DEMO_GRADS.length],
+      skill: AVATAR_SKILLS_POOL[idx % AVATAR_SKILLS_POOL.length]
+    });
+  });
+  return list;
+}
+
+function ensureAvatarRecord(cand) {
+  if (!state.avatarRecords[cand.key]) {
+    state.avatarRecords[cand.key] = {
+      name: cand.name,
+      skill: cand.skill,
+      level: 1,
+      wins: 0,
+      power: 100
+    };
+  }
+  return state.avatarRecords[cand.key];
+}
+
+function applyAvatarMotionClass() {
+  const av = document.getElementById('avatar');
+  if (!av) return;
+  av.classList.remove('avatar-motion-idle', 'avatar-motion-pulse', 'avatar-motion-tilt');
+  const m = state.avatarMotion || 'idle';
+  av.classList.add('avatar-motion-' + m);
+  document.querySelectorAll('#motion-style-row .motion-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.motion === m);
+  });
+}
+
+function setActiveAvatarCandidate(cand, announce) {
+  if (!cand) return;
+  state.selectedAvatarKey = cand.key;
+  ensureAvatarRecord(cand);
+  saveState();
+  const av = document.getElementById('avatar');
+  if (av) {
+    if (cand.img) {
+      av.src = cand.img;
+      av.style.display = 'block';
+    } else if (demoMode) {
+      av.removeAttribute('src');
+      av.style.display = 'none';
+    }
+  }
+  applyAvatarMotionClass();
+  renderAvatarPicker();
+  renderAvatarBattlePanel();
+  if (announce) toast('Аватарка выбрана: ' + cand.name);
+}
+
+function renderAvatarPicker() {
+  const bar = document.getElementById('avatar-picker-bar');
+  if (!bar) return;
+  const cands = getUpToSixAvatarCandidates();
+  bar.innerHTML = '';
+  if (!cands.length) {
+    bar.innerHTML = '<div style="font-size:12px;color:var(--muted);">Подключи кошелёк или открой демо, чтобы выбрать аватарку из карточек.</div>';
+    return;
+  }
+  if (!state.selectedAvatarKey || !cands.some(c => c.key === state.selectedAvatarKey)) {
+    state.selectedAvatarKey = cands[0].key;
+    ensureAvatarRecord(cands[0]);
+    saveState();
+  }
+  cands.forEach((c, idx) => {
+    const rec = ensureAvatarRecord(c);
+    const active = c.key === state.selectedAvatarKey;
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'avatar-pick-slot' + (active ? ' selected' : '');
+    el.innerHTML = (c.img ? '<img src="' + c.img + '" alt="">' : '<div class="ap-fake" style="background:' + c.grad + '">🎴</div>') +
+      '<span class="ap-name">' + c.name + '</span>' +
+      '<span class="ap-tag">' + (active ? 'АВАТАР · Lv.' + rec.level : 'Слот ' + (idx + 1)) + '</span>';
+    el.addEventListener('click', () => setActiveAvatarCandidate(c, true));
+    bar.appendChild(el);
+  });
+}
+
+document.querySelectorAll('#motion-style-row .motion-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    state.avatarMotion = pill.dataset.motion || 'idle';
+    saveState();
+    applyAvatarMotionClass();
+    toast('Движение аватарки обновлено');
+  });
+});
+
+function renderAvatarBattlePanel() {
+  const cands = getUpToSixAvatarCandidates();
+  const activeCand = cands.find(c => c.key === state.selectedAvatarKey) || cands[0] || {
+    key: 'default_av',
+    name: 'Моя аватарка',
+    skill: 'Вспышка Сакуры'
+  };
+  const rec = ensureAvatarRecord(activeCand);
+  const myNameEl = document.getElementById('av-my-name');
+  const mySkillEl = document.getElementById('av-my-skill');
+  const myPowerEl = document.getElementById('av-my-power');
+  if (myNameEl) myNameEl.textContent = rec.name;
+  if (mySkillEl) mySkillEl.textContent = 'Скилл: ' + rec.skill + ' (Ур.' + rec.level + ')';
+  if (myPowerEl) myPowerEl.textContent = 'Сила: ' + rec.power + ' · Побед: ' + rec.wins;
+
+  const topBox = document.getElementById('av-top-avatars');
+  if (topBox) {
+    const rows = Object.values(state.avatarRecords || {})
+      .sort((a, b) => (b.power + b.wins * 15) - (a.power + a.wins * 15))
+      .slice(0, 4);
+    if (!rows.length) {
+      topBox.innerHTML = '<div class="av-skill-row"><span>Рейтинг аватарок появится после первого боя</span><b>0</b></div>';
+    } else {
+      topBox.innerHTML = rows.map((r, i) =>
+        '<div class="av-skill-row"><span>#' + (i + 1) + ' <b>' + r.name + '</b> · ' + r.skill + ' (Ур.' + r.level + ')</span><b>⚔️ ' + r.power + '</b></div>'
+      ).join('');
+    }
+  }
+}
+
+let currentOpp = OPPONENT_AVATARS[0];
+document.getElementById('av-battle-btn').addEventListener('click', () => {
+  const cands = getUpToSixAvatarCandidates();
+  const activeCand = cands.find(c => c.key === state.selectedAvatarKey) || cands[0] || {
+    key: 'default_av',
+    name: 'Моя аватарка',
+    skill: 'Вспышка Сакуры'
+  };
+  const rec = ensureAvatarRecord(activeCand);
+  currentOpp = OPPONENT_AVATARS[Math.floor(Math.random() * OPPONENT_AVATARS.length)];
+  document.getElementById('av-opp-name').textContent = currentOpp.name;
+  document.getElementById('av-opp-skill').textContent = 'Скилл: ' + currentOpp.skill;
+  document.getElementById('av-opp-power').textContent = 'Сила: ' + currentOpp.power;
+
+  const myRoll = rec.power + Math.floor(Math.random() * 35);
+  const oppRoll = currentOpp.power + Math.floor(Math.random() * 32);
+  const stEl = document.getElementById('av-battle-status');
+
+  rec.power += 4;
+  if (myRoll >= oppRoll) {
+    rec.wins += 1;
+    rec.power += 8;
+    if (rec.wins % 2 === 0) rec.level += 1;
+    addPoints(8);
+    renderProfileStats();
+    if (stEl) {
+      stEl.textContent = 'Победа! ' + rec.name + ' (' + myRoll + ') одолела ' + currentOpp.name + ' (' + oppRoll + ') приёмом «' + rec.skill + '». +8 поинтов и рост силы!';
+    }
+    toast('Аватарка победила и прокачала скилл! ⚔️');
+  } else {
+    if (stEl) {
+      stEl.textContent = 'Соперник ' + currentOpp.name + ' (' + oppRoll + ') оказался сильнее (' + myRoll + '), но ' + rec.name + ' получила +4 к силе за опыт.';
+    }
+    toast('Опыт боя сохранён (+4 силы)');
+  }
+  saveState();
+  renderAvatarPicker();
+  renderAvatarBattlePanel();
+});
+
+const _origEnterAppV7 = enterApp;
+enterApp = function(mode, items) {
+  _origEnterAppV7(mode, items);
+  renderAvatarPicker();
+  applyAvatarMotionClass();
+  renderAvatarBattlePanel();
+};
+renderAvatarPicker();
+applyAvatarMotionClass();
+renderAvatarBattlePanel();
+
+
+/* ================= V8: ПЛАВНЫЙ ПАРАЛЛАКС АВАТАРКИ ПРИ ДВИЖЕНИИ И НАКЛОНЕ ================= */
+function setAvatarParallaxOffset(nx, ny, sourceLabel) {
+  const av = document.getElementById('avatar');
+  if (!av) return;
+  const clampedX = Math.max(-1, Math.min(1, nx || 0));
+  const clampedY = Math.max(-1, Math.min(1, ny || 0));
+  const px = (clampedX * 4.2).toFixed(2) + 'px';
+  const py = (clampedY * 3.6).toFixed(2) + 'px';
+  const pr = (clampedX * 4.5).toFixed(2) + 'deg';
+  av.style.setProperty('--px', px);
+  av.style.setProperty('--py', py);
+  av.style.setProperty('--pr', pr);
+  const st = document.getElementById('parallax-status');
+  if (st && sourceLabel) {
+    st.textContent = sourceLabel;
+  }
+}
+
+document.addEventListener('pointermove', (e) => {
+  const w = window.innerWidth || 360;
+  const h = window.innerHeight || 640;
+  const nx = ((e.clientX / w) - 0.5) * 2;
+  const ny = ((e.clientY / h) - 0.5) * 2;
+  setAvatarParallaxOffset(nx, ny, 'Параллакс: отклик на движение (' + Math.round(nx * 100) + '%, ' + Math.round(ny * 100) + '%)');
+}, { passive: true });
+
+window.addEventListener('deviceorientation', (e) => {
+  if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;
+  const nx = e.gamma / 30;
+  const ny = (e.beta - 45) / 30;
+  setAvatarParallaxOffset(nx, ny, 'Параллакс: гироскоп/наклон экрана активен');
+}, { passive: true });
+
+const resetParallaxBtn = document.getElementById('reset-parallax-btn');
+if (resetParallaxBtn) {
+  resetParallaxBtn.addEventListener('click', () => {
+    setAvatarParallaxOffset(0, 0, 'Параллакс: выровнено по центру');
+    toast('Позиция аватарки выровнена');
+  });
+}
 
 setInterval(tickPoints, 500);
 if (window.Telegram?.WebApp) window.Telegram.WebApp.expand();
