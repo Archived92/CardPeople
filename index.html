@@ -7,134 +7,179 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <meta name="google" content="notranslate">
   <script src="https://cdn.jsdelivr.net/npm/@tonconnect/ui@latest/dist/tonconnect-ui.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js';document.head.appendChild(s);"></script>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
-    .accent-yellow { color: #FFD700; }
-    .footer-note { text-align: center; font-size: 11px; color: #444; padding: 24px 0 10px; letter-spacing: .4px; }
-    #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; text-align: center; }
-    .logo { font-size: 42px; font-weight: 900; letter-spacing: 2px; margin-bottom: 8px; }
-    .logo .gems { color: #FFD700; }
-    #login-screen { position: relative; }
-    .age-badge { position: absolute; top: 14px; right: 14px; border: 2px solid #FF69B4; color: #FF69B4; font-size: 13px; font-weight: 800; letter-spacing: 1px; padding: 4px 14px; border-radius: 20px; background: rgba(255,105,180,.08); }
-    .tagline { font-size: 14px; color: #888; margin-bottom: 36px; max-width: 280px; line-height: 1.5; }
-    #age-check { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 13px; color: #aaa; cursor: pointer; }
-    #age-check input { width: 18px; height: 18px; accent-color: #FFD700; }
-    #connect-btn, #demo-btn { border: none; padding: 15px 24px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; max-width: 320px; }
-    #connect-btn { background: linear-gradient(135deg, #FFD700, #FF69B4); color: #000; }
-    #demo-btn { background: transparent; border: 1px solid #333; color: #888; margin-top: 10px; }
-    #connect-btn:disabled { opacity: .5; cursor: not-allowed; }
-    #status { margin-top: 18px; font-size: 13px; color: #666; max-width: 320px; line-height: 1.5; }
-    #status.error { color: #ff4444; }
-    #status.success { color: #44ff44; }
-    #main-screen { display: none; padding-bottom: 90px; }
-    .header { padding: 12px 20px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; gap: 10px; position: sticky; top: 0; background: #000; z-index: 5; }
-    .brand-col { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-    .beta-badge { font-size: 9px; font-weight: 800; letter-spacing: 2px; color: #FFD700; border: 1px solid #FFD700; border-radius: 6px; padding: 1px 6px; }
-    .header .title { font-weight: 800; font-size: 18px; }
-    .wallet-row { display: flex; align-items: center; gap: 8px; }
-    #avatar { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #FFD700; object-fit: cover; background: #111; display: none; }
-    .wallet { font-size: 11px; color: #666; text-align: right; }
-    .points-chip { margin-top: 3px; font-size: 11px; color: #FFD700; font-weight: 700; text-align: right; }
-    .tab-content { display: none; padding: 20px; }
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --orange: #ff9000; --orange-2: #ffb020;
+      --blue: #1da1f2; --blue-2: #4fb2ff;
+      --bg: #050507;
+      --surface: rgba(255,255,255,.035);
+      --border: rgba(255,255,255,.09);
+      --border-2: rgba(255,255,255,.16);
+      --text: #f4f6f9; --muted: #98a2b3; --dim: #5c6470;
+      --glow-o: 0 0 24px rgba(255,144,0,.28);
+      --glow-b: 0 0 24px rgba(29,161,242,.24);
+    }
+    body {
+      background:
+        radial-gradient(1000px 480px at 50% -12%, rgba(255,144,0,.10), transparent 62%),
+        radial-gradient(820px 420px at 90% 108%, rgba(29,161,242,.09), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .accent-yellow { color: var(--orange); }
+    .footer-note { text-align: center; font-size: 10px; color: #3d434d; padding: 22px 0 10px; letter-spacing: .6px; text-transform: uppercase; }
+
+    #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; text-align: center; position: relative; }
+    .logo { font-size: 44px; font-weight: 900; letter-spacing: 1px; margin-bottom: 10px; color: #fff; }
+    .logo .gems { color: var(--orange); text-shadow: 0 0 18px rgba(255,144,0,.55); }
+    .age-badge { position: absolute; top: 14px; right: 14px; border: 1.5px solid var(--orange); color: var(--orange); font-size: 12px; font-weight: 800; letter-spacing: 1.5px; padding: 4px 12px; border-radius: 20px; background: rgba(255,144,0,.07); }
+    .tagline { font-size: 14px; color: var(--muted); margin-bottom: 34px; max-width: 300px; line-height: 1.55; }
+    #age-check { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 13px; color: var(--muted); cursor: pointer; }
+    #age-check input { width: 18px; height: 18px; accent-color: var(--orange); }
+    #connect-btn, #demo-btn { border: none; padding: 15px 24px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; width: 100%; max-width: 320px; letter-spacing: .3px; }
+    #connect-btn { background: linear-gradient(135deg, var(--orange), var(--orange-2)); color: #140a00; box-shadow: var(--glow-o); }
+    #demo-btn { background: transparent; border: 1px solid rgba(29,161,242,.55); color: var(--blue-2); margin-top: 10px; }
+    #connect-btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+    #status { margin-top: 18px; font-size: 13px; color: var(--muted); max-width: 320px; line-height: 1.55; }
+    #status.error { color: #ff5c5c; }
+    #status.success { color: #38d980; }
+
+    #main-screen { display: none; padding-bottom: 96px; }
+    .header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; position: sticky; top: 0; background: rgba(5,5,7,.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 5; }
+    .brand-col { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+    .beta-badge { font-size: 8px; font-weight: 800; letter-spacing: 2.5px; color: var(--blue-2); border: 1px solid rgba(29,161,242,.45); border-radius: 6px; padding: 1px 7px; background: rgba(29,161,242,.08); }
+    .header .title { font-weight: 900; font-size: 18px; letter-spacing: .4px; }
+    .header .title .accent-yellow { text-shadow: 0 0 14px rgba(255,144,0,.55); }
+    .wallet-row { display: flex; align-items: center; gap: 9px; }
+    .avatar-wrap { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; border: 2px solid var(--orange); box-shadow: var(--glow-o); background: #0a0a10; flex-shrink: 0; }
+    #avatar { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; transform: scale(1.35); display: none; }
+    .wallet { font-size: 10px; color: var(--muted); text-align: right; letter-spacing: .4px; }
+    .points-chip { margin-top: 2px; font-size: 11px; color: var(--blue-2); font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+
+    .tab-content { display: none; padding: 18px 16px; }
     .tab-content.active { display: block; }
-    .tab-content h2 { font-size: 22px; margin-bottom: 6px; }
-    .tab-content .sub { font-size: 13px; color: #666; margin-bottom: 24px; }
-    .card { background: #111; border: 1px solid #222; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-    .card h3 { font-size: 15px; margin-bottom: 8px; }
-    .card p { font-size: 13px; color: #888; line-height: 1.5; }
-    .soon { text-align: center; color: #555; font-size: 14px; padding: 20px 16px; }
-    .demo-strip { background: rgba(255,215,0,.08); border: 1px dashed #FFD700; color: #FFD700; font-size: 11px; text-align: center; border-radius: 10px; padding: 8px; margin-bottom: 14px; }
+    .tab-content h2 { font-size: 23px; font-weight: 900; letter-spacing: .5px; margin-bottom: 6px; text-transform: uppercase; }
+    .tab-content h2::after { content: ''; display: block; width: 46px; height: 3px; margin-top: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--orange), var(--blue)); }
+    .tab-content .sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .card h3 { font-size: 15px; margin-bottom: 8px; font-weight: 800; letter-spacing: .2px; }
+    .card p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+    .soon { text-align: center; color: var(--dim); font-size: 14px; padding: 22px 16px; }
+    .demo-strip { background: rgba(29,161,242,.08); border: 1px dashed rgba(29,161,242,.5); color: var(--blue-2); font-size: 11px; text-align: center; border-radius: 10px; padding: 8px; margin-bottom: 14px; }
+
+    .social-row { display: flex; gap: 10px; margin-top: 12px; }
+    .social-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 12px; padding: 13px 8px; font-size: 13px; font-weight: 800; cursor: pointer; text-decoration: none; color: #140a00; }
+    .social-btn.chat { background: linear-gradient(135deg, var(--orange), var(--orange-2)); box-shadow: var(--glow-o); }
+    .social-btn.channel { background: linear-gradient(135deg, var(--blue), var(--blue-2)); color: #04121e; box-shadow: var(--glow-b); }
+
     #nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .nft-card { background: #111; border: 1px solid #2a2a2a; border-radius: 12px; overflow: hidden; position: relative; }
-    .nft-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #0a0a0a; }
+    .nft-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; position: relative; }
+    .nft-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #08080d; }
     .nft-fake { width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 40px; }
-    .nft-card .nft-name { padding: 8px 10px; font-size: 11px; color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .nft-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,.75); border: 1px solid #FFD700; color: #FFD700; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 8px; }
-    .nft-stats { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
-    .nft-stats .stat { font-size: 12px; color: #888; }
-    .nft-stats .stat b { color: #FFD700; font-size: 14px; display: block; }
+    .nft-card .nft-name { padding: 8px 10px; font-size: 11px; color: #d6dce6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nft-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,.8); border: 1px solid var(--orange); color: var(--orange); font-size: 9px; font-weight: 800; letter-spacing: 1px; padding: 3px 8px; border-radius: 8px; }
+    .nft-stats { display: flex; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+    .nft-stats .stat { font-size: 12px; color: var(--muted); }
+    .nft-stats .stat b { color: var(--orange); font-size: 15px; display: block; font-variant-numeric: tabular-nums; }
+
     .ref-box { display: flex; gap: 8px; margin-top: 10px; }
-    .ref-link { flex: 1; background: #0a0a0a; border: 1px solid #2a2a2a; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #FFD700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .ref-copy { background: #161616; border: 1px solid #2a2a2a; color: #fff; border-radius: 10px; padding: 10px 14px; cursor: pointer; font-size: 12px; }
+    .ref-link { flex: 1; background: rgba(0,0,0,.45); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--blue-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .ref-copy { background: rgba(255,255,255,.07); border: 1px solid var(--border); color: #fff; border-radius: 10px; padding: 10px 13px; cursor: pointer; font-size: 12px; font-weight: 700; }
+
     .ach-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .ach { background: #0d0d0d; border: 1px solid #1f1f1f; border-radius: 12px; padding: 12px; }
+    .ach { background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .ach .icon { font-size: 22px; }
-    .ach .name { font-size: 12px; font-weight: 700; margin: 6px 0 4px; }
-    .ach .bar { height: 4px; background: #1e1e1e; border-radius: 3px; overflow: hidden; }
-    .ach .bar i { display: block; height: 100%; background: linear-gradient(90deg, #FFD700, #FF69B4); }
-    .ach .hint { font-size: 10px; color: #555; margin-top: 6px; }
-    .ach.done { border-color: #FFD700; }
-    .ach.done .hint { color: #FFD700; }
+    .ach .name { font-size: 12px; font-weight: 800; margin: 6px 0 5px; }
+    .ach .bar { height: 4px; background: rgba(255,255,255,.09); border-radius: 3px; overflow: hidden; }
+    .ach .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--orange), var(--blue)); }
+    .ach .hint { font-size: 10px; color: var(--dim); margin-top: 6px; }
+    .ach.done { border-color: rgba(255,144,0,.65); box-shadow: var(--glow-o); }
+    .ach.done .hint { color: var(--orange); }
+
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
-    .stat-box { background: #0d0d0d; border: 1px solid #1f1f1f; border-radius: 12px; padding: 10px; text-align: center; }
-    .stat-box b { display: block; font-size: 17px; color: #FFD700; }
-    .stat-box span { font-size: 10px; color: #777; }
+    .stat-box { background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat-box b { display: block; font-size: 17px; color: var(--orange); font-variant-numeric: tabular-nums; }
+    .stat-box span { font-size: 10px; color: var(--dim); }
     .week-row { display: flex; gap: 6px; margin-top: 10px; }
-    .week-dot { flex: 1; height: 26px; border-radius: 6px; background: #1a1a1a; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #555; }
-    .week-dot.on { background: linear-gradient(135deg, #FFD700, #FF69B4); color: #000; font-weight: 800; }
+    .week-dot { flex: 1; height: 26px; border-radius: 7px; background: rgba(255,255,255,.05); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--dim); }
+    .week-dot.on { background: linear-gradient(135deg, var(--orange), var(--blue)); color: #050507; font-weight: 800; box-shadow: 0 0 12px rgba(255,144,0,.35); }
+
     .farm-cells { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-    .farm-cell { background: #111; border: 1px dashed #333; border-radius: 12px; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; color: #444; text-align: center; padding: 10px; gap: 4px; position: relative; }
-    .farm-cell.active { border: 1px solid #FFD700; color: #FFD700; animation: pulse 2.5s infinite; }
-    .farm-cell.reserve { color: #666; cursor: pointer; }
-    .farm-cell.reserve .plus { font-size: 20px; color: #FFD700; }
-    .cell-gifts { position: absolute; bottom: 6px; right: 6px; display: flex; gap: 2px; }
-    .cell-gifts img { width: 22px; height: 22px; border-radius: 6px; border: 1px solid #FFD700; object-fit: cover; background: #000; animation: pop .4s ease; }
-    .cell-gifts .more { font-size: 9px; color: #FFD700; align-self: center; }
+    .farm-cell { background: rgba(255,255,255,.03); border: 1px dashed var(--border-2); border-radius: 14px; min-height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; color: var(--dim); text-align: center; padding: 10px; gap: 6px; position: relative; overflow: hidden; }
+    .farm-card-img { width: 100%; aspect-ratio: 3/4; object-fit: contain; border-radius: 10px; background: #08080d; }
+    .farm-card-name { font-size: 11px; color: #d6dce6; font-weight: 600; }
+    .farm-cell.active { border: 1px solid rgba(255,144,0,.8); box-shadow: inset 0 0 20px rgba(255,144,0,.10); animation: pulse 2.6s infinite; }
+    .farm-cell.reserve { color: var(--dim); cursor: pointer; }
+    .farm-cell.reserve .plus { font-size: 22px; color: var(--orange); }
+    .cell-gifts { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; }
+    .cell-gifts img { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--orange); object-fit: cover; background: #000; animation: pop .4s ease; }
+    .cell-gifts .more { font-size: 9px; color: var(--orange); align-self: center; }
     @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
-    @keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(255,215,0,.08); } }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 5px rgba(255,144,0,.10); } }
     .gift-own { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
-    .gift-item { background: rgba(255,255,255,.03); border: 1px solid #2a2a2a; border-radius: 12px; padding: 10px; text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
-    .gift-item img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #0a0a0a; }
-    .gift-item .g-name { font-size: 11px; color: #ccc; }
-    .gift-item .g-bonus { font-size: 12px; font-weight: 800; color: #FFD700; }
-    .gift-item button { width: 100%; border: none; border-radius: 9px; padding: 8px; font-size: 11px; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, #FFD700, #FF69B4); color: #000; }
-    .gift-item button:disabled { opacity: .5; cursor: not-allowed; }
-    .gift-installed { font-size: 12px; color: #888; margin-top: 10px; }
-    .gift-installed b { color: #FFD700; }
-    #gift-add { width: 100%; border: 1px dashed #FFD700; background: transparent; color: #FFD700; border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .burn-row { margin-top: 12px; font-size: 12px; color: #666; word-break: break-all; }
-    .burn-row b { color: #ccc; }
-    #farm-btn { background: linear-gradient(135deg, #FFD700, #FF69B4); color: #000; border: none; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; width: 100%; }
-    #farm-btn:disabled { opacity: .4; cursor: not-allowed; }
-    #farm-timer { text-align: center; font-size: 13px; color: #888; margin-top: 10px; }
-    .farm-rate { font-size: 14px; margin-top: 10px; color: #ccc; }
-    .farm-rate b { color: #FFD700; }
+    .gift-item { background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    .gift-item img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #08080d; }
+    .gift-item .g-name { font-size: 11px; color: #d6dce6; }
+    .gift-item .g-bonus { font-size: 12px; font-weight: 800; color: var(--orange); }
+    .gift-item button { width: 100%; border: none; border-radius: 9px; padding: 8px; font-size: 11px; font-weight: 800; cursor: pointer; background: linear-gradient(135deg, var(--orange), var(--orange-2)); color: #140a00; }
+    .gift-item button:disabled { opacity: .45; cursor: not-allowed; }
+    .gift-installed { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .gift-installed b { color: var(--orange); }
+    #gift-add { width: 100%; border: 1px dashed rgba(255,144,0,.6); background: rgba(255,144,0,.05); color: var(--orange-2); border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .burn-row { margin-top: 12px; font-size: 11px; color: var(--dim); word-break: break-all; }
+    .burn-row b { color: #cfd6e0; }
+    #farm-btn { background: linear-gradient(135deg, var(--orange), var(--orange-2)); color: #140a00; border: none; padding: 16px; border-radius: 14px; font-size: 15px; font-weight: 900; letter-spacing: 1.5px; cursor: pointer; width: 100%; box-shadow: var(--glow-o); }
+    #farm-btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+    #farm-timer { text-align: center; font-size: 13px; color: var(--muted); margin-top: 10px; font-variant-numeric: tabular-nums; }
+    .farm-rate { font-size: 14px; margin-top: 10px; color: #d6dce6; }
+    .farm-rate b { color: var(--orange); font-variant-numeric: tabular-nums; }
+
     .rps-choices { display: flex; gap: 10px; margin-top: 12px; }
-    .rps-choices button { flex: 1; background: #161616; border: 1px solid #2a2a2a; color: #fff; font-size: 28px; padding: 14px 0; border-radius: 12px; cursor: pointer; }
-    #rps-result { margin-top: 14px; font-size: 14px; text-align: center; min-height: 20px; color: #ccc; }
-    #rps-counter { font-size: 12px; color: #666; margin-top: 8px; text-align: center; }
+    .rps-choices button { flex: 1; background: rgba(255,255,255,.05); border: 1px solid var(--border-2); color: #fff; font-size: 30px; padding: 14px 0; border-radius: 14px; cursor: pointer; transition: transform .12s ease; }
+    .rps-choices button:active { transform: scale(.93); border-color: var(--blue); }
+    .duel-btn { width: 100%; margin-top: 12px; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; background: linear-gradient(135deg, var(--blue), var(--blue-2)); color: #04121e; box-shadow: var(--glow-b); }
+    .duel-status { margin-top: 12px; font-size: 13px; color: var(--muted); text-align: center; min-height: 38px; line-height: 1.55; }
+    .duel-link-row { display: flex; gap: 8px; margin-top: 8px; }
+
     .shelf { display: flex; gap: 12px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: none; }
     .shelf::-webkit-scrollbar { display: none; }
-    .comic-cover-big { width: 128px; height: 182px; border-radius: 12px; flex-shrink: 0; position: relative; display: flex; align-items: flex-end; padding: 10px; cursor: pointer; font-size: 40px; }
-    .comic-cover-big .cc-title { position: absolute; bottom: 8px; left: 10px; right: 10px; font-size: 11px; font-weight: 700; line-height: 1.3; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
-    .cc-new { position: absolute; top: 8px; right: 8px; background: #FF3B30; color: #fff; font-size: 9px; font-weight: 800; padding: 3px 7px; border-radius: 8px; }
-    .cc-lock { position: absolute; top: 8px; left: 8px; font-size: 14px; opacity: .7; }
-    #reader { position: fixed; inset: 0; background: #000; z-index: 30; display: none; flex-direction: column; }
+    .comic-cover-big { width: 128px; height: 182px; border-radius: 14px; flex-shrink: 0; position: relative; display: flex; align-items: flex-end; padding: 10px; cursor: pointer; font-size: 40px; border: 1px solid var(--border-2); }
+    .comic-cover-big .cc-title { position: absolute; bottom: 8px; left: 10px; right: 10px; font-size: 11px; font-weight: 700; line-height: 1.3; text-shadow: 0 1px 3px rgba(0,0,0,.85); }
+    .cc-new { position: absolute; top: 8px; right: 8px; background: var(--orange); color: #140a00; font-size: 9px; font-weight: 900; padding: 3px 7px; border-radius: 8px; }
+    .cc-lock { position: absolute; top: 8px; left: 8px; font-size: 14px; opacity: .75; }
+    #reader { position: fixed; inset: 0; background: #050507; z-index: 30; display: none; flex-direction: column; }
     #reader.open { display: flex; }
-    .reader-head { padding: 14px 20px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #000; }
-    .reader-body { flex: 1; overflow-y: auto; padding: 20px; font-size: 15px; line-height: 1.7; color: #ddd; }
-    .reader-body h4 { font-size: 18px; margin-bottom: 14px; color: #FFD700; }
+    .reader-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #050507; }
+    .reader-body { flex: 1; overflow-y: auto; padding: 20px; font-size: 15px; line-height: 1.7; color: #d9dee8; }
+    .reader-body h4 { font-size: 18px; margin-bottom: 14px; color: var(--orange); }
     .reader-body p { margin-bottom: 12px; }
-    .reader-foot { padding: 14px 20px; border-top: 1px solid #222; }
-    #finish-read { width: 100%; padding: 15px; border: none; border-radius: 12px; background: linear-gradient(135deg, #FFD700, #FF69B4); color: #000; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .reader-foot { padding: 14px 16px; border-top: 1px solid var(--border); }
+    #finish-read { width: 100%; padding: 15px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--orange), var(--orange-2)); color: #140a00; font-size: 15px; font-weight: 900; cursor: pointer; }
     #finish-read:disabled { opacity: .4; cursor: not-allowed; }
-    #gift-modal { position: fixed; inset: 0; background: rgba(0,0,0,.9); z-index: 50; display: none; flex-direction: column; }
+
+    #gift-modal { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 50; display: none; flex-direction: column; }
     #gift-modal.open { display: flex; }
-    .gm-head { padding: 16px 20px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; }
-    .gm-body { flex: 1; overflow-y: auto; padding: 12px 20px; }
-    .gm-row { display: flex; align-items: center; gap: 10px; background: #111; border: 1px solid #222; border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+    .gm-head { padding: 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .gm-body { flex: 1; overflow-y: auto; padding: 12px 16px; }
+    .gm-row { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
     .gm-row .gr-ico { font-size: 22px; width: 30px; text-align: center; }
     .gm-row .gr-mid { flex: 1; }
     .gm-row .gr-name { font-size: 13px; font-weight: 700; }
-    .gm-row .gr-floor { font-size: 11px; color: #666; margin-top: 2px; }
-    .gm-row .gr-bonus { font-size: 13px; font-weight: 800; color: #FFD700; min-width: 52px; text-align: right; }
-    .gm-buy { border: none; border-radius: 9px; padding: 8px 10px; font-size: 11px; font-weight: 700; cursor: pointer; background: #1e1e1e; color: #FFD700; text-decoration: none; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0a0a0a; border-top: 1px solid #222; display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 10; }
-    .nav-item { background: none; border: none; color: #555; font-size: 10px; text-align: center; cursor: pointer; padding: 4px 8px; flex: 1; }
-    .nav-item .icon { font-size: 20px; display: block; margin-bottom: 2px; }
-    .nav-item.active { color: #FFD700; }
-    #toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: #1c1c1c; border: 1px solid #FFD700; color: #FFD700; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 60; white-space: nowrap; }
+    .gm-row .gr-floor { font-size: 11px; color: var(--dim); margin-top: 2px; }
+    .gm-row .gr-bonus { font-size: 13px; font-weight: 800; color: var(--orange); min-width: 52px; text-align: right; }
+    .gm-buy { border: none; border-radius: 9px; padding: 8px 10px; font-size: 11px; font-weight: 800; cursor: pointer; background: rgba(29,161,242,.15); color: var(--blue-2); text-decoration: none; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(8,8,13,.92); border-top: 1px solid var(--border); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 10; }
+    .nav-item { background: none; border: none; color: var(--dim); font-size: 10px; text-align: center; cursor: pointer; padding: 4px 6px; flex: 1; letter-spacing: .2px; }
+    .nav-item .icon { font-size: 20px; display: block; margin-bottom: 2px; filter: grayscale(1) opacity(.75); }
+    .nav-item.active { color: var(--orange); }
+    .nav-item.active .icon { filter: none; }
+    #toast { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: rgba(20,20,28,.95); border: 1px solid var(--orange); color: var(--orange-2); padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 60; white-space: nowrap; }
     #toast.show { opacity: 1; }
   </style>
 </head>
@@ -153,12 +198,12 @@
 <div id="main-screen">
   <div class="header">
     <div class="brand-col">
-      <span class="beta-badge">БЕТА</span>
+      <span class="beta-badge">BETA</span>
       <div class="title" translate="no">Card<span class="accent-yellow">Gems</span></div>
     </div>
     <div class="wallet-row">
       <div class="points-chip" id="points-chip">—</div>
-      <img id="avatar" alt="">
+      <div class="avatar-wrap"><img id="avatar" alt=""></div>
       <div class="wallet" id="wallet-display">—</div>
     </div>
   </div>
@@ -173,7 +218,7 @@
       <h3>Коллекция CardGirls</h3>
       <p id="collection-sub">Загружаем твои карточки…</p>
       <div class="nft-stats">
-        <div class="stat"><b id="stat-count">—</b>картооборот</div>
+        <div class="stat"><b id="stat-count">—</b>карточек</div>
         <div class="stat"><b id="stat-bonus">+0%</b>к фарму</div>
         <div class="stat"><b>1508</b>выпущено</div>
       </div>
@@ -186,14 +231,14 @@
         <div class="stat-box"><b id="st-streak">1</b><span>стрик 🔥</span></div>
         <div class="stat-box"><b id="st-farm">0</b><span>фарм-сессий</span></div>
         <div class="stat-box"><b id="st-rps-wins">0</b><span>побед в КНБ</span></div>
-        <div class="stat-box"><b id="st-points">0</b><span>Всего баллов</span></div>
+        <div class="stat-box"><b id="st-points">0</b><span>поинтов всего</span></div>
         <div class="stat-box"><b id="st-gifts">0</b><span>подарков</span></div>
       </div>
       <div class="week-row" id="week-row"></div>
     </div>
     <div class="card">
       <h3>Приглашай друзей</h3>
-      <p>Рефералом становится тот, кто зашёл по Твоей ссылке и подтвердил вход карточкой CardGirls. За каждого: <b style="color:#FFD700">+2% к фарм-скорости</b> (до 10 друзей).</p>
+      <p>Рефералом становится тот, кто зашёл по твоей ссылке и подтвердил вход карточкой CardGirls. За каждого: <b style="color:#ff9000">+2% к фарм-скорости</b> (до 10).</p>
       <div class="ref-box">
         <div class="ref-link" id="ref-link">создаётся…</div>
         <button class="ref-copy" id="ref-copy">Копировать</button>
@@ -207,61 +252,70 @@
       <h3>Скиллы и достижения</h3>
       <div class="ach-grid" id="ach-grid"></div>
     </div>
-    <div class="footer-note">От Telegram Game CardGirls</div>
+    <div class="footer-note">By Telegram Game CardGirls</div>
   </div>
 
   <div id="tab-farm" class="tab-content">
     <h2>Фарм</h2>
-    <div class="sub">Жми начало работы в 12 часов</div>
+    <div class="sub">Жми Start каждые 12 часов</div>
     <div class="card">
-      <h3>⚡ Карочки CardGirls</h3>
-      <p>Каждая карточка — ячейка фарма: <b style="color:#FFD700">+3%</b>. Подарки, переведённые на адрес проекта, фиксируются за карточками и включают свой процент.</p>
+      <h3>⚡ Ячейки CardGirls</h3>
+      <p>Каждая карточка — ячейка фарма: <b style="color:#ff9000">+3%</b>. Подарки, переведённые на адрес проекта, фиксируются за карточками и включают свой процент.</p>
       <div class="farm-cells" id="cg-cells"></div>
       <button id="farm-btn">START</button>
       <div id="farm-timer">Загрузка…</div>
       <div class="farm-rate">Скорость: <b id="farm-rate">—</b> поинтов/мин · бонусы: <b id="bonus-detail">—</b></div>
     </div>
     <div class="card">
-      <h3>🎁 Подарки · сельскохозяйственная фарма</h3>
+      <h3>🎁 Подарки · усиление фарма</h3>
       <p>Переведи подарок со своего кошелька на адрес проекта — ячейка активируется, подарок закрепится на Твоей карточке CardGirls.</p>
       <div class="gift-own" id="gift-own"></div>
       <div class="gift-installed" id="gift-installed"></div>
       <button id="gift-add">+ Добавить подарок · каталог коллекций</button>
       <div class="burn-row">Адрес проекта: <b id="burn-addr"></b></div>
     </div>
-    <div class="footer-note">От Telegram Game CardGirls</div>
+    <div class="footer-note">By Telegram Game CardGirls</div>
   </div>
 
   <div id="tab-games" class="tab-content">
     <h2>Мини-игры</h2>
-    <div class="sub">5 игр в день на поинты</div>
+    <div class="sub">Дуэли с живыми игроками</div>
     <div class="card">
       <h3>Камень · Ножницы · Бумага</h3>
-      <p>Побеждай ИИ — забирай поинты. Победа <b style="color:#FFD700">+10</b>, ничья <b style="color:#FFD700">+3</b>.</p>
-      <div class="rps-choices">
+      <p>Дуэли 1×1 с живыми игроками. Создай вызов — соперник не увидит твой ход. Победа <b style="color:#ff9000">+10</b>, ничья <b style="color:#ff9000">+3</b>.</p>
+      <div id="duel-status" class="duel-status">Создай вызов или открой ссылку соперника. Дуэли — строго между реальными игроками.</div>
+      <button id="duel-create" class="duel-btn">⚔️ Создать вызов</button>
+      <div class="rps-choices" id="duel-moves" style="display:none;">
         <button data-chose="rock">✊</button>
         <button data-chose="paper">✋</button>
         <button data-chose="scissors">✌️</button>
       </div>
-      <div id="rps-result"></div>
-      <div id="rps-counter">Игры сегодня: 0 из 5</div>
+      <div id="duel-link-box" class="duel-link-row" style="display:none;">
+        <div class="ref-link" id="duel-link"></div>
+        <button class="ref-copy" id="duel-copy">Копир.</button>
+        <button class="ref-copy" id="duel-share">В Telegram</button>
+      </div>
     </div>
     <div class="card">
-      <h3>Задания с подпиской на каналы</h3>
-      <p>Скоро: выполнишь задание — получи поинты.</p>
+      <h3>Задания с подпиской</h3>
+      <p>Подпишись на канал проекта и вступи в фан-чат — за активность будут начисляться поинты.</p>
+      <div class="social-row">
+        <a class="social-btn chat" href="https://t.me/GirlsCard_ton" target="_blank">🔥 Фан-чат</a>
+        <a class="social-btn channel" href="https://t.me/ton_gamenft" target="_blank">📢 Канал проекта</a>
+      </div>
     </div>
-    <div class="footer-note">От Telegram Game CardGirls</div>
+    <div class="footer-note">By Telegram Game CardGirls</div>
   </div>
 
   <div id="tab-guarant" class="tab-content">
-    <h2> Гарантированные драгоценные камни</h2>
+    <h2>GarantGems</h2>
     <div class="sub">Обмен NFT на NFT внутри экосистемы</div>
     <div class="card">
       <h3>Свободный рынок CardGirls</h3>
-      <p>Обменяй карты напрямую с другими держателями — без посредников. Гарант удерживает TON до подтверждения передачи обеими надежностью. Запуск — после холодного старта фарма.</p>
+      <p>Обменяй карты напрямую с другими держателями — без посредников. Гарант удерживает TON до подтверждения передачи обеими сторонами. Запуск — после холодного старта фарма.</p>
     </div>
     <div class="card-soon">Место под первый орден — скоро 💎</div>
-    <div class="footer-note">От Telegram Game CardGirls</div>
+    <div class="footer-note">By Telegram Game CardGirls</div>
   </div>
 
   <div id="tab-comics" class="tab-content">
@@ -272,7 +326,7 @@
       <h3>О стране Сакура</h3>
       <p>Девушки из альтернативной реальности, где уникальная карта — осколок чужой судьбы. Читай главу, собирая контекстную коллекцию CardGirls и открывая достижения.</p>
     </div>
-    <div class="footer-note">От Telegram Game CardGirls</div>
+    <div class="footer-note">By Telegram Game CardGirls</div>
   </div>
 
   <div id="reader">
@@ -298,7 +352,7 @@
     <button class="nav-item active" data-tab="profile"><span class="icon">👤</span>Профиль</button>
     <button class="nav-item" data-tab="farm"><span class="icon">⚡</span>Фарм</button>
     <button class="nav-item" data-tab="games"><span class="icon">🎮</span>Игры</button>
-    <button class="nav-item" data-tab="guarant"><span class="icon">💎</span> Гарант</button>
+    <button class="nav-item" data-tab="guarant"><span class="icon">💎</span> GarantGems</button>
     <button class="nav-item" data-tab="comics"><span class="icon">📖</span>Комиксы</button>
   </div>
 
@@ -308,6 +362,7 @@
 <div id="toast"></div>
 
 <script>
+/* @ts-nocheck */
 const SITE_URL = 'https://archived92.github.io/CardPeople';
 const COLLECTION_ADDRESS = 'EQD7cU-R2qCwWabTEqGQ_YuJ44-b1RKxvfH1keVM50jYhpk5';
 const COLLECTION_URL = 'https://getgems.io/girls-game';
@@ -366,7 +421,7 @@ const GIFT_CATALOG = [
   { name: 'Plush Pepes', floor: 6500, bonus: 1000, addr: 'EQBG-g6ahkAUGWpefWbx-D_9sQ8oWbvy6puuq78U2c4NUDFS' }
 ];
 
-const MAX_CG_CELLS = 5;
+const MAX_CG_CELLS = 6;
 const BASE_RATE = 0.000001;
 const COOLDOWN_MS = 12 * 60 * 60 * 1000;
 
@@ -382,6 +437,7 @@ function saveState() { localStorage.setItem(LS, JSON.stringify(state)); }
 let demoMode = false;
 let nftCount = 0;
 let walletGifts = [];
+let walletItems = [];
 let myWalletAddr = null;
 
 const nftBonusPercent = () => Math.min(nftCount, MAX_CG_CELLS) * 3;
@@ -493,14 +549,19 @@ function renderFarm() {
     const c = document.createElement('div');
     if (i < nftCount) {
       c.className = 'farm-cell' + (state.lastStart ? ' active' : '');
-      const myGifts = tr.filter((g, k) => k % Math.max(1, nftCount) === i);
+      const myGifts = tr.filter((_g, k) => k % Math.max(1, nftCount) === i);
       const show = myGifts.slice(0, 3);
       const more = myGifts.length > 3 ? '<span class="more">+' + (myGifts.length - 3) + '</span>' : '';
-      c.innerHTML = (state.lastStart ? '⚡<span>NFT #' + (i + 1) + '</span>' : '🎴<span>Карточка #' + (i + 1) + '</span>') +
+      const item = (walletItems || [])[i];
+      const meta = (item && item.metadata) || {};
+      const img = pickNftImage(meta);
+      const nm = meta.name || ('Girl card #' + (i + 1));
+      c.innerHTML = (img ? '<img class="farm-card-img" src="' + img + '" alt="">' : '<div class="nft-fake">🎴</div>') +
+        '<span class="farm-card-name">' + nm + '</span>' +
         (myGifts.length ? '<div class="cell-gifts">' + show.map(g => g.img ? '<img src="' + g.img + '" alt="">' : '<span>🎁</span>').join('') + more + '</div>' : '');
     } else {
       c.className = 'farm-cell reserve';
-      c.innerHTML = '<span class="plus">+</span><span>Резерв · нужны<br>CardGirls</span>';
+      c.innerHTML = '<span class="plus">+</span><span>Резерв · нужна<br>CardGirls</span>';
       c.addEventListener('click', () => window.open(COLLECTION_URL, '_blank'));
     }
     cells.appendChild(c);
@@ -521,7 +582,7 @@ function renderFarm() {
       go.appendChild(el);
     });
   } else {
-    go.innerHTML = '<div class="gift-installed">В кошельке нет подарков из потребительских коллекций — откройте каталог ниже 👇</div>';
+    go.innerHTML = '<div class="gift-installed">В кошельке нет подарков из поддерживаемых коллекций — открой каталог ниже 👇</div>';
   }
   const inst = document.getElementById('gift-installed');
   inst.innerHTML = tr.length? 'Установлено: <b>' + tr.length + '</b> подарок(ов) · суммарный бонус <b>+' + giftBonusPercent() + '%</b>' : '';
@@ -529,7 +590,7 @@ function renderFarm() {
   const btn = document.getElementById('farm-btn');
   if (!state.lastStart) {
     btn.disabled = false; btn.textContent = 'START';
-    document.getElementById('farm-timer').textContent = 'Ферма остановлена ​​— нажми Старт';
+    document.getElementById('farm-timer').textContent = 'Фарм остановлен — нажми START';
   } else {
     const left = COOLDOWN_MS - (Date.now() - state.lastStart);
     if (left <= 0) {
@@ -567,8 +628,8 @@ function loadTonWeb() {
   });
 }
 async function sendNftTransfer(gift) {
-  if (!tonConnectUI.wallet) { toast('Сначала подключился кошелёк'); return; }
-  try {await loadTonWeb(); } catch (e) { toast('Служба перевода не загрузилась — попробуй ещё раз'); return; }
+  if (!tonConnectUI.wallet) { toast('Сначала подключи кошелёк'); return; }
+  try {await loadTonWeb(); } catch (e) { toast('TonWeb не загрузился — попробуй ещё раз'); return; }
   try {
     toast('Готовим перевод…');
     const cell = new TonWeb.boc.Cell();
@@ -615,16 +676,20 @@ document.getElementById('gift-add').addEventListener('click', () => {
 document.getElementById('gift-modal-close').addEventListener('click', () => document.getElementById('gift-modal').classList.remove('open'));
 
 /* ================= БАЛЛЫ ================= */
+let lastTick = Date.now();
 function tickPoints() {
+  const now = Date.now();
+  const dt = Math.min(5, Math.max(0, (now - lastTick) / 1000));
+  lastTick = now;
   if (state.lastStart) {
-    const passed = Date.now() - state.lastStart;
+    const passed = now - state.lastStart;
     if (passed >= COOLDOWN_MS) {
       state.points += ratePerSecond() * (COOLDOWN_MS / 1000);
       state.lastStart = null;
       saveState(); renderFarm();
       toast('Сессия фарма завершена — доначислено 💰');
     } else {
-      state.points += ratePerSecond();
+      state.points += ratePerSecond() * dt;
       saveState();
     }
   }
@@ -632,34 +697,146 @@ function tickPoints() {
 }
 function renderPointsChip() {
   const p = state.points;
-  document.getElementById('points-chip').textContent = p >= 1? p.toFixed(2) + 'пт' : p.toFixed(6) + 'пт';
+  document.getElementById('points-chip').textContent = p.toFixed(6);
 }
 function addPoints(a) { state.points += a; saveState(); renderPointsChip(); }
 
-/* ================= RPS ================= */
-const RPS_MAP = { rock: '✊', paper: '✋', scissors: '✌️' };
-const todayKey = () => new Date().toISOString().slice(0, 10);
+/* ================= ДУЭЛИ (PvP КНБ) ================= */
+const DUEL_KEY = 'duel_pending_v1';
+let duelIncoming = null;
+function duelPack(obj) {
+  const MOVE = { rock: 0, paper: 1, scissors: 2 };
+  const bytes = [];
+  if (obj.t === 'c') {
+    bytes.push(0);
+    for (let k = 0; k < 64; k += 2) bytes.push(parseInt(obj.h.slice(k, k + 2), 16));
+  } else if (obj.t === 'm') {
+    bytes.push(1);
+    for (let k = 0; k < 64; k += 2) bytes.push(parseInt(obj.h.slice(k, k + 2), 16));
+    bytes.push(MOVE[obj.m]);
+  } else {
+    bytes.push(2, MOVE[obj.a], MOVE[obj.b]);
+  }
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return 'D1' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function duelUnpack(s) {
+  const bin = atob(s.slice(2).replace(/-/g, '+').replace(/_/g, '/'));
+  const arr = Array.from(bin, ch => ch.charCodeAt(0));
+  const NAMES = ['rock', 'paper', 'scissors'];
+  const hx = list => list.map(b => b.toString(16).padStart(2, '0')).join('');
+  if (arr[0] === 0) return { t: 'c', h: hx(arr.slice(1)) };
+  if (arr[0] === 1) return { t: 'm', h: hx(arr.slice(1, 33)), m: NAMES[arr[33]] };
+  return { t: 'r', a: NAMES[arr[1]], b: NAMES[arr[2]] };
+}
+async function duelHash(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function duelLink(payload) {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const inTg = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+  return inTg ? 'https://t.me/cards_people_game_bot/cardpeople?startapp=' + payload : SITE_URL + '/?duel=' + payload;
+}
+function duelSend(link) {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link));
+  } else if (navigator.share) {
+    navigator.share({ url: link }).catch(() => {});
+  } else {
+    duelCopyLink();
+  }
+}
+function duelCopyLink() {
+  const link = document.getElementById('duel-link').textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(link);
+  toast('Ссылка скопирована 🔗');
+}
+function duelStatus(t) { document.getElementById('duel-status').textContent = t; }
+function duelShowLink(link) {
+  document.getElementById('duel-link-box').style.display = 'flex';
+  document.getElementById('duel-link').textContent = link;
+}
+function duelMovesShow() { document.getElementById('duel-moves').style.display = 'flex'; }
+function duelJudge(a, b) {
+  if (a === b) return 0;
+  const beats = { rock: 'scissors', paper: 'rock', scissors: 'paper' };
+  return beats[a] === b ? 1 : -1;
+}
+function duelResultText(res, a, b) {
+  const M = { rock: '✊ Камень', paper: '✋ Бумага', scissors: '✌️ Ножницы' };
+  if (res > 0) return 'Победа! ' + M[a] + ' бьёт ' + M[b] + ' — +10 поинтов 🎉';
+  if (res === 0) return 'Ничья: ' + M[a] + ' против ' + M[b] + ' — +3 поинта';
+  return 'Поражение: ' + M[b] + ' бьёт ' + M[a];
+}
+function duelAward(res) {
+  state.rpsTotal = (state.rpsTotal || 0) + 1;
+  if (res > 0) state.rpsWins = (state.rpsWins || 0) + 1;
+  addPoints(res > 0 ? 10 : (res === 0 ? 3 : 0));
+  saveState(); renderProfileStats(); renderAchievements();
+}
+async function duelMakeCommit(move) {
+  const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const h = await duelHash(move + ':' + salt);
+  localStorage.setItem(DUEL_KEY, JSON.stringify({ move: move, salt: salt, hash: h, ts: Date.now() }));
+  duelShowLink(duelLink(duelPack({ t: 'c', h: h })));
+  duelStatus('Вызов создан. Отправь ссылку сопернику — твой ход он не увидит, выберет вслепую 🔒');
+}
+async function duelOnIncoming(data) {
+  if (data.t === 'c') {
+    duelIncoming = data;
+    duelMovesShow();
+    duelStatus('Соперник уже сделал ход 🔒 Теперь твой:');
+  } else if (data.t === 'm') {
+    let pend = null;
+    try { pend = JSON.parse(localStorage.getItem(DUEL_KEY) || 'null'); } catch (e) { pend = null; }
+    if (!pend || pend.hash !== data.h) {
+      duelStatus('Не нашёл твой вызов для этой дуэли (нужен тот же браузер). Создай вызов заново.');
+      return;
+    }
+    const res = duelJudge(pend.move, data.m);
+    duelAward(res);
+    duelStatus(duelResultText(res, pend.move, data.m) + ' Отправь сопернику ссылку с результатом:');
+    duelShowLink(duelLink(duelPack({ t: 'r', a: pend.move, b: data.m })));
+    localStorage.removeItem(DUEL_KEY);
+  } else if (data.t === 'r') {
+    const res = duelJudge(data.a, data.b);
+    duelAward(res);
+    duelStatus(duelResultText(res, data.a, data.b));
+  }
+}
+document.getElementById('duel-create').addEventListener('click', () => {
+  duelIncoming = null;
+  duelMovesShow();
+  duelStatus('Выбери свой ход — соперник его не увидит:');
+});
 document.querySelectorAll('.rps-choices button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    if (state.rpsDate !== todayKey()) { state.rpsDate = todayKey(); state.rpsToday = 0; }
-    if (state.rpsToday >= 5) { document.getElementById('rps-result').textContent = 'На сегодня всё — приходи завтра 😉'; return; }
-    const user = btn.dataset.chose;
-    const ai = ['rock', 'paper', 'scissors'][Math.floor(Math.random() * 3)];
-    const win = (user === 'rock' && ai === 'scissors') || (user === 'paper' && ai === 'rock') || (user === 'scissors' && ai === 'paper');
-    let msg, delta;
-    if (user === ai) { msg = 'Ничья: ' + RPS_MAP[user] + 'против' + RPS_MAP[ai] + ' — +3'; delta = 3; }
-    else if (win) { msg = 'Победа: ' + RPS_MAP[user] + ' бьёт ' + RPS_MAP[ai] + ' — +10!'; delta = 10; state.rpsWins = (state.rpsWins || 0) + 1; }
-    else { msg = 'Проигрыш:' + RPS_MAP[ai] + 'бьёт' + RPS_MAP[user]; delta = 0; }
-    document.getElementById('rps-result').textContent = msg;
-    if (delta) addPoints(delta);
-    state.rpsToday++; state.rpsTotal = (state.rpsTotal || 0) + 1;
-    saveState(); renderRpsCounter(); renderProfileStats(); renderAchievements();
+  btn.addEventListener('click', async () => {
+    const move = btn.dataset.chose;
+    if (duelIncoming) {
+      const inc = duelIncoming; duelIncoming = null;
+      duelOnIncoming({ t: 'm', h: inc.h, m: move }).catch(e => duelStatus('Ошибка дуэли: ' + (e && e.message || e)));
+      return;
+    }
+    try { await duelMakeCommit(move); } catch (e) { duelStatus('Не удалось создать вызов: ' + (e && e.message || e)); }
   });
 });
-function renderRpsCounter() {
-  if (state.rpsDate !== todayKey()) { state.rpsDate = todayKey(); state.rpsToday = 0; saveState(); }
-  document.getElementById('rps-counter').textContent = 'Игра сегодня: ' + state.rpsToday + ' из 5';
-}
+document.getElementById('duel-copy').addEventListener('click', duelCopyLink);
+document.getElementById('duel-share').addEventListener('click', () => duelSend(document.getElementById('duel-link').textContent));
+(function duelBoot() {
+  try {
+    let payload = null;
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) payload = tg.initDataUnsafe.start_param;
+    if (!payload) payload = new URLSearchParams(location.search).get('duel');
+    if (payload && payload.slice(0, 2) === 'D1') {
+      enterApp('demo');
+      duelOnIncoming(duelUnpack(payload)).catch(e => duelStatus('Ошибка дуэли: ' + (e && e.message || e)));
+    }
+  } catch (e) { console.error(e); }
+})();
 
 /* ================= СТАТИСТИКА ПРОФИЛЯ ================= */
 const RANKS = [[0,'Новичок','Набирай поинты — растёшь в статусе.'],[50,'Коллекционер','Ты уже в игре серьезен.'],[200,'Куратор','Твоя коллекция говорит за тебя.'],[500,'Легенда','Об этом ранге мечтают в Тонкоуте.']];
@@ -700,8 +877,8 @@ function renderAchievements() {
     { icon: '👑', name: 'Полная рука', hint: '5 карточек в кошельке', prog: Math.min(nftCount, 5), max: 5 },
     { icon: '⚡', name: 'Фермер', hint: 'Запусти фарм', prog: (state.totalFarmRuns || 0) > 0 ? 1:0, max: 1},
     { icon: '🔋', name: 'Три сессии', hint: 'Запусти фарм 3 раза', prog: Math.min(state.totalFarmRuns || 0, 3), max: 3 },
-    { icon: '🎮', name: 'Дуэлянт', hint: 'Сыграй 5 раз в КНБ', prog: Math.min(state.rpsTotal || 0, 5), max: 5 },
-    { icon: '🏆', name: 'Везунчик', hint: '3 победы в КНБ', prog: Math.min(state.rpsWins || 0, 3), max: 3 },
+    { icon: '🎮', name: 'Дуэлянт', hint: 'Сыграй 5 дуэлей', prog: Math.min(state.rpsTotal || 0, 5), max: 5 },
+    { icon: '🏆', name: 'Везунчик', hint: 'Победи в 3 дуэлях', prog: Math.min(state.rpsWins || 0, 3), max: 3 },
     { icon: '📖', name: 'Читатель', hint: 'Прочитай главу 1', prog: state.comicsRead.indexOf('sakura1') !== -1 ? 1:0, max: 1},
     { icon: '🎁', name: 'Даритель', hint: 'Переведи первый подарок', prog: (state.transferred || []).length > 0 ? 1 : 0, max: 1 }
   ];
@@ -737,7 +914,7 @@ const CHAPTER1 = '<h4>Глава 1 — Пробуждение</h4>' +
   '<p>— Ты проснулась, — сказал голос у её плеча. Не напугал — ведь говорил давно. — Значит, пора.</p>' +
   '<p>В руке Сакура держала карточку, которую не помнила: темный фон, золотая кромка, лицо — ее собственное, но старше на один разрыв сердца.</p>' +
   '<p>— Карточка — это ключ, — продолжает голос. — Кто-то запер эту реальность, и сделал это красиво: каждый ключ спрятан в чужих руках, в чужих кошельках, в чужих воспоминаниях.</p>' +
-  '<p>Сакура перевернула карту. На обороте защищен черным шрифтом: «Береги того, кто пришёл первым». Внизу — номер: №0001.</p>' +
+  '<p>Сакура перевернула карту. На обороте выгравировано чёрным шрифтом: «Береги того, кто пришёл первым». Внизу — номер: №0001.</p>' +
   '<p>— Пятнадцатьсот таких, — звучит голос. — И одна из них — твоя.</p>' +
   '<p><i>Продолжение — в Главе 2: «Первая карта».</i></p>';
 function renderShelf() {
@@ -824,7 +1001,7 @@ function enterApp(mode, items) {
   }
   mainScreen.style.display = 'block';
   trackVisit();
-  renderFarm(); renderRpsCounter(); renderProfileStats(); renderRef(); renderAchievements(); renderShelf(); renderPointsChip();
+  renderFarm(); renderProfileStats(); renderRef(); renderAchievements(); renderShelf(); renderPointsChip();
   setTimeout(() => { loginScreen.style.display = 'none'; }, 300);
 }
 
@@ -858,16 +1035,17 @@ tonConnectUI.onStatusChange(async (wallet) => {
     const { hasNFT, items, allItems } = await checkNFTOwnership(address);
     if (hasNFT) {
       nftCount = items.length;
+      walletItems = items;
       walletGifts = await scanWalletGifts(address, allItems);
-      showStatus('Добро пожаловать! Карточек: ' + nftCount, 'успех');
+      showStatus('Добро пожаловать! Карточек: ' + nftCount, 'success');
       document.getElementById('stat-count').textContent = nftCount;
       document.getElementById('stat-bonus').textContent = '+' + nftBonusPercent() + '%';
-      document.getElementById('collection-sub').textContent = nftCount + 'из 1508 выпущенных карточек в вашем кошельке';
+      document.getElementById('collection-sub').textContent = nftCount + ' из 1508 выпущенных карточек в твоём кошельке';
       enterApp('wallet', items);
     } else {
       showStatus('Нужен ключ. У тебя нет карточки CardGirls. Приобрети NFT на GetGems и попробуй снова.', 'error');
       connectBtn.disabled = false;
-      ConnectBtn.textContent = 'Изменить другой кошелёк';
+      ConnectBtn.textContent = 'Подключить другой кошелёк';
     }
   } catch (err) {
     console.error(err);
@@ -894,7 +1072,7 @@ document.querySelectorAll('.nav-item').forEach(btn => {
   });
 });
 
-setInterval(tickPoints, 1000);
+setInterval(tickPoints, 500);
 if (window.Telegram?.WebApp) window.Telegram.WebApp.expand();
 </script>
 </body>
