@@ -405,15 +405,20 @@ function trackVisit() {
 const daysInGame = () => state.firstSeen ? Math.max(1, Math.round((Date.now() - new Date(state.firstSeen).getTime()) / 86400000) + 1) : 1;
 
 /* ================= NFT-сканирование ================= */
+function fetchWithTimeout(url, ms) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms || 10000);
+  return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(id));
+}
 async function fetchAllNfts(address) {
-  const res = await fetch(TON_API_BASE + '/accounts/' + address + '/nfts?limit=1000');
+  const res = await fetchWithTimeout(TON_API_BASE + '/accounts/' + address + '/nfts?limit=1000');
   if (!res.ok) throw new Error('TON API error');
   const data = await res.json();
   return data.nft_items || [];
 }
 async function checkNFTOwnership(address) {
   const url = TON_API_BASE + '/accounts/' + address + '/nfts?collection=' + COLLECTION_ADDRESS + '&limit=1000';
-  const res = await fetch(url);
+  const res = await fetchWithTimeout(url);
   if (!res.ok) throw new Error('TON API error');
   const data = await res.json();
   const items = data.nft_items || [];
@@ -791,6 +796,7 @@ if (typeof TON_CONNECT_UI === 'undefined') {
 }
 const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
   manifestUrl: SITE_URL + '/tonconnect-manifest.json',
+  returnStrategy: 'back',
   uiPreferences: { theme: 'DARK' }
 });
 const loginScreen = document.getElementById('login-screen');
@@ -816,6 +822,7 @@ function enterApp(mode, items) {
     document.getElementById('demo-profile').style.display = 'none';
     renderNftGrid(items, false);
   }
+  mainScreen.style.display = 'block';
   trackVisit();
   renderFarm(); renderRpsCounter(); renderProfileStats(); renderRef(); renderAchievements(); renderShelf(); renderPointsChip();
   setTimeout(() => { loginScreen.style.display = 'none'; }, 300);
@@ -864,7 +871,7 @@ tonConnectUI.onStatusChange(async (wallet) => {
     }
   } catch (err) {
     console.error(err);
-    showStatus('Ошибка проверки. Попробуй позже.', 'error');
+    showStatus('Не удалось связаться с блокчейном — проверь интернет и попробуй ещё раз.', 'error');
     connectBtn.disabled = false;
   }
 });
