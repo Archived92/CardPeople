@@ -774,7 +774,7 @@
           <p class="muted">Накоплено к сбору: <strong id="pending-farm">0</strong> поинтов.</p>
           <div class="grid-6" id="farm-slots"></div>
 
-          <!-- Большая ячейка костра с плюсом после 6 карточек -->
+          <!-- Большая центральная ячейка костра с плюсом после 6 карточек -->
           <div id="bonfire-cell" class="bonfire-cell" role="button" tabindex="0" aria-label="Перевести NFT в костёр буста">
             <div class="bonfire-bg-art" aria-hidden="true">
               <div class="bonfire-flame-aura"></div>
@@ -849,7 +849,7 @@
 
   <script>
     const SITE_URL = window.location.origin;
-    const STORAGE_KEY = 'cardgems_state_v9';
+    const STORAGE_KEY = 'cardgems_state_v10';
     const CARDGIRLS_COLLECTION_ADDR = ''; // При необходимости укажи адрес коллекции NFT в TON
     const BURN_PROJECT_ADDR = 'UQCptdQlbLP2jO-MLEdoJi-jaigjRSrhK9REV2b7sFhqQ8QP';
 
@@ -979,34 +979,7 @@
 
     ageCheckbox.addEventListener('change', syncAuthControls);
 
-    function wipeTonConnectKeys() {
-      try {
-        [window.localStorage, window.sessionStorage].forEach((store) => {
-          if (!store) return;
-          Object.keys(store).forEach((key) => {
-            if (/ton-connect|tonconnect|tc-/i.test(key)) {
-              store.removeItem(key);
-            }
-          });
-        });
-      } catch (e) {
-        console.warn('Не удалось очистить хранилище сессии:', e);
-      }
-    }
-
     let tonConnectUI = null;
-
-    async function forceDisconnectWallet() {
-      if (tonConnectUI) {
-        try {
-          await tonConnectUI.disconnect();
-        } catch (_) {}
-      }
-      wipeTonConnectKeys();
-      state.walletAddr = null;
-      state.walletNfts = [];
-      walletDisplay.textContent = '—';
-    }
 
     async function fetchAccountNfts(address) {
       const url = `https://tonapi.io/v2/accounts/${encodeURIComponent(address)}/nfts?limit=100&indirect_ownership=true`;
@@ -1218,75 +1191,78 @@
       }
     });
 
-    function bindTonConnectEvents(ui) {
-      ui.onStatusChange(async (wallet) => {
-        if (!wallet) {
-          state.walletAddr = null;
-          walletDisplay.textContent = '—';
-          return;
-        }
+    if (typeof TON_CONNECT_UI !== 'undefined') {
+      try {
+        tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+          manifestUrl: SITE_URL + '/tonconnect-manifest.json',
+          uiPreferences: { theme: 'DARK' }
+        });
 
-        const address = wallet.account.address;
-        state.walletAddr = address;
-        walletDisplay.textContent = shortAddress(address);
-        connectBtn.disabled = true;
-        connectBtn.textContent = 'Проверяем карточки…';
-        showStatus('Проверяем наличие карточек CardGirls…');
+        tonConnectUI.onStatusChange(async (wallet) => {
+          if (!wallet) {
+            state.walletAddr = null;
+            walletDisplay.textContent = '—';
+            connectBtn.disabled = !ageCheckbox.checked;
+            return;
+          }
 
-        try {
-          const { hasNFT, items } = await checkCardGirlsNFT(address);
-          if (hasNFT) {
-            showStatus('Карточки найдены. Входим в CardGems…', 'success');
-            await enterApp(items);
-          } else {
-            await forceDisconnectWallet();
-            showStatus(
-              'В этом кошельке нет карточки CardGirls. Нажми «Подключить другой кошелёк», чтобы выбрать кошелёк с карточкой.',
-              'error'
-            );
+          const address = wallet.account.address;
+          state.walletAddr = address;
+          walletDisplay.textContent = shortAddress(address);
+          connectBtn.disabled = true;
+          connectBtn.textContent = 'Проверяем карточки…';
+          showStatus('Проверяем наличие карточек CardGirls…');
+
+          try {
+            const { hasNFT, items } = await checkCardGirlsNFT(address);
+            if (hasNFT) {
+              showStatus('Карточки найдены. Входим в CardGems…', 'success');
+              await enterApp(items);
+            } else {
+              try {
+                await tonConnectUI.disconnect();
+              } catch (_) {}
+              state.walletAddr = null;
+              walletDisplay.textContent = '—';
+              showStatus(
+                'В этом кошельке нет карточки CardGirls. Нажми «Подключить другой кошелёк».',
+                'error'
+              );
+              connectBtn.textContent = 'Подключить другой кошелёк';
+              connectBtn.disabled = !ageCheckbox.checked;
+            }
+          } catch (err) {
+            console.error(err);
+            try {
+              await tonConnectUI.disconnect();
+            } catch (_) {}
+            state.walletAddr = null;
+            walletDisplay.textContent = '—';
+            showStatus('Ошибка проверки кошелька. Нажми «Подключить другой кошелёк».', 'error');
             connectBtn.textContent = 'Подключить другой кошелёк';
             connectBtn.disabled = !ageCheckbox.checked;
           }
-        } catch (err) {
-          console.error(err);
-          await forceDisconnectWallet();
-          showStatus('Не удалось проверить кошелёк. Нажми «Подключить другой кошелёк» и попробуй снова.', 'error');
-          connectBtn.textContent = 'Подключить другой кошелёк';
-          connectBtn.disabled = !ageCheckbox.checked;
-        }
-      });
+        });
+      } catch (e) {
+        console.error('Ошибка инициализации TonConnectUI:', e);
+      }
     }
-
-    function createTonConnectInstance() {
-      if (typeof TON_CONNECT_UI === 'undefined') return null;
-      const instance = new TON_CONNECT_UI.TonConnectUI({
-        manifestUrl: SITE_URL + '/tonconnect-manifest.json',
-        returnStrategy: 'back',
-        uiPreferences: { theme: 'DARK' }
-      });
-      bindTonConnectEvents(instance);
-      return instance;
-    }
-
-    wipeTonConnectKeys();
-    tonConnectUI = createTonConnectInstance();
 
     connectBtn.addEventListener('click', async () => {
       if (!ageCheckbox.checked) {
         showStatus('Сначала отметь «Мне есть 18».', 'error');
         return;
       }
-      if (typeof TON_CONNECT_UI === 'undefined') {
-        showStatus('Модуль TON Connect не загрузился. Проверь соединение и обнови страницу.', 'error');
+      if (!tonConnectUI) {
+        showStatus('Модуль TON Connect не загрузился. Обнови страницу.', 'error');
         return;
       }
 
       connectBtn.disabled = true;
-      showStatus('Открываем окно выбора кошелька…');
-
       try {
-        await forceDisconnectWallet();
-        tonConnectUI = createTonConnectInstance();
+        if (tonConnectUI.wallet) {
+          await tonConnectUI.disconnect();
+        }
         await tonConnectUI.openModal();
         showStatus('Выбери кошелёк в открывшемся окне.');
       } catch (e) {
