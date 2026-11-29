@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>CardGems</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <meta name="google" content="notranslate">
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-  <script src="https://unpkg.com/tonweb@latest/dist/tonweb.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
@@ -15,7 +15,8 @@
     #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; text-align: center; }
     .logo { font-size: 42px; font-weight: 900; letter-spacing: 2px; margin-bottom: 8px; }
     .logo .gems { color: #FFD700; }
-    .age-badge { display: inline-block; border: 2px solid #FFD700; color: #FFD700; font-size: 13px; font-weight: 800; letter-spacing: 1px; padding: 4px 14px; border-radius: 20px; margin-bottom: 16px; }
+    #login-screen { position: relative; }
+    .age-badge { position: absolute; top: 14px; right: 14px; border: 2px solid #FF69B4; color: #FF69B4; font-size: 13px; font-weight: 800; letter-spacing: 1px; padding: 4px 14px; border-radius: 20px; background: rgba(255,105,180,.08); }
     .tagline { font-size: 14px; color: #888; margin-bottom: 36px; max-width: 280px; line-height: 1.5; }
     #age-check { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 13px; color: #aaa; cursor: pointer; }
     #age-check input { width: 18px; height: 18px; accent-color: #FFD700; }
@@ -141,7 +142,7 @@
 
 <div id="login-screen">
   <div class="age-badge">18+</div>
-  <div class="logo">Карточка<span class="gems">Драгоценности</span></div>
+  <div class="logo" translate="no">Карточка<span class="gems">Драгоценные камни</span></div>
   <div class="tagline">Твоя карточка — твой ключ.<br>Твоя история — твоя игра.</div>
   <label id="age-check"><input type="checkbox" id="age-checkbox"> Мне есть 18 лет — согласен с правилами игры</label>
   <button id="connect-btn" отключен>Подключить кошелёк</button>
@@ -153,7 +154,7 @@
   <div class="header">
     <div class="brand-col">
       <span class="beta-badge">БЕТА</span>
-      <div class="title">Карточка<span class="accent-yellow">Драгоценные камни</span></div>
+      <div class="title" translate="no">Карточка<span class="accent-yellow">Драгоценные камни</span></div>
     </div>
     <div class="wallet-row">
       <div class="points-chip" id="points-chip">—</div>
@@ -411,14 +412,12 @@ const daysInGame = () => state.firstSeen ? Math.max(1, Math.round((Date.now() - 
   return data.nft_items || [];
 }
 асинхронная функция checkNFTOwnership(address) {
-  const items = await fetchAllNfts(address);
-  const cg = items.filter(it => {
-    if (!it.collection) return false;
-    const nameEq = (it.collection.name || '').toLowerCase().indexOf('cardgirls') !== -1;
-    const addrEq = (it.collection.address || '') === COLLECTION_ADDRESS;
-    return nameEq || addrEq;
-  });
-  return { hasNFT: cg.length > 0, items: cg, allItems: items };
+  const url = TON_API_BASE + '/accounts/' + address + '/nfts?collection=' + COLLECTION_ADDRESS + '&limit=1000';
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('TON API error');
+  const data = await res.json();
+  const items = data.nft_items || [];
+  return { hasNFT: items.length > 0, items: items, allItems: items };
 }
 function matchCatalog(collName) {
   if (!collName) return null;
@@ -552,9 +551,19 @@ document.getElementById('farm-btn').addEventListener('click', () => {
 });
 
 /* ================= Передача NFT (TonConnect + tonweb) ================= */
+function loadTonWeb() {
+  if (window.TonWeb) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/tonweb@0.0.66/dist/tonweb.js';
+    s.onload = () => res();
+    s.onerror = () => rej(new Error('tonweb load failed'));
+    document.head.appendChild(s);
+  });
+}
 асинхронная функция sendNftTransfer(gift) {
   if (!tonConnectUI.wallet) { toast('Сначала подключился кошелёк'); возвращаться; }
-  if (typeof TonWeb === 'undefined') { toast('Служба перевода не загрузилась — обнови страницу'); возвращаться; }
+  попробуйте {ждём loadTonWeb(); } catch (e) { toast('Служба перевода не загрузилась — попробуй ещё раз'); возвращаться; }
   try {
     toast('Готовим перевод…');
     const cell = new TonWeb.boc.Cell();
@@ -769,8 +778,13 @@ function toast(text) {
 
 /* ================= TON CONNECT =================
    ВАЖНО: ManifestUrl с лучшим регистром CardPeople — кошелёк сверяет его с полем url в манифесте. */
+window.addEventListener('error', (e) => {
+  const msg = (e && e.message ? e.message : 'Неизвестная ошибка скрипта').slice(0, 120);
+  const st = document.getElementById('status');
+  if (st) { st.textContent = 'Ошибка: ' + msg; st.className = 'error'; }
+});
 const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-  manifestUrl: 'https://archived92.github.io/CardPeople/tonconnect-manifest.json',
+  manifestUrl: SITE_URL + '/tonconnect-manifest.json',
   uiPreferences: { theme: 'DARK' }
 });
 const loginScreen = document.getElementById('login-screen');
@@ -850,8 +864,12 @@ tonConnectUI.onStatusChange(async (wallet) => {
 });
 
 connectBtn.addEventListener('click', async () => {
-  try { await tonConnectUI.openModal(); }
-  поймать (е) { console.error(e); showStatus('Не удалось открыть окно кошелька', 'ошибка'); }
+  try {
+    await tonConnectUI.openModal();
+  } catch (e) {
+    console.error(e);
+    showStatus('Не удалось открыть окно кошелька', 'ошибка');
+  }
 });
 
 document.querySelectorAll('.nav-item').forEach(btn => {
