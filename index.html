@@ -1,115 +1,293 @@
+Готово. Теперь про шкалу, которую просил посчитать: взял геометрическую прогрессию — от +5% (самый дешёвый, Chill Flames) до +1000% (Plush Pepes), каждый следующий по рангу floor-цены растёт на одинаковый множитель. Почему именно так: линейная шкала (5, 26, 47…) была бы нечестной — подарок за \$150 отличался бы от подарка за \$3 всего в 3 раза, а за \$6500 — всего в 30 раз. Геометрия даёт плавный рост по всему диапазону цен: Chill Flames +5%, Snoop Doggs +15%, Diamond Rings +105%, Durov's Caps +798%, Plush Pepes +1000%. Веса лежат в конфиге построчно — поменяешь любую цифру в одной строке, без перелопачивания кода. Общий бонус от всех подарков капается на 1000%.
+
+Пятое правило учёл: ячейки CardGirls — максимум 5, подарков — сколько угодно, каждый перевод добавляет свой процент. Подарок после перевода закрепляется за твоей карточкой CardGirls (маленькие иконки на ячейке). Реферальное правило «вошёл и подтвердил карточку» — в код комментарии заложил, настоящий учёт пойдёт через бота. Адрес приёма вписан.
+
+Полный `index.html` v5:
+
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CardGirls</title>
+  <title>CardGems</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+  <script src="https://unpkg.com/tonweb@latest/dist/tonweb.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background: #000;
-      color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      min-height: 100vh;
-    }
+    body { background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
     .accent-yellow { color: #FFD700; }
-    #login-screen {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 24px;
-      text-align: center;
-    }
+    .footer-note { text-align: center; font-size: 11px; color: #444; padding: 24px 0 10px; letter-spacing: .4px; }
+    #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; text-align: center; }
     .logo { font-size: 42px; font-weight: 900; letter-spacing: 2px; margin-bottom: 8px; }
     .logo .gems { color: #FFD700; }
-    .tagline { font-size: 14px; color: #888; margin-bottom: 48px; max-width: 280px; line-height: 1.5; }
-    #connect-btn {
-      background: linear-gradient(135deg, #FFD700, #FF69B4);
-      color: #000; border: none; padding: 16px 48px; border-radius: 12px;
-      font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; max-width: 320px;
-    }
-    #connect-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    #status { margin-top: 24px; font-size: 13px; color: #666; max-width: 320px; line-height: 1.5; }
+    .age-badge { display: inline-block; border: 2px solid #FFD700; color: #FFD700; font-size: 13px; font-weight: 800; letter-spacing: 1px; padding: 4px 14px; border-radius: 20px; margin-bottom: 16px; }
+    .tagline { font-size: 14px; color: #888; margin-bottom: 36px; max-width: 280px; line-height: 1.5; }
+    #age-check { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 13px; color: #aaa; cursor: pointer; }
+    #age-check input { width: 18px; height: 18px; accent-color: #FFD700; }
+    #connect-btn, #demo-btn { border: none; padding: 15px 24px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; max-width: 320px; }
+    #connect-btn { background: linear-gradient(135deg, #FFD700, #FF69B4); color: #000; }
+    #demo-btn { background: transparent; border: 1px solid #333; color: #888; margin-top: 10px; }
+    #connect-btn:disabled { opacity: .5; cursor: not-allowed; }
+    #status { margin-top: 18px; font-size: 13px; color: #666; max-width: 320px; line-height: 1.5; }
     #status.error { color: #ff4444; }
     #status.success { color: #44ff44; }
-    #main-screen { display: none; padding-bottom: 80px; }
-    .header {
-      padding: 16px 20px; border-bottom: 1px solid #222;
-      display: flex; justify-content: space-between; align-items: center;
-    }
+    #main-screen { display: none; padding-bottom: 90px; }
+    .header { padding: 12px 20px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; gap: 10px; position: sticky; top: 0; background: #000; z-index: 5; }
+    .brand-col { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+    .beta-badge { font-size: 9px; font-weight: 800; letter-spacing: 2px; color: #FFD700; border: 1px solid #FFD700; border-radius: 6px; padding: 1px 6px; }
     .header .title { font-weight: 800; font-size: 18px; }
-    .header .wallet { font-size: 11px; color: #666; }
+    .wallet-row { display: flex; align-items: center; gap: 8px; }
+    #avatar { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #FFD700; object-fit: cover; background: #111; display: none; }
+    .wallet { font-size: 11px; color: #666; text-align: right; }
+    .points-chip { margin-top: 3px; font-size: 11px; color: #FFD700; font-weight: 700; text-align: right; }
     .tab-content { display: none; padding: 20px; }
     .tab-content.active { display: block; }
-    .tab-content h2 { font-size: 22px; margin-bottom: 8px; }
+    .tab-content h2 { font-size: 22px; margin-bottom: 6px; }
     .tab-content .sub { font-size: 13px; color: #666; margin-bottom: 24px; }
-    .placeholder-box {
-      background: #111; border: 1px solid #222; border-radius: 12px;
-      padding: 24px; text-align: center; color: #555; font-size: 14px; margin-bottom: 16px;
-    }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: #0a0a0a; border-top: 1px solid #222;
-      display: flex; justify-content: space-around; padding: 8px 0 12px;
-    }
-    .nav-item {
-      background: none; border: none; color: #555; font-size: 10px;
-      text-align: center; cursor: pointer; padding: 4px 8px; flex: 1;
-    }
+    .card { background: #111; border: 1px solid #222; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .card h3 { font-size: 15px; margin-bottom: 8px; }
+    .card p { font-size: 13px; color: #888; line-height: 1.5; }
+    .soon { text-align: center; color: #555; font-size: 14px; padding: 20px 16px; }
+    .demo-strip { background: rgba(255,215,0,.08); border: 1px dashed #FFD700; color: #FFD700; font-size: 11px; text-align: center; border-radius: 10px; padding: 8px; margin-bottom: 14px; }
+    #nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .nft-card { background: #111; border: 1px solid #2a2a2a; border-radius: 12px; overflow: hidden; position: relative; }
+    .nft-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #0a0a0a; }
+    .nft-fake { width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+    .nft-card .nft-name { padding: 8px 10px; font-size: 11px; color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nft-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,.75); border: 1px solid #FFD700; color: #FFD700; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 8px; }
+    .nft-stats { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+    .nft-stats .stat { font-size: 12px; color: #888; }
+    .nft-stats .stat b { color: #FFD700; font-size: 14px; display: block; }
+    .ref-box { display: flex; gap: 8px; margin-top: 10px; }
+    .ref-link { flex: 1; background: #0a0a0a; border: 1px solid #2a2a2a; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #FFD700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .ref-copy { background: #161616; border: 1px solid #2a2a2a; color: #fff; border-radius: 10px; padding: 10px 14px; cursor: pointer; font-size: 12px; }
+    .ach-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .ach { background: #0d0d0d; border: 1px solid #1f1f1f; border-radius: 12px; padding: 12px; }
+    .ach .icon { font-size: 22px; }
+    .ach .name { font-size: 12px; font-weight: 700; margin: 6px 0 4px; }
+    .ach .bar { height: 4px; background: #1e1e1e; border-radius: 3px; overflow: hidden; }
+    .ach .bar i { display: block; height: 100%; background: linear-gradient(90deg, #FFD700, #FF69B4); }
+    .ach .hint { font-size: 10px; color: #555; margin-top: 6px; }
+    .ach.done { border-color: #FFD700; }
+    .ach.done .hint { color: #FFD700; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+    .stat-box { background: #0d0d0d; border: 1px solid #1f1f1f; border-radius: 12px; padding: 10px; text-align: center; }
+    .stat-box b { display: block; font-size: 17px; color: #FFD700; }
+    .stat-box span { font-size: 10px; color: #777; }
+    .week-row { display: flex; gap: 6px; margin-top: 10px; }
+    .week-dot { flex: 1; height: 26px; border-radius: 6px; background: #1a1a1a; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #555; }
+    .week-dot.on { background: linear-gradient(135deg, #FFD700, #FF69B4); color: #000; font-weight: 800; }
+    /* ---------- FARM ---------- */
+    .farm-cells { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .farm-cell { background: #111; border: 1px dashed #333; border-radius: 12px; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; color: #444; text-align: center; padding: 10px; gap: 4px; position: relative; }
+    .farm-cell.active { border: 1px solid #FFD700; color: #FFD700; animation: pulse 2.5s infinite; }
+    .farm-cell.reserve { color: #666; cursor: pointer; }
+    .farm-cell.reserve .plus { font-size: 20px; color: #FFD700; }
+    .cell-gifts { position: absolute; bottom: 6px; right: 6px; display: flex; gap: 2px; }
+    .cell-gifts img { width: 22px; height: 22px; border-radius: 6px; border: 1px solid #FFD700; object-fit: cover; background: #000; animation: pop .4s ease; }
+    .cell-gifts .more { font-size: 9px; color: #FFD700; align-self: center; }
+    @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(255,215,0,.08); } }
+    .gift-own { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    .gift-item { background: rgba(255,255,255,.03); border: 1px solid #2a2a2a; border-radius: 12px; padding: 10px; text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    .gift-item img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #0a0a0a; }
+    .gift-item .g-name { font-size: 11px; color: #ccc; }
+    .gift-item .g-bonus { font-size: 12px; font-weight: 800; color: #FFD700; }
+    .gift-item button { width: 100%; border: none; border-radius: 9px; padding: 8px; font-size: 11px; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, #FFD700, #FF69B4); color: #000; }
+    .gift-item button:disabled { opacity: .5; cursor: not-allowed; }
+    .gift-installed { font-size: 12px; color: #888; margin-top: 10px; }
+    .gift-installed b { color: #FFD700; }
+    #gift-add { width: 100%; border: 1px dashed #FFD700; background: transparent; color: #FFD700; border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .burn-row { margin-top: 12px; font-size: 12px; color: #666; word-break: break-all; }
+    .burn-row b { color: #ccc; }
+    #farm-btn { background: linear-gradient(135deg, #FFD700, #FF69B4); color: #000; border: none; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; width: 100%; }
+    #farm-btn:disabled { opacity: .4; cursor: not-allowed; }
+    #farm-timer { text-align: center; font-size: 13px; color: #888; margin-top: 10px; }
+    .farm-rate { font-size: 14px; margin-top: 10px; color: #ccc; }
+    .farm-rate b { color: #FFD700; }
+    .rps-choices { display: flex; gap: 10px; margin-top: 12px; }
+    .rps-choices button { flex: 1; background: #161616; border: 1px solid #2a2a2a; color: #fff; font-size: 28px; padding: 14px 0; border-radius: 12px; cursor: pointer; }
+    #rps-result { margin-top: 14px; font-size: 14px; text-align: center; min-height: 20px; color: #ccc; }
+    #rps-counter { font-size: 12px; color: #666; margin-top: 8px; text-align: center; }
+    /* ---------- GIFT CATALOG MODAL ---------- */
+    #gift-modal { position: fixed; inset: 0; background: rgba(0,0,0,.9); z-index: 50; display: none; flex-direction: column; }
+    #gift-modal.open { display: flex; }
+    .gm-head { padding: 16px 20px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; }
+    .gm-body { flex: 1; overflow-y: auto; padding: 12px 20px; }
+    .gm-row { display: flex; align-items: center; gap: 10px; background: #111; border: 1px solid #222; border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+    .gm-row .gr-ico { font-size: 22px; width: 30px; text-align: center; }
+    .gm-row .gr-mid { flex: 1; }
+    .gm-row .gr-name { font-size: 13px; font-weight: 700; }
+    .gm-row .gr-floor { font-size: 11px; color: #666; margin-top: 2px; }
+    .gm-row .gr-bonus { font-size: 13px; font-weight: 800; color: #FFD700; min-width: 52px; text-align: right; }
+    .gm-buy { border: none; border-radius: 9px; padding: 8px 10px; font-size: 11px; font-weight: 700; cursor: pointer; background: #1e1e1e; color: #FFD700; text-decoration: none; }
+    /* ---------- NAV / TOAST ---------- */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0a0a0a; border-top: 1px solid #222; display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 10; }
+    .nav-item { background: none; border: none; color: #555; font-size: 10px; text-align: center; cursor: pointer; padding: 4px 8px; flex: 1; }
     .nav-item .icon { font-size: 20px; display: block; margin-bottom: 2px; }
     .nav-item.active { color: #FFD700; }
+    #toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: #1c1c1c; border: 1px solid #FFD700; color: #FFD700; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 60; white-space: nowrap; }
+    #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
 <div id="login-screen">
-  <div class="logo">Card<span class="gems">Girls</span></div>
+  <div class="age-badge">18+</div>
+  <div class="logo">Card<span class="gems">Gems</span></div>
   <div class="tagline">Твоя карточка — твой ключ.<br>Твоя история — твоя игра.</div>
-  <button id="connect-btn">Подключить кошелёк</button>
-  <div id="status">Проверяем доступ…</div>
+  <label id="age-check"><input type="checkbox" id="age-checkbox"> Мне есть 18 лет — согласен с правилами игры</label>
+  <button id="connect-btn" disabled>Подключить кошелёк</button>
+  <button id="demo-btn">Посмотреть, как это работает</button>
+  <div id="status">Игра связана с NFT-коллекцией. Покупка и владение карточками доступны только совершеннолетним.</div>
 </div>
 
 <div id="main-screen">
   <div class="header">
-    <div class="title">Card<span class="accent-yellow">Girls</span></div>
-    <div class="wallet" id="wallet-display">—</div>
+    <div class="brand-col">
+      <span class="beta-badge">BETA</span>
+      <div class="title">Card<span class="accent-yellow">Gems</span></div>
+    </div>
+    <div class="wallet-row">
+      <div class="points-chip" id="points-chip">—</div>
+      <img id="avatar" alt="">
+      <div class="wallet" id="wallet-display">—</div>
+    </div>
   </div>
 
+  <!-- PROFILE -->
   <div id="tab-profile" class="tab-content active">
-    <h2>Профиль</h2>
-    <div class="sub">Твоя коллекция и достижения</div>
-    <div class="placeholder-box">Здесь будет твоя коллекция карточек</div>
-    <div class="placeholder-box">Скиллы и достижения — скоро</div>
+    <div id="demo-profile" class="demo-strip" style="display:none;">Демо-режим: данные показаны для примера. Подключи кошелёк с карточкой CardGirls, чтобы играть.</div>
+    <div class="card">
+      <h3>Твой ранг: <span class="accent-yellow" id="rank-name">Новичок</span></h3>
+      <p id="rank-hint">Набирай поинты — растёшь в статусе.</p>
+    </div>
+    <div class="card">
+      <h3>Коллекция CardGirls</h3>
+      <p id="collection-sub">Загружаем твои карточки…</p>
+      <div class="nft-stats">
+        <div class="stat"><b id="stat-count">—</b>карточек</div>
+        <div class="stat"><b id="stat-bonus">+0%</b>к фарму</div>
+        <div class="stat"><b>1508</b>выпущено</div>
+      </div>
+    </div>
+    <div id="nft-grid"></div>
+    <div class="card" style="margin-top:14px;">
+      <h3>Статистика</h3>
+      <div class="stats-grid">
+        <div class="stat-box"><b id="st-days">1</b><span>дней в игре</span></div>
+        <div class="stat-box"><b id="st-streak">1</b><span>стрик 🔥</span></div>
+        <div class="stat-box"><b id="st-farm">0</b><span>фарм-сессий</span></div>
+        <div class="stat-box"><b id="st-rps-wins">0</b><span>побед в КНБ</span></div>
+        <div class="stat-box"><b id="st-points">0</b><span>поинтов всего</span></div>
+        <div class="stat-box"><b id="st-gifts">0</b><span>подарков</span></div>
+      </div>
+      <div class="week-row" id="week-row"></div>
+    </div>
+    <div class="card">
+      <h3>Приглашай друзей</h3>
+      <p>Рефералом становится тот, кто зашёл по твоей ссылке и подтвердил вход карточкой CardGirls. За каждого: <b style="color:#FFD700">+2% к фарм-скорости</b> (до 10).</p>
+      <div class="ref-box">
+        <div class="ref-link" id="ref-link">создаётся…</div>
+        <button class="ref-copy" id="ref-copy">Копировать</button>
+      </div>
+      <div class="nft-stats" style="margin-top:12px;">
+        <div class="stat"><b id="ref-count">0</b>друзей</div>
+        <div class="stat"><b id="ref-bonus">+0%</b>бонус</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Скиллы и достижения</h3>
+      <div class="ach-grid" id="ach-grid"></div>
+    </div>
+    <div class="footer-note">By Telegram Game CardGirls</div>
   </div>
 
+  <!-- FARM -->
   <div id="tab-farm" class="tab-content">
     <h2>Фарм</h2>
     <div class="sub">Жми Start каждые 12 часов</div>
-    <div class="placeholder-box">Ячейки для фарма NFT<br><small>+3% за карточку (макс. 5)</small></div>
-    <div class="placeholder-box">Поинты в минуту: —</div>
+    <div class="card">
+      <h3>⚡ Карточки CardGirls</h3>
+      <p>Каждая карточка — ячейка фарма: <b style="color:#FFD700">+3%</b>. Подарки, переведённые на адрес проекта, закрепляются за карточками и добавляют свой процент.</p>
+      <div class="farm-cells" id="cg-cells"></div>
+      <button id="farm-btn">START</button>
+      <div id="farm-timer">Загрузка…</div>
+      <div class="farm-rate">Скорость: <b id="farm-rate">—</b> поинтов/мин · бонусы: <b id="bonus-detail">—</b></div>
+    </div>
+    <div class="card">
+      <h3>🎁 Подарки · усиление фарма</h3>
+      <p>Переведи подарок со своего кошелька на адрес проекта — ячейка активируется, подарок закрепится за карточкой.</p>
+      <div class="gift-own" id="gift-own"></div>
+      <div class="gift-installed" id="gift-installed"></div>
+      <button id="gift-add">+ Добавить подарок · каталог коллекций</button>
+      <div class="burn-row">Адрес проекта: <b id="burn-addr"></b></div>
+    </div>
+    <div class="footer-note">By Telegram Game CardGirls</div>
   </div>
 
+  <!-- GAMES -->
   <div id="tab-games" class="tab-content">
     <h2>Мини-игры</h2>
     <div class="sub">5 игр в день на поинты</div>
-    <div class="placeholder-box">Камень-ножницы-бумага</div>
-    <div class="placeholder-box">Задания с подпиской на каналы</div>
+    <div class="card">
+      <h3>Камень · Ножницы · Бумага</h3>
+      <p>Победа <b style="color:#FFD700">+10</b>, ничья <b style="color:#FFD700">+3</b>.</p>
+      <div class="rps-choices">
+        <button data-chose="rock">✊</button>
+        <button data-chose="paper">✋</button>
+        <button data-chose="scissors">✌️</button>
+      </div>
+      <div id="rps-result"></div>
+      <div id="rps-counter">Игр сегодня: 0 из 5</div>
+    </div>
+    <div class="card">
+      <h3>Задания с подпиской на каналы</h3>
+      <p>Скоро: выполняй задания — получай поинты.</p>
+    </div>
+    <div class="footer-note">By Telegram Game CardGirls</div>
   </div>
 
+  <!-- GUARANT -->
   <div id="tab-guarant" class="tab-content">
     <h2>Гарант Gems</h2>
     <div class="sub">Обмен NFT на NFT внутри экосистемы</div>
-    <div class="placeholder-box">Свободный рынок — скоро</div>
+    <div class="card">
+      <h3>Свободный рынок CardGirls</h3>
+      <p>Обменяй карточки напрямую с другими держателями — без посредников. Гарант удерживает TON до подтверждения передачи обеими сторонами.</p>
+    </div>
+    <div class="card soon">Место под первый орден — скоро 💎</div>
+    <div class="footer-note">By Telegram Game CardGirls</div>
   </div>
 
+  <!-- COMICS -->
   <div id="tab-comics" class="tab-content">
     <h2>Комиксы</h2>
     <div class="sub">Читай — получай достижения</div>
-    <div class="placeholder-box">Аниме-комиксы CardGirls</div>
+    <div class="shelf" id="comic-shelf"></div>
+    <div class="footer-note">By Telegram Game CardGirls</div>
+  </div>
+
+  <div id="reader">
+    <div class="reader-head">
+      <div class="title" id="reader-title">Глава</div>
+      <button class="ref-copy" id="reader-close">✕</button>
+    </div>
+    <div class="reader-body" id="reader-body"></div>
+    <div class="reader-foot">
+      <button id="finish-read">Завершить чтение · +10 поинтов</button>
+    </div>
+  </div>
+
+  <!-- GIFT CATALOG MODAL -->
+  <div id="gift-modal">
+    <div class="gm-head">
+      <div class="title">Каталог подарков</div>
+      <button class="ref-copy" id="gift-modal-close">✕</button>
+    </div>
+    <div class="gm-body" id="gm-body"></div>
   </div>
 
   <div class="bottom-nav">
@@ -119,97 +297,501 @@
     <button class="nav-item" data-tab="guarant"><span class="icon">💎</span>Гарант</button>
     <button class="nav-item" data-tab="comics"><span class="icon">📖</span>Комиксы</button>
   </div>
+
+  <div class="footer-note" style="background:#0a0a0a; border-top:1px solid #141414;">By Telegram Game CardGirls</div>
 </div>
+
+<div id="toast"></div>
 
 <script>
 const SITE_URL = 'https://archived92.github.io/CardPeople';
 const COLLECTION_ADDRESS = 'EQD7cU-R2qCwWabTEqGQ_YuJ44-b1RKxvfH1keVM50jYhpk5';
+const COLLECTION_URL = 'https://getgems.io/girls-game';
 const TON_API_BASE = 'https://tonapi.io/v2';
+const BURN_ADDRESS = 'UQCptdQlbLP2jO-MLEdoJi-jaigjRSrhK9REV2b7sFhqQ8QP';
 
+/* ==================== КАТАЛОГ ПОДАРКОВ (48 из 126) ====================
+   Шкала: геометрическая прогрессия 5% → 1000% по рангу floor-цены.
+   Бонус одного подарка = bonus его коллекции. Общий кап 1000%.
+   Вес любой коллекции правится в одной строке. */
+const GIFT_CATALOG = [
+  { name: 'Chill Flames',    floor: 3.8,   bonus: 5,    addr: 'EQBlBJ4n01pmYez5VPd8Wo598s8agbQCyVOjucXKxLDAi9r7' },
+  { name: 'Pool Floats',     floor: 5.2,   bonus: 6,    addr: 'EQD1YFp12AGEgX6C3uiWh751EcRxPZo6GtBmHziY29jcbQzS' },
+  { name: 'Vice Creams',     floor: 5.2,   bonus: 6,    addr: 'EQDc08YxzZWtlKAohSybNc3kXAkAPPtHch-jY_E6KMQ3b1mn' },
+  { name: 'Mood Packs',      floor: 5.7,   bonus: 7,    addr: 'EQBV5XozKA0e06Z5y6eL7pWrUUpEolbPhNdcNS0K4ZDk1jCs' },
+  { name: 'Stellar Rockets', floor: 6,     bonus: 8,    addr: 'EQDIruSTyxvq60gUH8j2kkj3qzoBrBaJy9WkKbeNNRasWe4j' },
+  { name: 'Homemade Cakes',  floor: 6.1,   bonus: 9,    addr: 'EQCefrjhCD2_7HRIr2lmwt9ZaqeG_tdseBvADC66833kBS3y' },
+  { name: 'Clover Pins',     floor: 6.3,   bonus: 10,   addr: 'EQAXHW9KVYYgDmLaUNcgzNPZ4WKGek97-ldsd0fPUHg4K7SU' },
+  { name: 'Moon Pendants',   floor: 6.6,   bonus: 11,   addr: 'EQC7oPa-gJDZ6JRwW0WW4WH_Vjn7ioKmfDdFItD7nYFGdbuU' },
+  { name: 'Spring Baskets',  floor: 6.9,   bonus: 12,   addr: 'EQCZ4-h65iTiWDPRPcLlS63gbcS40YBadEFLA4W-iIWUZld0' },
+  { name: 'Liberty Figures', floor: 7,     bonus: 14,   addr: 'EQBEngWldzev9oqzctu59Go9afX8HF8HksZ9pJ7x1bRJXsc7' },
+  { name: 'Snoop Doggs',     floor: 7.2,   bonus: 15,   addr: 'EQAoJw7BpOcBD3y9voMuEQ-qhS3K4gtM-6EePLxkzk8iSifX' },
+  { name: 'Swag Bags',       floor: 7.2,   bonus: 17,   addr: 'EQCgaTxb2wA_3Bi8Ec4FFNu8CauoHo0VPpnwxdrhAgOrOXvA' },
+  { name: 'Input Keys',      floor: 7.6,   bonus: 19,   addr: 'EQBSIId7sMmlqN8oBGaMNtUeuaLeSQPUR1ByMwpnfWL3hhZq' },
+  { name: 'Light Swords',    floor: 7.7,   bonus: 22,   addr: 'EQDRrfw5pgIC4e6NafUAx52Z9Ym6q1k26xxaXR_qx0LKJJ7D' },
+  { name: 'Myth Masks',      floor: 9.6,   bonus: 24,   addr: 'EQAl7z15dToc3k4Znk77i9laWPU3HvNXkwhn76fgHcUi9YSa' },
+  { name: 'Evil Eyes',       floor: 10.2,  bonus: 27,   addr: 'EQDQ6DjRabTYSAxf2xrZsnsXtqcIm1bj9dF5x_h8lNjWPmH4' },
+  { name: 'Hanging Stars',   floor: 11.5,  bonus: 30,   addr: 'EQB8zLzEOFQK3qTyMYgPD8BuzmNwblnouqaB80PW-s2E7nct' },
+  { name: 'Record Players',  floor: 15.2,  bonus: 34,   addr: 'EQDr4xn5_GoCzDxhGJMek7fv3nm6W7bhRvlDSBjcNZul52tZ' },
+  { name: 'Crystal Balls',   floor: 16.1,  bonus: 38,   addr: 'EQAtgbhSHOqTxjuRLLOAab6T66FPcQWTNd_DT3VgCG1-tHJw' },
+  { name: 'Lucky Lockets',   floor: 16.5,  bonus: 43,   addr: 'EQArKKrJoXA8ZF4wBoP88HfW1bB6WsD2fyZSoTThDNEZRcoo' },
+  { name: 'Snoop Cigars',    floor: 19.3,  bonus: 48,   addr: 'EQA72Uevr_MHvzYwSCHJUK-uC6kd-w8kbxzhJ49WIiG-o6CD' },
+  { name: 'UFC Strikes',     floor: 21,    bonus: 53,   addr: 'EQDaj18cd61VLZHCHsM7sKbfxBudD3gaSfcN02olVnQ3BCIB' },
+  { name: 'Rare Birds',      floor: 32.2,  bonus: 60,   addr: 'EQAIwEMO6wB8Iby8Va0EQGPkDWcVc6uUmMOfXmEyqZmM93sl' },
+  { name: 'Bling Binkies',   floor: 32.3,  bonus: 67,   addr: 'EQARIAumGWBmKSv2BoMxtunCEFybIn6nimCq_laeqkD-AVSk' },
+  { name: 'Eternal Roses',   floor: 34,    bonus: 75,   addr: 'EQDumy3bnZYzV4bSWMSSZkmXqx50XuH5d9RlX_yEi2FNlivk' },
+  { name: 'Electric Skulls', floor: 36.6,  bonus: 84,   addr: 'EQAOYYJib8K6-91TjeOYRbWEtbtRJHXKoWltnULwdaqd7mR5' },
+  { name: 'Toy Bears',       floor: 43,    bonus: 94,   addr: 'EQC1gud6QO8NdJjVrqr7qFBMO0oQsktkvzhmIRoMKo8vxiyL' },
+  { name: 'Diamond Rings',   floor: 45,    bonus: 105,  addr: 'EQCWh1lPltyTwCWxCXm4umL5tPZoXR8kTIcT-pd0JqoadLHo' },
+  { name: 'Voodoo Dolls',    floor: 48.4,  bonus: 117,  addr: 'EQCNsmpHqRSY_Dxnyh6P0MMO7zcABf8sVvG0wr245pBzO3B3' },
+  { name: 'Vintage Cigars',  floor: 50,    bonus: 131,  addr: 'EQACcQpR2fmdeENWdE2YGQWHVxSTyA8Zq4_k7rk_IaxCRXNe' },
+  { name: 'Bonded Rings',    floor: 52.2,  bonus: 147,  addr: 'EQCMBgeRNOjZo6A_GpF4G66VTA8V4vpSitIZzJP3Qz4ZO5YM' },
+  { name: 'Kissed Frogs',    floor: 54.9,  bonus: 165,  addr: 'EQDTro-ogJbS7o-OBD6bt2NysPt7SnGm5zfuRXGB1nE_rbGa' },
+  { name: 'Sharp Tongues',   floor: 56.7,  bonus: 184,  addr: 'EQBw2tO5UaJ4c_YXt3I8y5KD0k37staZxedV2O5HmryiK0dN' },
+  { name: 'Swiss Watches',   floor: 71.9,  bonus: 206,  addr: 'EQBI07PXew94YQz7GwN72nPNGF6htSTOJkuU4Kx_bjTZv32U' },
+  { name: 'Gem Signets',     floor: 79,    bonus: 231,  addr: 'EQAqtF5tZIgNZal80ChzdPMvZCN8OEbJCVJPn_0xNPghQJPW' },
+  { name: 'Ion Gems',        floor: 89.6,  bonus: 259,  addr: 'EQDL7HMbca0FufrjHFcRoiLkEiOXkXoO_vH2gVUN8JNp4khK' },
+  { name: 'Low Riders',      floor: 95.8,  bonus: 289,  addr: 'EQDCPq7QSUvCmq7kBhmDulxVdeFHKFc1wT9MQxnesanl1Hql' },
+  { name: 'Loot Bags',       floor: 151,   bonus: 324,  addr: 'EQCE80Aln8YfldnQLwWMvOfloLGgmPY0eGDJz9ufG3gRui3D' },
+  { name: 'Nail Bracelets',  floor: 152.9, bonus: 363,  addr: 'EQAZjuUJmbP-V4Ryowjexh7bIcdNrrojr0WKSpdggB0zbst5' },
+  { name: 'Westside Signs',  floor: 152.9, bonus: 406,  addr: 'EQDvZ_9Z3tJ9k6eELLtTeuQAz4yOOWyYFZfzqNv2dGJiHvrF' },
+  { name: 'Astral Shards',   floor: 154.8, bonus: 454,  addr: 'EQDIReleOkTxCD4g_XEm8xj0LYNg6-zMsTGAAwCA-vEbkGBu' },
+  { name: 'Hoarse Horses',   floor: 186,   bonus: 508,  addr: 'EQCg0hbGPZjRBdcrE4yyPfMkdpZsYlVzlWQffqgT0r-r_4ya' },
+  { name: 'Heroic Helmets',  floor: 206,   bonus: 569,  addr: 'EQAlROpjm1k1mW30r61qRx3lYHsZkTKXVSiaHEIhOlnYA4oy' },
+  { name: 'Scared Cats',     floor: 279.1, bonus: 637,  addr: 'EQATuUGdvrjLvTWE5ppVFOVCqU2dlCLUnKTsu0n1JYm9la10' },
+  { name: 'Precious Peaches',floor: 304.7, bonus: 713,  addr: 'EQA4i58iuS9DUYRtUZ97sZo5mnkbiYUBpWXQOe3dEUCcP1W8' },
+  { name: "Durov's Caps",    floor: 423,   bonus: 798,  addr: 'EQD9ikZq6xPgKjzmdBG0G0S80RvUJjbwgHrPZXDKc_wsE84w' },
+  { name: 'Resistance Dogs', floor: 515.1, bonus: 893,  addr: 'EQAHWCcCPemUaTE5FCrsMkD07LdYIlitIJqi-IYNHldKEhCH' },
+  { name: 'Plush Pepes',     floor: 6500,  bonus: 1000, addr: 'EQBG-g6ahkAUGWpefWbx-D_9sQ8oWbvy6puuq78U2c4NUDFS' }
+];
+
+const MAX_CG_CELLS = 5;
+const BASE_RATE = 0.000001;
+const COOLDOWN_MS = 12 * 60 * 60 * 1000;
+
+/* ================= STATE ================= */
+const LS = 'cardgems_v5';
+let state = JSON.parse(localStorage.getItem(LS) || JSON.stringify({
+  points: 0, lastStart: null, rpsDate: '', rpsToday: 0,
+  totalFarmRuns: 0, rpsWins: 0, rpsTotal: 0, comicsRead: [],
+  firstSeen: null, lastVisit: null, streak: 1, transferred: []
+}));
+function saveState() { localStorage.setItem(LS, JSON.stringify(state)); }
+
+let demoMode = false;
+let nftCount = 0;
+let walletGifts = []; // подарки, найденные в кошельке
+let myWalletAddr = null;
+
+const nftBonusPercent = () => Math.min(nftCount, MAX_CG_CELLS) * 3;
+const giftBonusPercent = () => Math.min(1000, (state.transferred || []).reduce((s, g) => s + (g.bonus || 0), 0));
+const refBonusPercent = n => Math.min(n || 0, 10) * 2;
+const ratePerSecond = () => BASE_RATE * (1 + (nftBonusPercent() + giftBonusPercent() + refBonusPercent(state.refCount || 0)) / 100);
+
+/* ================= ВИЗИТЫ ================= */
+function trackVisit() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (!state.firstSeen) state.firstSeen = today;
+  if (state.lastVisit !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    state.streak = (state.lastVisit === yesterday) ? (state.streak || 1) + 1 : 1;
+    state.lastVisit = today;
+  }
+  state.activity = state.activity || {};
+  state.activity[today] = 1;
+  saveState();
+}
+const daysInGame = () => state.firstSeen ? Math.max(1, Math.round((Date.now() - new Date(state.firstSeen).getTime()) / 86400000) + 1) : 1;
+
+/* ================= NFT SCAN ================= */
+async function fetchAllNfts(address) {
+  const res = await fetch(`${TON_API_BASE}/accounts/${address}/nfts?limit=1000`);
+  if (!res.ok) throw new Error('TON API error');
+  const data = await res.json();
+  return data.nft_items || [];
+}
+async function checkNFTOwnership(address) {
+  const items = await fetchAllNfts(address);
+  const mine = items.filter(it => it.collection && it.collection.address === COLLECTION_ADDRESS.replace('EQ', 'EQ'));
+  // точный матч по адресу коллекции (TonAPI отдаёт тот же формат, что и в запросе)
+  const byAddr = items.filter(it => it.collection && (it.collection.address === COLLECTION_ADDRESS));
+  const cg = byAddr.length ? byAddr : mine;
+  return { hasNFT: cg.length > 0, items: cg, allItems: items };
+}
+function matchCatalog(collName) {
+  if (!collName) return null;
+  const n = collName.toLowerCase();
+  return GIFT_CATALOG.find(g => g.name.toLowerCase() === n) || null;
+}
+function pickNftImage(meta) {
+  if (!meta) return null;
+  if (meta.previews && typeof meta.previews === 'object') {
+    for (const s of ['600x600', '450x450', '150x150'])
+      if (meta.previews[s] && meta.previews[s].startsWith('http')) return meta.previews[s];
+  }
+  return meta.image && meta.image.startsWith('http') ? meta.image : null;
+}
+async function scanWalletGifts(address, allItems) {
+  try {
+    const items = allItems || await fetchAllNfts(address);
+    const transferredIds = (state.transferred || []).map(t => t.id);
+    const out = [];
+    items.forEach(it => {
+      if (!it.collection) return;
+      const g = matchCatalog(it.collection.name);
+      if (g && it.address && !transferredIds.includes(it.address)) {
+        out.push({ id: it.address, name: g.name, bonus: g.bonus, img: pickNftImage(it.metadata), item: it });
+      }
+    });
+    return out;
+  } catch { return []; }
+}
+
+/* ================= NFT GRID ================= */
+const DEMO_GRADS = ['linear-gradient(160deg,#2a1f3d,#7a2b56)','linear-gradient(160deg,#1f2a3d,#2b5a7a)','linear-gradient(160deg,#3d2a1f,#7a5a2b)'];
+function renderNftGrid(items, demo) {
+  const grid = document.getElementById('nft-grid');
+  grid.innerHTML = '';
+  let avatarSrc = null;
+  if (demo) {
+    for (let i = 0; i < 3; i++) {
+      const c = document.createElement('div');
+      c.className = 'nft-card';
+      c.innerHTML = `<div class="nft-fake" style="background:${DEMO_GRADS[i]}">🎴</div><div class="nft-name">Girl card · демо #${i + 1}</div>`;
+      grid.appendChild(c);
+    }
+    return;
+  }
+  (items || []).slice(0, 12).forEach((it, idx) => {
+    const meta = it.metadata || {};
+    const img = pickNftImage(meta);
+    if (idx === 0 && img) avatarSrc = img;
+    const name = meta.name || ('Girl card #' + (idx + 1));
+    const card = document.createElement('div');
+    card.className = 'nft-card';
+    card.innerHTML = (idx === 0 ? '<div class="nft-badge">АВАТАР</div>' : '') +
+      (img ? `<img src="${img}" loading="lazy" alt="">` : '<div class="nft-fake">🎴</div>') +
+      `<div class="nft-name">${name}</div>`;
+    grid.appendChild(card);
+  });
+  const avatar = document.getElementById('avatar');
+  if (avatarSrc) { avatar.src = avatarSrc; avatar.style.display = 'block'; }
+}
+
+/* ================= FARM ================= */
+function renderFarm() {
+  // CardGirls cells + привязанные подарки
+  const cells = document.getElementById('cg-cells');
+  cells.innerHTML = '';
+  const tr = state.transferred || [];
+  for (let i = 0; i < MAX_CG_CELLS; i++) {
+    const c = document.createElement('div');
+    if (i < nftCount) {
+      c.className = 'farm-cell' + (state.lastStart ? ' active' : '');
+      const myGifts = tr.filter((g, k) => k % Math.max(1, nftCount) === i);
+      const show = myGifts.slice(0, 3);
+      const more = myGifts.length > 3 ? `<span class="more">+${myGifts.length - 3}</span>` : '';
+      c.innerHTML = (state.lastStart ? '⚡<span>NFT #' + (i + 1) + '</span>' : '🎴<span>Карточка #' + (i + 1) + '</span>') +
+        (myGifts.length ? `<div class="cell-gifts">${show.map(g => g.img ? `<img src="${g.img}" alt="">` : '<span>🎁</span>').join('')}${more}</div>` : '');
+    } else {
+      c.className = 'farm-cell reserve';
+      c.innerHTML = `<span class="plus">+</span><span>Резерв · нужна<br>CardGirls</span>`;
+      c.addEventListener('click', () => window.open(COLLECTION_URL, '_blank'));
+    }
+    cells.appendChild(c);
+  }
+  // подарки в кошельке
+  const go = document.getElementById('gift-own');
+  go.innerHTML = '';
+  if (demoMode) {
+    go.innerHTML = '<div class="gift-installed">Демо: переводы доступны после подключения кошелька.</div>';
+  } else if (walletGifts.length) {
+    walletGifts.forEach((g, idx) => {
+      const el = document.createElement('div');
+      el.className = 'gift-item';
+      el.innerHTML = `${g.img ? `<img src="${g.img}" alt="">` : '<div class="nft-fake" style="width:56px;height:56px;font-size:26px;">🎁</div>'}
+        <div class="g-name">${g.name}</div>
+        <div class="g-bonus">+${g.bonus}% к фарм-скорости</div>
+        <button data-gidx="${idx}">Перевести на адрес проекта</button>`;
+      el.querySelector('button').addEventListener('click', () => sendNftTransfer(g));
+      go.appendChild(el);
+    });
+  } else {
+    go.innerHTML = '<div class="gift-installed">В кошельке нет подарков из поддерживаемых коллекций — открой каталог ниже 👇</div>';
+  }
+  const inst = document.getElementById('gift-installed');
+  inst.innerHTML = tr.length
+    ? `Установлено: <b>${tr.length}</b> подарок(ов) · суммарный бонус <b>+${giftBonusPercent()}%</b>`
+    : '';
+  document.getElementById('burn-addr').textContent = BURN_ADDRESS;
+  const btn = document.getElementById('farm-btn');
+  if (!state.lastStart) {
+    btn.disabled = false; btn.textContent = 'START';
+    document.getElementById('farm-timer').textContent = 'Фарм остановлен — нажми Start';
+  } else {
+    const left = COOLDOWN_MS - (Date.now() - state.lastStart);
+    if (left <= 0) { btn.disabled = false; btn.textContent = 'START'; document.getElementById('farm-timer').textContent = 'Кулдаун завершён — можно запускать снова'; }
+    else { btn.disabled = true; btn.textContent = 'PHARMING…'; document.getElementById('farm-timer').textContent = 'До перезапуска: ' + fmtTime(left); }
+  }
+  document.getElementById('farm-rate').textContent = (ratePerSecond() * 60).toFixed(4);
+  document.getElementById('bonus-detail').textContent =
+    `карточки +${nftBonusPercent()}% · подарки +${giftBonusPercent()}% · друзья +${refBonusPercent(state.refCount || 0)}%`;
+}
+function fmtTime(ms) {
+  const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
+  return `${h}ч ${String(m).padStart(2,'0')}м ${String(s).padStart(2,'0')}с`;
+}
+document.getElementById('farm-btn').addEventListener('click', () => {
+  if (state.lastStart && Date.now() - state.lastStart < COOLDOWN_MS) return;
+  state.lastStart = Date.now();
+  state.totalFarmRuns = (state.totalFarmRuns || 0) + 1;
+  saveState(); renderFarm(); renderProfileStats(); renderAchievements();
+  toast('Фарм запущен на 12 часов ⚡');
+});
+
+/* ================= NFT TRANSFER (TonConnect) ================= */
+async function sendNftTransfer(gift) {
+  if (!tonConnectUI.wallet) { toast('Сначала подключи кошелёк'); return; }
+  if (typeof TonWeb === 'undefined') { toast('Служба перевода не загрузилась — обнови страницу'); return; }
+  try {
+    toast('Готовим перевод…');
+    const cell = new TonWeb.boc.Cell();
+    cell.bits.writeUint(0x5fcc3c14, 32);              // nft transfer op
+    cell.bits.writeUint(0, 64);                        // query id
+    cell.bits.writeAddress(new TonWeb.Address(BURN_ADDRESS));      // новый владелец = адрес проекта
+    cell.bits.writeAddress(new TonWeb.Address(myWalletAddr || tonConnectUI.wallet.account.address)); // response addr
+    cell.bits.writeUint(0, 1);                         // custom payload нет
+    cell.bits.writeCoins(new TonWeb.utils.BN('10000000')); // forward_amount 0.01 TON
+    cell.bits.writeBit(false);                         // forward payload нет
+    const boc = await cell.toBoc();
+    const body = TonWeb.utils.bytesToBase64(boc);
+    await tonConnectUI.sendTransaction({
+      validUntil: Math.floor(Date.now() / 1000) + 300,
+      messages: [{ address: gift.address, amount: '50000000', payload: body }]
+    });
+    state.transferred = state.transferred || [];
+    state.transferred.push({ id: gift.id, name: gift.name, bonus: gift.bonus, img: gift.img, ts: Date.now() });
+    saveState();
+    walletGifts = walletGifts.filter(w => w.id !== gift.id);
+    renderFarm(); renderProfileStats(); renderAchievements();
+    toast(`Подарок принят: +${gift.bonus}% к фарм-скорости 🎉`);
+  } catch (e) {
+    console.error(e);
+    toast('Перевод не состоялся — проверь кошелёк');
+  }
+}
+
+/* ================= GIFT CATALOG ================= */
+document.getElementById('gift-add').addEventListener('click', () => {
+  const body = document.getElementById('gm-body');
+  body.innerHTML = '';
+  GIFT_CATALOG.forEach(g => {
+    const row = document.createElement('div');
+    row.className = 'gm-row';
+    row.innerHTML = `<div class="gr-ico">🎁</div>
+      <div class="gr-mid"><div class="gr-name">${g.name}</div><div class="gr-floor">floor ≈ ${g.floor} TON</div></div>
+      <div class="gr-bonus">+${g.bonus}%</div>
+      <a class="gm-buy" href="https://getgems.io/collection/${g.addr}" target="_blank">Купить</a>`;
+    body.appendChild(row);
+  });
+  document.getElementById('gift-modal').classList.add('open');
+});
+document.getElementById('gift-modal-close').addEventListener('click', () => document.getElementById('gift-modal').classList.remove('open'));
+
+/* ================= POINTS ================= */
+function tickPoints() {
+  if (state.lastStart) {
+    const passed = Date.now() - state.lastStart;
+    if (passed >= COOLDOWN_MS) {
+      state.points += ratePerSecond() * (COOLDOWN_MS / 1000);
+      state.lastStart = null;
+      saveState(); renderFarm();
+      toast('Сессия фарма завершена — доначислено 💰');
+    } else {
+      state.points += ratePerSecond();
+      saveState();
+    }
+  }
+  renderPointsChip();
+}
+function renderPointsChip() {
+  const p = state.points;
+  document.getElementById('points-chip').textContent = p >= 1 ? p.toFixed(2) + ' пт' : p.toFixed(6) + ' пт';
+}
+function addPoints(a) { state.points += a; saveState(); renderPointsChip(); }
+
+/* ================= RPS ================= */
+const RPS_MAP = { rock: '✊', paper: '✋', scissors: '✌️' };
+const todayKey = () => new Date().toISOString().slice(0, 10);
+document.querySelectorAll('.rps-choices button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (state.rpsDate !== todayKey()) { state.rpsDate = todayKey(); state.rpsToday = 0; }
+    if (state.rpsToday >= 5) { document.getElementById('rps-result').textContent = 'На сегодня всё — приходи завтра 😉'; return; }
+    const user = btn.dataset.chose;
+    const ai = ['rock', 'paper', 'scissors'][Math.floor(Math.random() * 3)];
+    const win = (user === 'rock' && ai === 'scissors') || (user === 'paper' && ai === 'rock') || (user === 'scissors' && ai === 'paper');
+    let msg, delta;
+    if (user === ai) { msg = `Ничья: ${RPS_MAP[user]} против ${RPS_MAP[ai]} — +3`; delta = 3; }
+    else if (win) { msg = `Победа: ${RPS_MAP[user]} бьёт ${RPS_MAP[ai]} — +10!`; delta = 10; state.rpsWins = (state.rpsWins || 0) + 1; }
+    else { msg = `Проигрыш: ${RPS_MAP[ai]} бьёт ${RPS_MAP[user]}`; delta = 0; }
+    document.getElementById('rps-result').textContent = msg;
+    if (delta) addPoints(delta);
+    state.rpsToday++; state.rpsTotal = (state.rpsTotal || 0) + 1;
+    saveState(); renderRpsCounter(); renderProfileStats(); renderAchievements();
+  });
+});
+function renderRpsCounter() {
+  if (state.rpsDate !== todayKey()) { state.rpsDate = todayKey(); state.rpsToday = 0; saveState(); }
+  document.getElementById('rps-counter').textContent = `Игр сегодня: ${state.rpsToday} из 5`;
+}
+
+/* ================= PROFILE STATS ================= */
+const RANKS = [[0,'Новичок','Набирай поинты — растёшь в статусе.'],[50,'Коллекционер','Ты уже в игре всерьёз.'],[200,'Куратор','Твоя коллекция говорит за тебя.'],[500,'Легенда','Об этом ранге мечтают в Тонкоуте.']];
+function rankOf(p) { let r = RANKS[0]; RANKS.forEach(x => { if (p >= x[0]) r = x; }); return r; }
+function renderProfileStats() {
+  const r = rankOf(state.points);
+  document.getElementById('rank-name').textContent = r[1];
+  document.getElementById('rank-hint').textContent = r[2];
+  document.getElementById('st-days').textContent = daysInGame();
+  document.getElementById('st-streak').textContent = state.streak || 1;
+  document.getElementById('st-farm').textContent = state.totalFarmRuns || 0;
+  document.getElementById('st-rps-wins').textContent = state.rpsWins || 0;
+  document.getElementById('st-points').textContent = state.points >= 1 ? Math.floor(state.points) : state.points.toFixed(2);
+  document.getElementById('st-gifts').textContent = (state.transferred || []).length;
+  const row = document.getElementById('week-row');
+  row.innerHTML = '';
+  const labels = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    const on = state.activity && state.activity[key];
+    const el = document.createElement('div');
+    el.className = 'week-dot' + (on ? ' on' : '');
+    el.textContent = labels[d.getDay()];
+    row.appendChild(el);
+  }
+}
+
+/* ================= ACHIEVEMENTS ================= */
+const CHAPTERS = [
+  { id: 'sakura1', title: 'Sakura. Глава 1 — Пробуждение', emoji: '🌸', grad: 'linear-gradient(160deg,#2a1f3d,#7a2b56)', new: true, locked: false },
+  { id: 'sakura2', title: 'Sakura. Глава 2 — Первая карта', emoji: '🎴', grad: 'linear-gradient(160deg,#1f2a3d,#2b5a7a)', locked: true },
+  { id: 'sakura3', title: 'Sakura. Глава 3 — Дуэль у канала', emoji: '⚔️', grad: 'linear-gradient(160deg,#3d1f1f,#7a2b2b)', locked: true }
+];
+function renderAchievements() {
+  const list = [
+    { icon: '🎴', name: 'Первые карты', hint: 'Подключи карточку CardGirls', prog: nftCount > 0 ? 1 : 0, max: 1 },
+    { icon: '👑', name: 'Полная рука', hint: '5 карточек в кошельке', prog: Math.min(nftCount, 5), max: 5 },
+    { icon: '⚡', name: 'Фармер', hint: 'Запусти фарм', prog: (state.totalFarmRuns || 0) > 0 ? 1 : 0, max: 1 },
+    { icon: '🔋', name: 'Три сессии', hint: 'Запусти фарм 3 раза', prog: Math.min(state.totalFarmRuns || 0, 3), max: 3 },
+    { icon: '🎮', name: 'Дуэлянт', hint: 'Сыграй 5 раз в КНБ', prog: Math.min(state.rpsTotal || 0, 5), max: 5 },
+    { icon: '🏆', name: 'Везунчик', hint: '3 победы в КНБ', prog: Math.min(state.rpsWins || 0, 3), max: 3 },
+    { icon: '📖', name: 'Читатель', hint: 'Прочитай главу 1', prog: state.comicsRead.includes('sakura1') ? 1 : 0, max: 1 },
+    { icon: '🎁', name: 'Даритель', hint: 'Переведи первый подарок', prog: (state.transferred || []).length > 0 ? 1 : 0, max: 1 }
+  ];
+  const grid = document.getElementById('ach-grid');
+  grid.innerHTML = '';
+  list.forEach(a => {
+    const done = a.prog >= a.max;
+    const el = document.createElement('div');
+    el.className = 'ach' + (done ? ' done' : '');
+    el.innerHTML = `<div class="icon">${done ? '✅' : a.icon}</div>
+      <div class="name">${a.name}</div>
+      <div class="bar"><i style="width:${Math.round(100 * a.prog / a.max)}%"></i></div>
+      <div class="hint">${done ? 'Открыто!' : a.hint + ` (${a.prog}/${a.max})`}</div>`;
+    grid.appendChild(el);
+  });
+}
+
+/* ================= REF ================= */
+function renderRef() {
+  const code = (state.walletAddr || '').slice(0, 8);
+  document.getElementById('ref-link').textContent = 'https://t.me/CardGemsBot?start=' + (code || 'yourcode');
+  document.getElementById('ref-count').textContent = state.refCount || 0;
+  document.getElementById('ref-bonus').textContent = '+' + refBonusPercent(state.refCount || 0) + '%';
+}
+document.getElementById('ref-copy').addEventListener('click', () => {
+  if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById('ref-link').textContent);
+  toast('Ссылка скопирована 🔗');
+});
+
+/* ================= COMICS ================= */
+const CHAPTER1 = `<h4>Глава 1 — Пробуждение</h4>
+<p>Город Тонкоут никогда не спал: неоновые вывески каналов гудели даже в три часа ночи. Сакура открыла глаза на крыше старого ломбарда карт — там, где коллекционеры хранили то, за что не готовы были отвечать вслух.</p>
+<p>— Ты проснулась, — сказал голос у её плеча. Не напугал — будто говорил давно. — Значит, пора.</p>
+<p>В руке Сакура держала карточку, которой не помнила: тёмный фон, золотая кромка, лицо — её собственное, но старше на один разрыв сердца.</p>
+<p>— Карточка — это ключ, — продолжил голос. — Кто-то запер эту реальность, и сделал это красиво: каждый ключ спрятан в чужих руках, в чужих кошельках, в чужих воспоминаниях.</p>
+<p>Сакура перевернула карту. На обороте тонким золотым шрифтом: «Береги того, кто пришёл первым». Внизу — номер: №0001.</p>
+<p>— Пятнадцатьсот таких, — вздохнул голос. — И одна из них — твоя.</p>
+<p><i>Продолжение — в Главе 2: «Первая карта».</i></p>`;
+function renderShelf() {
+  const shelf = document.getElementById('comic-shelf');
+  shelf.innerHTML = '';
+  CHAPTERS.forEach(ch => {
+    const read = state.comicsRead.includes(ch.id);
+    const el = document.createElement('div');
+    el.className = 'comic-cover-big';
+    el.style.background = ch.grad;
+    el.innerHTML = `${ch.emoji}${ch.new && !read ? '<div class="cc-new">NEW</div>' : ''}${ch.locked ? '<div class="cc-lock">🔒</div>' : ''}<div class="cc-title">${ch.title}${read ? ' · ✔' : ''}</div>`;
+    el.addEventListener('click', () => {
+      if (ch.locked) { toast('Глава выйдет позже 🔒'); return; }
+      openReader(ch);
+    });
+    shelf.appendChild(el);
+  });
+}
+function openReader(ch) {
+  document.getElementById('reader-title').textContent = ch.title;
+  document.getElementById('reader-body').innerHTML = CHAPTER1;
+  const btn = document.getElementById('finish-read');
+  if (state.comicsRead.includes(ch.id)) { btn.disabled = true; btn.textContent = 'Прочитано ✔'; }
+  else { btn.disabled = false; btn.textContent = 'Завершить чтение · +10 поинтов'; }
+  document.getElementById('reader').classList.add('open');
+}
+document.getElementById('reader-close').addEventListener('click', () => document.getElementById('reader').classList.remove('open'));
+document.getElementById('finish-read').addEventListener('click', () => {
+  state.comicsRead.push('sakura1'); addPoints(10); saveState();
+  document.getElementById('finish-read').disabled = true;
+  document.getElementById('finish-read').textContent = 'Прочитано ✔';
+  renderShelf(); renderAchievements(); toast('+10 поинтов 📖');
+});
+
+/* ================= TOAST ================= */
+let toastTimer = null;
+function toast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ================= TON CONNECT ================= */
 const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
   manifestUrl: SITE_URL + '/tonconnect-manifest.json',
   uiPreferences: { theme: 'DARK' }
 });
-
-async function checkNFTOwnership(walletAddress) {
-  const url = `${TON_API_BASE}/accounts/${walletAddress}/nfts?collection=${COLLECTION_ADDRESS}&limit=10`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('TON API error');
-  const data = await res.json();
-  const count = (data.nft_items || []).length;
-  return { hasNFT: count > 0, count };
-}
-
 const loginScreen = document.getElementById('login-screen');
 const mainScreen = document.getElementById('main-screen');
 const statusEl = document.getElementById('status');
 const connectBtn = document.getElementById('connect-btn');
 const walletDisplay = document.getElementById('wallet-display');
 
-function showStatus(text, type = '') {
-  statusEl.textContent = text;
-  statusEl.className = type;
-}
-function shortAddress(addr) {
-  return addr.slice(0, 6) + '…' + addr.slice(-4);
-}
+function showStatus(text, type = '') { statusEl.textContent = text; statusEl.className = type; }
+const shortAddress = a => a.slice(0, 6) + '…' + a.slice(-4);
 
-tonConnectUI.onStatusChange(async (wallet) => {
-  if (!wallet) {
-    loginScreen.style.display = 'flex';
-    mainScreen.style.display = 'none';
-    connectBtn.disabled = false;
-    connectBtn.textContent = 'Подключить кошелёк';
-    showStatus('Кошелёк не подключён');
-    return;
+function enterApp(mode, items) {
+  demoMode = (mode === 'demo');
+  if (demoMode) {
+    walletDisplay.textContent = 'Демо';
+    document.getElementById('demo-profile').style.display = 'block';
+    nftCount = 3;
+    document.getElementById('stat-count').textContent = 3;
+    document.getElementById('stat-bonus').textContent = '+9%';
+    document.getElementById('collection-sub').textContent = 'Демо-коллекция для просмотра';
+    renderNftGrid(null, true);
+  } else {
+    document.getElementById('demo-profile').style.display = 'none';
+    renderNftGrid(items, false);
   }
-  const address = wallet.account.address;
-  walletDisplay.textContent = shortAddress(address);
-  loginScreen.style.display = 'flex';
-  mainScreen.style.display = 'none';
-  connectBtn.disabled = true;
-  showStatus('Проверяем карточки…');
-  try {
-    const { hasNFT, count } = await checkNFTOwnership(address);
-    if (hasNFT) {
-      showStatus(`Добро пожаловать! Карточек: ${count}`, 'success');
-      setTimeout(() => {
-        loginScreen.style.display = 'none';
-        mainScreen.style.display = 'block';
-      }, 600);
-    } else {
-      showStatus('Нужен ключ. У тебя нет карточки CardGirls. Приобрети NFT на GetGems и попробуй снова.', 'error');
-      connectBtn.disabled = false;
-      connectBtn.textContent = 'Подключить другой кошелёк';
-    }
-  } catch (err) {
-    console.error(err);
-    showStatus('Ошибка проверки. Попробуй позже.', 'error');
-    connectBtn.disabled = false;
-  }
-});
-
-connectBtn.addEventListener('click', async () => {
-  try {
-    await tonConnectUI.openModal();
-  } catch (e) {
-    console.error(e);
-    showStatus('Не удалось открыть окно кошелька', 'error');
-  }
-});
-
-document.querySelectorAll('.nav-item').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-  });
-});
-
-if (window.Telegram?.WebApp) {
-  window.Telegram.WebApp.expand();
-}
-</script>
-</body>
-</html>
+  trackVisit();
+  renderFarm(); renderRpsCounter(); renderProfileStats(); renderRef
