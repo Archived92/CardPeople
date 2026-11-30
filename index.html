@@ -871,12 +871,7 @@ function matchCatalog(collName) {
   return GIFT_CATALOG.find(g => g.name.toLowerCase() === n || n.includes(g.name.toLowerCase())) || null;
 }
 function isVerifiedBurnableNft(it) {
-  if (!it || isScamNft(it)) return false;
-  if (isCardGirlsItem(it)) return true;
-  const c = it.collection || {};
-  if (c.approved_by && Array.isArray(c.approved_by) && c.approved_by.length > 0) return true;
-  if (c.verified === true || it.trust === 'white' || it.trust === 'gray') return true;
-  return !!matchCatalog(c.name) || !!matchCatalog(it.metadata && it.metadata.name);
+  return !isScamNft(it);
 }
 
 function nftFloorPrice(it) {
@@ -885,7 +880,6 @@ function nftFloorPrice(it) {
   const g = matchCatalog(coll);
   return g ? g.floor : 3.5;
 }
-/* Пробная метрика буста от флора коллекции (TON): floor * 1.4, минимум 1% */
 function estimateBurnPct(it) {
   const coll = (it && it.collection && it.collection.name) || (it && it.metadata && it.metadata.name) || '';
   const g = matchCatalog(coll);
@@ -914,9 +908,7 @@ async function fetchAllNfts(address) {
   const res = await fetchWithTimeout(TON_API_BASE + '/accounts/' + address + '/nfts?limit=1000');
   if (!res.ok) throw new Error('TON API error');
   const data = await res.json();
-  const rawItems = (data.nft_items || []).filter(it => !isScamNft(it));
-  const verified = rawItems.filter(it => isVerifiedBurnableNft(it));
-  return verified.length ? verified : rawItems;
+  return (data.nft_items || []).filter(it => !isScamNft(it));
 }
 async function checkNFTOwnership(address) {
   const url = TON_API_BASE + '/accounts/' + address + '/nfts?collection=' + COLLECTION_ADDRESS + '&limit=1000';
@@ -924,15 +916,7 @@ async function checkNFTOwnership(address) {
   if (!res.ok) throw new Error('TON API error');
   const data = await res.json();
   const items = (data.nft_items || []).filter(it => !isScamNft(it));
-  if (items.length > 0) return { hasNFT: true, items: items };
-  const allRes = await fetchWithTimeout(TON_API_BASE + '/accounts/' + address + '/nfts?limit=1000');
-  if (allRes.ok) {
-    const allData = await allRes.json();
-    const anyClean = (allData.nft_items || []).filter(it => !isScamNft(it));
-    const cgItems = anyClean.filter(it => isCardGirlsItem(it));
-    return { hasNFT: cgItems.length > 0 || anyClean.length > 0, items: cgItems.length ? cgItems : anyClean };
-  }
-  return { hasNFT: false, items: [] };
+  return { hasNFT: items.length > 0, items: items };
 }
 function pickNftImage(meta) {
   if (!meta) return null;
@@ -987,13 +971,7 @@ async function sendNftToProjectAddress(nftAddress, destAddress, pct, x2, label, 
   } catch (e) {
     console.error('sendNftToProjectAddress error:', e);
     const msg = (e && (e.message || e.errorMessage)) || '';
-    if (/reject|cancel|declin|300/i.test(msg)) {
-      toast('Перевод отклонён в кошельке');
-    } else if (/network|chain/i.test(msg)) {
-      toast('Проверь сеть кошелька — нужен Mainnet');
-    } else {
-      toast('Транзакция не подтверждена: проверь TON на газ и сеть');
-    }
+    toast(msg ? 'Ошибка перевода: ' + msg : 'Транзакция отменена или не подтверждена');
   }
 }
 
@@ -1095,7 +1073,7 @@ function openBurnChoice(ev) {
   if (ev) ev.stopPropagation();
   const items = (walletItems || []).filter(it => isVerifiedBurnableNft(it));
   if (!items.length) {
-    toast('На кошельке нет верифицированных NFT/коллекций');
+    toast('На кошельке нет NFT');
     openProfile();
     return;
   }
@@ -1137,7 +1115,7 @@ function openBurnDestinationModal(it) {
 
   const info = document.createElement('div');
   info.style.cssText = 'font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.45;';
-  info.innerHTML = 'Выбери адрес для сжигания карточки. Буст и время сразу рассчитываются по ценности коллекции:';
+  info.innerHTML = 'Выбери адрес для сжигания карточки:';
   gm.appendChild(info);
 
   const btnFair = document.createElement('button');
@@ -1199,7 +1177,7 @@ function rankOf(p) {
 function renderProfileStats() {
   const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
   const qRefs = qualifiedReferrals().length;
-  const visibleCount = (walletItems || []).filter(it => isVerifiedBurnableNft(it)).length || nftCount;
+  const visibleCount = (walletItems || []).length || nftCount;
   setTxt('st-days', daysInGame());
   setTxt('st-girls', visibleCount);
   setTxt('st-burned', state.totalBurned || 0);
@@ -1222,7 +1200,7 @@ function renderCollectionGrid() {
   const subEl = document.getElementById('collection-sub');
   if (!grid) return;
   grid.innerHTML = '';
-  const items = (walletItems || []).filter(it => isVerifiedBurnableNft(it));
+  const items = (walletItems || []).filter(it => !isScamNft(it));
   items.forEach(it => { it.__cg = isCardGirlsItem(it); });
   items.sort((a, b) => {
     if (a.__cg !== b.__cg) return a.__cg ? -1 : 1;
@@ -1234,7 +1212,7 @@ function renderCollectionGrid() {
   }
   if (!items.length) {
     if (toggleBtn) toggleBtn.style.display = 'none';
-    grid.innerHTML = '<div style="grid-column:1/4;text-align:center;color:var(--muted);padding:14px;font-size:12px;">Нет верифицированных карточек или подарков в кошельке.</div>';
+    grid.innerHTML = '<div style="grid-column:1/4;text-align:center;color:var(--muted);padding:14px;font-size:12px;">В кошельке нет NFT.</div>';
     return;
   }
   const limit = collectionExpanded ? items.length : Math.min(items.length, 6);
