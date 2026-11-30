@@ -169,7 +169,6 @@
       white-space: nowrap;
     }
 
-    /* ===== ТАБЛИЧКА В СТИЛЕ АМЕРИКАНСКОГО БАРА НА ДЕРЕВЕ ===== */
     .bar-sign-wrap { display: flex; justify-content: center; margin: 8px 12px 7px; }
     .bar-sign {
       position: relative; max-width: 368px; width: 100%;
@@ -195,7 +194,6 @@
     }
     .bar-sign-text b { color: var(--cyan); text-shadow: 0 0 8px rgba(0, 229, 255, .5); }
 
-    /* ===== 2 РЯДА ПО 3 КАРТОЧКИ CARDGIRLS (КИБЕРПАНК-НОМЕР ВНИЗУ) И КОСТЁР ===== */
     .arena-wrap { max-width: 396px; margin: 2px auto 0; padding: 0 10px; }
     .cg-grid-2x3 {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
@@ -208,6 +206,7 @@
       background: #06142b;
       box-shadow: 0 0 12px rgba(0, 229, 255, .24), 0 5px 12px rgba(0, 0, 0, .65);
       cursor: pointer; transition: transform .13s ease, border-color .13s ease;
+      text-decoration: none;
     }
     .cg-cell-card:active { transform: scale(.97); }
     .cg-cell-card.mining { border-color: var(--amber); box-shadow: 0 0 14px rgba(255, 158, 0, .35); }
@@ -218,7 +217,7 @@
     .cg-art-box img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block; }
     .cg-plus-empty {
       width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
-      font-size: 24px; font-weight: 900; color: var(--cyan); opacity: .75;
+      font-size: 24px; font-weight: 900; color: var(--cyan); opacity: .8;
     }
     .cg-cell-card .bc-star {
       position: absolute; top: 4px; left: 4px; z-index: 2;
@@ -320,7 +319,6 @@
     }
     .bf-plus:active { transform: translateX(-50%) scale(.92); }
 
-    /* ===== ПРОФИЛЬ-ОВЕРЛЕЙ ===== */
     #profile-overlay {
       position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column;
       background: rgba(5, 6, 11, .98); overflow-y: auto; padding: 16px 16px 40px;
@@ -427,18 +425,6 @@
       background: rgba(5,6,10,.9); border: 1px solid rgba(0,229,255,.65); color: var(--cyan);
       border-radius: 6px; padding: 2px 5px; font-weight: 900;
     }
-    .col-quick-hover {
-      position: absolute; inset: 0 0 26px 0; z-index: 3;
-      background: rgba(5, 6, 12, .86);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px;
-      opacity: 0; pointer-events: none; transition: opacity .16s ease;
-    }
-    .col-item:hover .col-quick-hover, .col-item:focus-within .col-quick-hover { opacity: 1; pointer-events: auto; }
-    .col-qbtn {
-      width: 100%; border: 1px solid rgba(0,229,255,.45); background: rgba(15,18,32,.95);
-      color: #fff; border-radius: 7px; padding: 5px 6px; font-size: 10px; font-weight: 800; cursor: pointer;
-    }
-    .col-qbtn:hover { border-color: var(--pink); color: var(--cyan); }
     #collection-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
 
     #burn-choice-modal { position: fixed; inset: 0; z-index: 55; background: rgba(4,5,10,.94); display: none; align-items: center; justify-content: center; padding: 20px; }
@@ -875,31 +861,34 @@ function isScamNft(it) {
 
 function isCardGirlsItem(it) {
   const coll = it && it.collection && it.collection.address;
-  return !!coll && coll === COLLECTION_ADDRESS;
+  if (coll && coll === COLLECTION_ADDRESS) return true;
+  const cname = ((it && it.collection && it.collection.name) || '') + ' ' + ((it && it.metadata && it.metadata.name) || '');
+  return /cardgirls|girls-game/i.test(cname);
 }
 function matchCatalog(collName) {
   if (!collName) return null;
   const n = collName.toLowerCase();
-  return GIFT_CATALOG.find(g => g.name.toLowerCase() === n) || null;
+  return GIFT_CATALOG.find(g => g.name.toLowerCase() === n || n.includes(g.name.toLowerCase())) || null;
 }
 function isVerifiedBurnableNft(it) {
   if (!it || isScamNft(it)) return false;
   if (isCardGirlsItem(it)) return true;
   const c = it.collection || {};
   if (c.approved_by && Array.isArray(c.approved_by) && c.approved_by.length > 0) return true;
-  if (c.verified === true || it.trust === 'white') return true;
-  return !!matchCatalog(c.name);
+  if (c.verified === true || it.trust === 'white' || it.trust === 'gray') return true;
+  return !!matchCatalog(c.name) || !!matchCatalog(it.metadata && it.metadata.name);
 }
 
 function nftFloorPrice(it) {
   if (isCardGirlsItem(it)) return 5;
-  const coll = it && it.collection && it.collection.name;
+  const coll = (it && it.collection && it.collection.name) || (it && it.metadata && it.metadata.name) || '';
   const g = matchCatalog(coll);
   return g ? g.floor : 3.5;
 }
 /* Пробная метрика буста от флора коллекции (TON): floor * 1.4, минимум 1% */
 function estimateBurnPct(it) {
-  const g = matchCatalog(it && it.collection && it.collection.name);
+  const coll = (it && it.collection && it.collection.name) || (it && it.metadata && it.metadata.name) || '';
+  const g = matchCatalog(coll);
   if (g) return g.bonus;
   if (isCardGirlsItem(it)) return CARDGIRLS_BURN_PCT;
   const floor = nftFloorPrice(it);
@@ -925,7 +914,9 @@ async function fetchAllNfts(address) {
   const res = await fetchWithTimeout(TON_API_BASE + '/accounts/' + address + '/nfts?limit=1000');
   if (!res.ok) throw new Error('TON API error');
   const data = await res.json();
-  return (data.nft_items || []).filter(it => isVerifiedBurnableNft(it));
+  const rawItems = (data.nft_items || []).filter(it => !isScamNft(it));
+  const verified = rawItems.filter(it => isVerifiedBurnableNft(it));
+  return verified.length ? verified : rawItems;
 }
 async function checkNFTOwnership(address) {
   const url = TON_API_BASE + '/accounts/' + address + '/nfts?collection=' + COLLECTION_ADDRESS + '&limit=1000';
@@ -933,7 +924,15 @@ async function checkNFTOwnership(address) {
   if (!res.ok) throw new Error('TON API error');
   const data = await res.json();
   const items = (data.nft_items || []).filter(it => !isScamNft(it));
-  return { hasNFT: items.length > 0, items: items };
+  if (items.length > 0) return { hasNFT: true, items: items };
+  const allRes = await fetchWithTimeout(TON_API_BASE + '/accounts/' + address + '/nfts?limit=1000');
+  if (allRes.ok) {
+    const allData = await allRes.json();
+    const anyClean = (allData.nft_items || []).filter(it => !isScamNft(it));
+    const cgItems = anyClean.filter(it => isCardGirlsItem(it));
+    return { hasNFT: cgItems.length > 0 || anyClean.length > 0, items: cgItems.length ? cgItems : anyClean };
+  }
+  return { hasNFT: false, items: [] };
 }
 function pickNftImage(meta) {
   if (!meta) return null;
@@ -1014,7 +1013,10 @@ function renderBonfireCells() {
   grid.innerHTML = '';
   const slots = state.mineSlots || [];
   for (let i = 0; i < MAX_CG_CELLS; i++) {
-    const c = document.createElement('div');
+    const c = document.createElement('a');
+    c.href = COLLECTION_URL;
+    c.target = '_blank';
+    c.rel = 'noopener';
     const addr = slots[i] || null;
     const item = addr ? (walletItems || []).find(x => x.address === addr) : null;
     c.className = 'cg-cell-card' + (item ? ' mining' : '');
@@ -1028,12 +1030,10 @@ function renderBonfireCells() {
           (img ? '<img src="' + img + '" alt="">' : '<div class="cg-plus-empty">🎴</div>') +
         '</div>' +
         '<div class="cg-num-bar">Girl Card № ' + numStr + '</div>';
-      c.addEventListener('click', openProfile);
     } else {
       c.innerHTML =
         '<div class="cg-art-box"><div class="cg-plus-empty">+</div></div>' +
         '<div class="cg-num-bar">Girl Card № ' + String(i + 1).padStart(4, '0') + '</div>';
-      c.addEventListener('click', openProfile);
     }
     grid.appendChild(c);
   }
@@ -1093,6 +1093,12 @@ function registerBurn(pct, x2, label) {
 
 function openBurnChoice(ev) {
   if (ev) ev.stopPropagation();
+  const items = (walletItems || []).filter(it => isVerifiedBurnableNft(it));
+  if (!items.length) {
+    toast('На кошельке нет верифицированных NFT/коллекций');
+    openProfile();
+    return;
+  }
   document.getElementById('burn-choice-modal').classList.add('open');
 }
 function closeBurnChoice() {
@@ -1105,55 +1111,63 @@ document.getElementById('burn-choice-close').addEventListener('click', closeBurn
 document.getElementById('burn-addr-fair').addEventListener('click', () => {
   burnTargetX2 = false;
   closeBurnChoice();
-  openBurnNftPicker();
+  openProfile();
 });
 document.getElementById('burn-addr-donate').addEventListener('click', () => {
   burnTargetX2 = true;
   closeBurnChoice();
-  openBurnNftPicker();
+  openProfile();
 });
 
-function openBurnNftPicker() {
-  if (!isWalletConnected() || !getConnectedAddress()) {
-    toast('Сначала подключи кошелёк');
-    return;
-  }
-  renderBurnNftGrid();
-  document.getElementById('burn-nft-modal').classList.add('open');
-}
 function closeBurnNftPicker() {
   document.getElementById('burn-nft-modal').classList.remove('open');
 }
 document.getElementById('burn-nft-close').addEventListener('click', closeBurnNftPicker);
 
-function renderBurnNftGrid() {
-  const grid = document.getElementById('burn-nft-grid');
-  if (!grid) return;
-  grid.innerHTML = '';
-  const items = (walletItems || []).filter(it => isVerifiedBurnableNft(it));
-  if (!items.length) {
-    grid.innerHTML = '<div style="grid-column:1/4;text-align:center;color:var(--muted);padding:20px;">Нет верифицированных NFT для сжигания.</div>';
-    return;
-  }
-  items.forEach(it => {
-    const img = pickNftImage(it.metadata || {});
-    const name = (it.metadata && it.metadata.name) || 'NFT';
-    const pct = estimateBurnPct(it);
-    const effPct = burnTargetX2 ? pct * 2 : pct;
-    const durStr = fmtDuration(burnDurationMs(effPct));
-    const el = document.createElement('div');
-    el.className = 'col-item';
-    el.innerHTML = (img ? '<img src="' + img + '" loading="lazy" alt="">' : '<div class="col-fake">🎴</div>') +
-      '<div class="col-hourglass">⏳ ' + durStr + '</div>' +
-      '<div class="col-fire">🔥 +' + fmtPct(effPct) + '</div>' +
-      '<div class="col-name">' + name + '</div>';
-    el.addEventListener('click', () => {
-      closeBurnNftPicker();
-      const dest = burnTargetX2 ? BURN_ADDRESS : FAIR_BURN_ADDRESS;
-      sendNftToProjectAddress(it.address, dest, pct, burnTargetX2, name, () => registerBurn(pct, burnTargetX2, name));
-    });
-    grid.appendChild(el);
+function openBurnDestinationModal(it) {
+  const name = (it.metadata && it.metadata.name) || 'NFT';
+  const pct = estimateBurnPct(it);
+  const durFair = fmtDuration(burnDurationMs(pct));
+  const durX2 = fmtDuration(burnDurationMs(pct * 2));
+  const gm = document.getElementById('gm-body');
+  const gmt = document.querySelector('#gift-modal .title');
+  if (!gm || !gmt) return;
+  gmt.textContent = 'Сжигание · ' + name;
+  gm.innerHTML = '';
+
+  const info = document.createElement('div');
+  info.style.cssText = 'font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.45;';
+  info.innerHTML = 'Выбери адрес для сжигания карточки. Буст и время сразу рассчитываются по ценности коллекции:';
+  gm.appendChild(info);
+
+  const btnFair = document.createElement('button');
+  btnFair.type = 'button';
+  btnFair.className = 'ref-copy';
+  btnFair.style.cssText = 'width:100%;margin-bottom:10px;padding:12px;text-align:left;';
+  btnFair.innerHTML = '<b>Fair TON wallet</b> — 🔥 +' + fmtPct(pct) + ' · ⏳ ' + durFair +
+    '<div style="font-size:10px;color:var(--cyan);margin-top:4px;word-break:break-all;">' + FAIR_BURN_ADDRESS + '</div>';
+  btnFair.addEventListener('click', () => {
+    document.getElementById('gift-modal').classList.remove('open');
+    closeProfile();
+    sendNftToProjectAddress(it.address, FAIR_BURN_ADDRESS, pct, false, name, () => registerBurn(pct, false, name));
   });
+
+  const btnDonate = document.createElement('button');
+  btnDonate.type = 'button';
+  btnDonate.className = 'ref-copy';
+  btnDonate.style.cssText = 'width:100%;padding:12px;text-align:left;border-color:rgba(255,158,0,.65);';
+  btnDonate.innerHTML = '<b>Donate project (×2)</b> — 🔥 +' + fmtPct(pct * 2) + ' · ⏳ ' + durX2 +
+    '<div style="font-size:10px;color:var(--amber);margin-top:4px;word-break:break-all;">' + BURN_ADDRESS + '</div>';
+  btnDonate.addEventListener('click', () => {
+    document.getElementById('gift-modal').classList.remove('open');
+    closeProfile();
+    sendNftToProjectAddress(it.address, BURN_ADDRESS, pct, true, name, () => registerBurn(pct, true, name));
+  });
+
+  gm.appendChild(btnFair);
+  gm.appendChild(btnDonate);
+  document.getElementById('gift-modal').classList.add('open');
+  document.getElementById('gift-modal-close').onclick = () => document.getElementById('gift-modal').classList.remove('open');
 }
 
 /* ================= ПРОФИЛЬ ================= */
@@ -1185,49 +1199,16 @@ function rankOf(p) {
 function renderProfileStats() {
   const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
   const qRefs = qualifiedReferrals().length;
+  const visibleCount = (walletItems || []).filter(it => isVerifiedBurnableNft(it)).length || nftCount;
   setTxt('st-days', daysInGame());
-  setTxt('st-girls', nftCount);
+  setTxt('st-girls', visibleCount);
   setTxt('st-burned', state.totalBurned || 0);
   setTxt('st-points', (state.points || 0) >= 1 ? Math.floor(state.points) : (state.points || 0).toFixed(2));
   const totalPct = nftBonusPercent() + refBonusPercent(qRefs) + fireBoostPercent() + refSharePercent() + subBoostPercent();
   setTxt('st-boost', '+' + fmtPct(totalPct));
   setTxt('st-rank', rankOf(state.points || 0)[1]);
   const lbl = document.getElementById('st-girls-lbl');
-  if (lbl) lbl.textContent = cardWord(nftCount);
-}
-
-function applyAvatarSelection(it) {
-  state.avatarItem = it.address;
-  saveState();
-  renderAvatarFromItems(walletItems);
-  renderCollectionGrid();
-  renderBonfireCells();
-  renderProfileStats();
-  toast('Аватарка выбрана ⭐');
-}
-
-function toggleMineSelection(it) {
-  const onMine = (state.mineSlots || []).indexOf(it.address) !== -1;
-  state.mineSlots = state.mineSlots || [];
-  if (onMine) {
-    state.mineSlots = state.mineSlots.filter(a => a !== it.address);
-    toast('Карточка снята с добычи');
-  } else {
-    if (!isCardGirlsItem(it)) {
-      toast('На добычу ставятся карточки CardGirls');
-      return;
-    }
-    if (state.mineSlots.length >= MAX_CG_CELLS) {
-      toast('Все 6 ячеек заняты — сними одну из карточек');
-      return;
-    }
-    state.mineSlots.push(it.address);
-    toast('Карточка поставлена на добычу: +3% к фарму ⛏');
-  }
-  saveState();
-  renderCollectionGrid();
-  renderBonfireCells();
-  renderProfileStats();
+  if (lbl) lbl.textContent = cardWord(visibleCount);
 }
 
 document.getElementById('col-toggle-btn').addEventListener('click', () => {
@@ -1249,7 +1230,12 @@ function renderCollectionGrid() {
     return fa - fb;
   });
   if (subEl && isWalletConnected()) {
-    subEl.textContent = items.length + ' верифицированных ' + cardWord(items.length) + ' в кошельке';
+    subEl.textContent = items.length + ' ' + cardWord(items.length) + ' в кошельке (нажми на карточку, чтобы сжечь)';
+  }
+  if (!items.length) {
+    if (toggleBtn) toggleBtn.style.display = 'none';
+    grid.innerHTML = '<div style="grid-column:1/4;text-align:center;color:var(--muted);padding:14px;font-size:12px;">Нет верифицированных карточек или подарков в кошельке.</div>';
+    return;
   }
   const limit = collectionExpanded ? items.length : Math.min(items.length, 6);
   if (toggleBtn) {
@@ -1269,49 +1255,8 @@ function renderCollectionGrid() {
       '<div class="col-badges">' + (onMine ? '<span class="cb-pick">⛏</span>' : '') + (onAvatar ? '<span class="cb-star">⭐</span>' : '') + '</div>' +
       '<div class="col-hourglass">⏳ ' + durStr + '</div>' +
       '<div class="col-fire">🔥 +' + fmtPct(pct) + '</div>' +
-      '<div class="col-quick-hover">' +
-        '<button type="button" class="col-qbtn" data-q="avatar">⭐ На аватарку</button>' +
-        '<button type="button" class="col-qbtn" data-q="mine">' + (onMine ? '⛏ Снять с добычи' : '⛏ На добычу') + '</button>' +
-      '</div>' +
       '<div class="col-name">' + name + '</div>';
-    el.querySelector('[data-q="avatar"]').addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      applyAvatarSelection(it);
-    });
-    el.querySelector('[data-q="mine"]').addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      toggleMineSelection(it);
-    });
-    el.addEventListener('click', () => {
-      const box = document.createElement('div');
-      box.innerHTML =
-        '<button type="button" class="ref-copy" style="width:100%;margin-bottom:6px;" data-act="avatar">⭐ На аватарку</button>' +
-        '<button type="button" class="ref-copy" style="width:100%;margin-bottom:6px;" data-act="mine">' + (onMine ? '⛏ Снять с добычи' : '⛏ На добычу') + '</button>' +
-        '<button type="button" class="ref-copy" style="width:100%;" data-act="burn">🔥 Сжечь (+' + fmtPct(pct) + ' · ⏳ ' + durStr + ')</button>';
-      const acts = box.querySelectorAll('button');
-      acts[0].addEventListener('click', () => {
-        applyAvatarSelection(it);
-        document.getElementById('gift-modal').classList.remove('open');
-      });
-      acts[1].addEventListener('click', () => {
-        toggleMineSelection(it);
-        document.getElementById('gift-modal').classList.remove('open');
-      });
-      acts[2].addEventListener('click', () => {
-        closeProfile();
-        document.getElementById('gift-modal').classList.remove('open');
-        sendNftToProjectAddress(it.address, FAIR_BURN_ADDRESS, pct, false, name, () => registerBurn(pct, false, name));
-      });
-      const gm = document.getElementById('gm-body');
-      const gmt = document.querySelector('#gift-modal .title');
-      if (gm && gmt) {
-        gmt.textContent = 'Действия · NFT';
-        gm.innerHTML = '<div style="font-size:13px;font-weight:800;margin-bottom:8px;">' + name + '</div>';
-        acts.forEach(b => gm.appendChild(b));
-        document.getElementById('gift-modal').classList.add('open');
-        document.getElementById('gift-modal-close').onclick = () => document.getElementById('gift-modal').classList.remove('open');
-      }
-    });
+    el.addEventListener('click', () => openBurnDestinationModal(it));
     grid.appendChild(el);
   });
 }
@@ -1460,9 +1405,10 @@ function renderAvatarFromItems(items) {
 }
 
 function enterApp(items) {
+  const visible = (walletItems || []).length ? walletItems : (items || []);
   const colSub = document.getElementById('collection-sub');
-  if (colSub) colSub.textContent = nftCount + ' ' + cardWord(nftCount) + ' в твоём кошельке';
-  renderAvatarFromItems(items);
+  if (colSub) colSub.textContent = visible.length + ' ' + cardWord(visible.length) + ' в кошельке (нажми на карточку, чтобы сжечь)';
+  renderAvatarFromItems(visible);
   mainScreen.style.display = 'block';
   loginScreen.style.display = 'none';
   trackVisit();
@@ -1530,13 +1476,13 @@ function initTonConnect() {
         const { hasNFT, items } = await checkNFTOwnership(address);
         if (hasNFT) {
           const allClean = await fetchAllNfts(address).catch(() => items);
-          nftCount = items.length;
           walletItems = allClean.length ? allClean : items;
-          state.mineSlots = (state.mineSlots || []).filter(a => (items || []).some(x => x.address === a));
-          if (!state.mineSlots.length) state.mineSlots = items.slice(0, MAX_CG_CELLS).map(x => x.address);
+          nftCount = walletItems.length || items.length;
+          state.mineSlots = (state.mineSlots || []).filter(a => (walletItems || []).some(x => x.address === a));
+          if (!state.mineSlots.length) state.mineSlots = walletItems.slice(0, MAX_CG_CELLS).map(x => x.address);
           saveState();
           showStatus('Добро пожаловать! Карточек: ' + nftCount, 'success');
-          enterApp(items);
+          enterApp(walletItems);
         } else {
           try { await tonConnectUI.disconnect(); } catch (_) {}
           clearStaleTonConnectStorage();
