@@ -96,7 +96,7 @@
     #status.success { color: #2ef29b; }
     #status a { color: var(--cyan); font-weight: 800; text-decoration: underline; }
 
-    #main-screen { display: none; padding-bottom: 98px; }
+    #main-screen { display: none; padding-bottom: 48px; }
     .header {
       padding: 12px 16px; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -131,7 +131,6 @@
       text-align: right; font-variant-numeric: tabular-nums;
       text-shadow: 0 0 10px rgba(0, 229, 255, .35);
     }
-
     .wallet-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
     .nick-chip { font-size: 11px; font-weight: 900; color: #ffb8d9; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .logout-btn {
@@ -139,7 +138,42 @@
       color: #ff9ec7; border-radius: 8px; padding: 5px 8px; font-size: 10px; font-weight: 800; cursor: pointer;
     }
 
-    /* ===== КОСТЁР: сцена ===== */
+    .card {
+      background: linear-gradient(170deg, rgba(22, 25, 40, .88), rgba(11, 13, 22, .92));
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--pink);
+      border-radius: 14px; padding: 16px; margin-bottom: 15px;
+      position: relative;
+      box-shadow: 3px 3px 0 rgba(255, 42, 133, .22), 0 12px 28px rgba(0, 0, 0, .5);
+    }
+    .card::after {
+      content: ''; position: absolute; top: 8px; right: 10px;
+      width: 18px; height: 3px; border-radius: 2px;
+      background: linear-gradient(90deg, var(--pink), var(--cyan));
+      opacity: .75;
+    }
+    .card h3 { font-size: 15px; margin-bottom: 8px; font-weight: 800; letter-spacing: .3px; color: #fff; }
+    .card p { font-size: 13px; color: var(--muted); line-height: 1.58; }
+
+    .nft-stats { display: flex; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+    .nft-stats .stat { font-size: 12px; color: var(--muted); }
+    .nft-stats .stat b { color: var(--cyan); font-size: 16px; font-weight: 900; display: block; font-variant-numeric: tabular-nums; }
+
+    .ref-box { display: flex; gap: 8px; margin-top: 12px; }
+    .ref-link {
+      flex: 1; background: rgba(4, 5, 10, .75); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--cyan);
+      overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    }
+    .ref-copy {
+      background: var(--surface-2); border: 1px solid rgba(0, 229, 255, .35);
+      color: #fff; border-radius: 10px; padding: 10px 13px; cursor: pointer;
+      font-size: 12px; font-weight: 800; box-shadow: var(--key-shadow-dark);
+      transition: transform .1s ease, border-color .15s ease;
+    }
+    .ref-copy:active:not(:disabled) { transform: translateY(2px); border-color: var(--pink); }
+
+    /* ===== КОСТЁР И 6 КАРТОЧЕК ПО КРУГУ ===== */
     .bf-stage {
       position: relative; width: min(94vw, 400px); aspect-ratio: 1;
       margin: 18px auto 6px;
@@ -160,6 +194,7 @@
     .bf-cell .bc-badges span { font-size: 10px; background: rgba(5,6,10,.85); border-radius: 6px; padding: 1px 3px; border: 1px solid transparent; }
     .bc-pick { border-color: rgba(0,229,255,.7); color: #7fe9ff; }
     .bc-star { border-color: rgba(255,214,0,.7); color: #ffd700; }
+
     .bf-center {
       position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
       width: 46%; aspect-ratio: 1; border-radius: 50%;
@@ -189,7 +224,7 @@
     .bf-embers i:nth-child(2) { animation-delay: .7s; }
     .bf-embers i:nth-child(3) { animation-delay: 1.3s; }
     @keyframes emberGlow { 0%, 100% { opacity: .45; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.12); } }
-    .bf-status { position: absolute; bottom: 7%; width: 100%; text-align: center; font-size: 10px; font-weight: 800; color: var(--amber); z-index: 2; }
+    .bf-status { position: absolute; bottom: 7%; width: 100%; text-align: center; font-size: 10px; font-weight: 800; color: var(--amber); z-index: 2; padding: 0 6px; }
     .bf-plus {
       position: absolute; right: -2px; bottom: -2px; z-index: 3;
       width: 46px; height: 46px; border-radius: 14px;
@@ -213,10 +248,10 @@
     .bf-stage.ashes .bf-flames { display: none; }
     .bf-stage.ashes .bf-logs { display: none; }
     .bf-stage.ashes .bf-embers { display: flex; }
-    .gems-line { text-align: center; font-size: 13px; color: var(--muted); margin: 4px 0 16px; }
+    .gems-line { text-align: center; font-size: 13px; color: var(--muted); margin: 14px 16px 6px; line-height: 1.45; }
     .gems-line b { color: var(--cyan); font-variant-numeric: tabular-nums; }
 
-    /* ===== ПРОФИЛЬ-оверлей ===== */
+    /* ===== ПРОФИЛЬ-ОВЕРЛЕЙ ===== */
     #profile-overlay {
       position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column;
       background: rgba(5, 6, 11, .98); overflow-y: auto; padding: 16px 16px 40px;
@@ -254,15 +289,29 @@
     .ref-table .rt-row b { color: #fff; }
 
     .col-item { position: relative; border-radius: 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); cursor: pointer; }
-    .col-item img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #090a10; }
+    .col-item img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #090a10; transition: transform .22s ease; }
+    .col-item:hover img { transform: scale(1.06); }
     .col-item .col-fake { width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 34px; }
     .col-item .col-name { padding: 7px 8px; font-size: 10px; color: var(--text); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid rgba(255,255,255,.06); }
-    .col-badges { position: absolute; top: 5px; left: 5px; display: flex; gap: 3px; }
+    .col-badges { position: absolute; top: 5px; left: 5px; display: flex; gap: 3px; z-index: 2; }
     .col-badges span { font-size: 11px; background: rgba(5,6,10,.85); border-radius: 6px; padding: 2px 4px; border: 1px solid transparent; }
     .cb-pick { border-color: rgba(0,229,255,.7); color: #7fe9ff; }
     .cb-star { border-color: rgba(255,214,0,.7); color: #ffd700; }
-    .col-fire { position: absolute; bottom: 30px; right: 5px; font-size: 11px; background: rgba(5,6,10,.85); border: 1px solid rgba(255,158,0,.7); color: var(--amber); border-radius: 6px; padding: 2px 5px; font-weight: 900; }
+    .col-fire { position: absolute; bottom: 30px; right: 5px; z-index: 2; font-size: 11px; background: rgba(5,6,10,.85); border: 1px solid rgba(255,158,0,.7); color: var(--amber); border-radius: 6px; padding: 2px 5px; font-weight: 900; }
+    .col-quick-hover {
+      position: absolute; inset: 0 0 26px 0; z-index: 3;
+      background: rgba(5, 6, 12, .84);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px;
+      opacity: 0; pointer-events: none; transition: opacity .16s ease;
+    }
+    .col-item:hover .col-quick-hover, .col-item:focus-within .col-quick-hover { opacity: 1; pointer-events: auto; }
+    .col-qbtn {
+      width: 100%; border: 1px solid rgba(0,229,255,.45); background: rgba(15,18,32,.95);
+      color: #fff; border-radius: 7px; padding: 5px 6px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .col-qbtn:hover { border-color: var(--pink); color: var(--cyan); }
     #collection-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+
     #burn-choice-modal { position: fixed; inset: 0; z-index: 55; background: rgba(4,5,10,.94); display: none; align-items: center; justify-content: center; padding: 20px; }
     #burn-choice-modal.open { display: flex; }
     .bcm-box { width: 100%; max-width: 380px; }
@@ -276,7 +325,6 @@
     .bnm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .toast-long { white-space: normal !important; text-align: center; max-width: 86vw; line-height: 1.4; }
 
-    /* ===== старые блоки (подарки) ===== */
     .gift-slot-card {
       width: 100%; border: 1.5px dashed var(--pink);
       background: linear-gradient(135deg, rgba(255, 42, 133, .12), rgba(0, 229, 255, .08));
@@ -341,7 +389,7 @@
     }
 
     #toast {
-      position: fixed; bottom: 94px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
       background: rgba(12, 14, 24, .96); border: 1.5px solid var(--cyan);
       color: var(--text); padding: 10px 20px; border-radius: 10px;
       font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none;
@@ -372,8 +420,8 @@
       <div class="title" translate="no">Card<span class="accent-yellow">Gems</span></div>
     </div>
     <div class="wallet-row">
-      <div class="points-chip" id="points-chip">Gems: —</div>
-      <div class="avatar-wrap" id="avatar-frame" title="Профиль"><img id="avatar" alt=""></div>
+      <div class="points-chip" id="points-chip">Gems: 0.000000</div>
+      <div class="avatar-wrap" id="avatar-frame" title="Открыть профиль"><img id="avatar" alt=""></div>
       <div class="wallet-meta">
         <div class="nick-chip" id="nick-display">@игрок</div>
         <div class="wallet" id="wallet-display">—</div>
@@ -395,9 +443,9 @@
     <div class="bf-plus" id="bf-plus" title="Подкинуть NFT в костёр">+</div>
   </div>
 
-  <div class="card" style="margin: 6px 16px 14px;">
+  <div class="card" style="margin: 12px 16px 14px;">
     <h3>Как это работает</h3>
-    <p>Карточки CardGirls стоят у костра и добывают <b style="color:#00e5ff">Gems</b>, пока костёр горит. Подкинь любое NFT на адрес проекта — костёр разгорается, каждая сожжённая коллекция даёт свой % к скорости добычи на 24 часа. Перевод на Donate-адрес усиливает буст ×2.</p>
+    <p>Карточки CardGirls стоят у костра и добывают <b style="color:#00e5ff">Gems</b>, пока костёр горит. Подкинь любое NFT через кнопку <b style="color:#ff9e00">+</b> — костёр разгорается, каждое NFT даёт буст к скорости добычи на 24 часа, а перевод на Donate-адрес усиливает буст сжигания ×2.</p>
   </div>
 
   <div class="footer-note">By Telegram Game CardGirls</div>
@@ -423,7 +471,7 @@
 
   <div class="card">
     <h3>Рефералы</h3>
-    <p>Реферал засчитывается, когда он сожжёт хотя бы одно NFT в костре. От каждого реферала: <b style="color:#ff9e00">+2%</b> к бусту фарма и <b style="color:#00e5ff">1%</b> от его фарма капает тебе.</p>
+    <p>Реферал засчитывается, когда он сожжёт хотя бы одно NFT в костре. От каждого реферала: <b style="color:#ff9e00">+2%</b> к бусту фарма и <b style="color:#00e5ff">1%</b> (0.01 от его процента/фарма) добавляется тебе.</p>
     <div class="ref-box">
       <div class="ref-link" id="ref-link">создаётся…</div>
       <button type="button" class="ref-copy" id="ref-copy">Копировать</button>
@@ -460,7 +508,7 @@
 
   <div class="card">
     <h3>Подписки · буст x2</h3>
-    <p>Подпишись на канал и чат проекта — за подписку на каждый действует буст.</p>
+    <p>Подпишись на канал и чат проекта — за подписку на каждый действует буст. При отписке буст отключается.</p>
     <div class="social-wrap">
       <a class="social-pill" id="sub-channel" href="https://t.me/cardgems_nft" target="_blank" rel="noopener">
         <span class="sub-x2-badge">x2</span>
@@ -473,7 +521,7 @@
         <span class="sp-state" data-state="chat">буст: выключен</span>
       </a>
     </div>
-    <button type="button" class="sub-check-btn" id="sub-check">Я подписался — проверить буст</button>
+    <button type="button" class="sub-check-btn" id="sub-check">Проверить подписку</button>
   </div>
 
   <div class="footer-note">By Telegram Game CardGirls</div>
@@ -484,7 +532,7 @@
     <div class="bcm-addr" id="burn-addr-fair">
       <span class="sub-x2-badge" style="background:linear-gradient(135deg,var(--cyan),#4895ef);color:#04121e;">Fair</span>
       <div class="bca-name">Fair TON wallet</div>
-      <div class="bca-note">Сжигание NFT честно: без множителя. Костёр горит 24 часа, буст — по градации коллекции.</div>
+      <div class="bca-note">Сжигание NFT честно: без множителя. Костёр горит 24 часа, буст — по градации.</div>
       <div class="bca-addr">UQCwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACNjA</div>
     </div>
     <div class="bcm-addr" id="burn-addr-donate">
@@ -535,7 +583,7 @@ const GIFT_CATALOG = [
   { name: 'Домашние торты', floor: 6.1, bonus: 9, addr: 'EQCefrjhCD2_7HRIr2lmwt9ZaqeG_tdseBvADC66833kBS3y' },
   { name: 'Clover Pins', floor: 6.3, bonus: 10, addr: 'EQAXHW9KVYYgDmLaUNcgzNPZ4WKGek97-ldsd0fPUHg4K7SU' },
   { name: 'Moon Pendants', floor: 6.6, bonus: 11, addr: 'EQC7oPa-gJDZ6JRwW0WW4WH_Vjn7ioKmfDdFItD7nYFGdbuU' },
-  { name: 'Spring Baskets', floor: 6.9, bonus: 12, addr: 'EQCZ4-h65iTiWDPRcLlS63gbcS40YBadEFLA4W-iIWUZld0' },
+  { name: 'Spring Baskets', floor: 6.9, bonus: 12, addr: 'EQCZ4-h65iTiWDPRPcLlS63gbcS40YBadEFLA4W-iIWUZld0' },
   { name: 'Liberty Figures', floor: 7, bonus: 14, addr: 'EQBEngWldzev9oqzctu59Go9afX8HF8HksZ9pJ7x1bRJXsc7' },
   { name: 'Snoop Doggs', floor: 7.2, bonus: 15, addr: 'EQAoJw7BpOcBD3y9voMuEQ-qhS3K4gtM-6EePLxkzk8iSifX' },
   { name: 'Swag Bags', floor: 7.2, bonus: 17, addr: 'EQCgaTxb2wA_3Bi8Ec4FFNu8CauoHo0VPpnwxdrhAgOrOXvA' },
@@ -592,9 +640,7 @@ for (let k = GIFT_CATALOG.length + 1; k <= 126; k++) {
 const MAX_CG_CELLS = 6;
 const BASE_RATE = 0.000001;
 const BONFIRE_WINDOW_MS = 24 * 60 * 60 * 1000;
-const BONFIRE_PER_NFT_PCT = 0.01;
 const CARDGIRLS_BURN_PCT = 5;
-const CG_FLOOR = 3.2;
 
 const LS = 'cardgems_v6';
 let state = JSON.parse(localStorage.getItem(LS) || JSON.stringify({
@@ -626,17 +672,16 @@ function fireActiveUntil() {
 function fireBoostPercent() {
   return activeBonfireBurns().reduce((s, b) => s + (b.pct || 0) * (b.x2 ? 2 : 1), 0);
 }
-function bonfireBonusPercent() {
-  return activeBonfireBurns().length * BONFIRE_PER_NFT_PCT;
+function qualifiedReferrals() {
+  return (state.refData || []).filter(r => (r.burned || 0) >= 1);
 }
-
 const miningCount = () => Math.min((state.mineSlots || []).length, MAX_CG_CELLS);
 const nftBonusPercent = () => miningCount() * 3;
 const giftBonusPercent = () => Math.min(1000, (state.transferred || []).reduce((s, g) => s + (g.bonus || 0), 0));
 const refBonusPercent = n => Math.min(n || 0, 10) * 2;
 function refSharePercent() {
-  const list = (state.refData || []);
-  const share = list.reduce((s, r) => s + (r.farmPct || 0) * 0.01, 0);
+  const list = qualifiedReferrals();
+  const share = list.reduce((s, r) => s + (r.boost || 0) * 0.01, 0);
   return Math.round(share * 100) / 100;
 }
 function subBoostPercent() {
@@ -644,7 +689,8 @@ function subBoostPercent() {
   return (subs.channel ? 2 : 0) + (subs.chat ? 2 : 0);
 }
 function ratePerSecond() {
-  const pct = nftBonusPercent() + giftBonusPercent() + refBonusPercent(state.refCount || 0)
+  const qRefs = qualifiedReferrals().length;
+  const pct = nftBonusPercent() + giftBonusPercent() + refBonusPercent(qRefs)
             + fireBoostPercent() + refSharePercent() + subBoostPercent();
   return BASE_RATE * (1 + pct / 100);
 }
@@ -821,6 +867,7 @@ function renderBonfireCells() {
       const isAvatar = state.avatarItem === item.address;
       c.innerHTML = (img ? '<img src="' + img + '" alt="">' : '<div class="bc-empty">🎴</div>') +
         '<div class="bc-badges"><span class="bc-pick">⛏</span>' + (isAvatar ? '<span class="bc-star">⭐</span>' : '') + '</div>';
+      c.addEventListener('click', openProfile);
     } else {
       c.innerHTML = '<div class="bc-empty">+</div>';
       c.addEventListener('click', openProfile);
@@ -841,15 +888,15 @@ function updateFireStage() {
   if (until > Date.now()) {
     stage.classList.remove('ashes');
     stage.classList.add('burning');
-    status.textContent = 'Костёр горит · осталось ' + fmtTime(until - Date.now()) + ' · буст +' + fmtPct(fireBoostPercent());
+    status.textContent = 'Горит ' + fmtTime(until - Date.now()) + ' · +' + fmtPct(fireBoostPercent());
     if (line) {
       line.innerHTML = 'Добыча идёт · <b>Gems: ' + (state.points || 0).toFixed(6) + '</b> · скорость ' +
-        (ratePerSecond() * 60).toFixed(5) + '/мин · ячейки +' + nftBonusPercent() + '% · костёр +' + fmtPct(fireBoostPercent()) + '%';
+        (ratePerSecond() * 60).toFixed(5) + '/мин · ячейки +' + nftBonusPercent() + '% · костёр +' + fmtPct(fireBoostPercent());
     }
   } else {
     stage.classList.add('ashes');
     stage.classList.remove('burning');
-    status.textContent = burns.length ? 'Костёр погас — угли' : 'Костёр погас';
+    status.textContent = burns.length ? 'Угли · костёр погас' : 'Костёр погас';
     if (line) line.innerHTML = 'Костёр не горит — добыча Gems стоит. Подкинь NFT через <b style="color:#ff9e00">+</b>.';
   }
 }
@@ -886,6 +933,7 @@ function closeBurnChoice() {
 }
 let burnTargetX2 = false;
 document.getElementById('bf-plus').addEventListener('click', openBurnChoice);
+document.getElementById('bf-center').addEventListener('click', openBurnChoice);
 document.getElementById('burn-choice-close').addEventListener('click', closeBurnChoice);
 document.getElementById('burn-addr-fair').addEventListener('click', () => {
   burnTargetX2 = false;
@@ -917,7 +965,7 @@ function renderBurnNftGrid() {
   grid.innerHTML = '';
   const items = (walletItems || []);
   if (!items.length) {
-    grid.innerHTML = '<div class="soon">Сначала подключи кошелёк с NFT.</div>';
+    grid.innerHTML = '<div style="grid-column:1/4;text-align:center;color:var(--muted);padding:20px;">Подключи кошелёк с NFT.</div>';
     return;
   }
   items.forEach(it => {
@@ -966,15 +1014,50 @@ function rankOf(p) {
 }
 function renderProfileStats() {
   const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  const qRefs = qualifiedReferrals().length;
   setTxt('st-days', daysInGame());
   setTxt('st-girls', nftCount);
   setTxt('st-burned', state.totalBurned || 0);
   setTxt('st-points', (state.points || 0) >= 1 ? Math.floor(state.points) : (state.points || 0).toFixed(2));
-  const totalPct = nftBonusPercent() + giftBonusPercent() + refBonusPercent(state.refCount || 0) + fireBoostPercent() + refSharePercent() + subBoostPercent();
+  const totalPct = nftBonusPercent() + giftBonusPercent() + refBonusPercent(qRefs) + fireBoostPercent() + refSharePercent() + subBoostPercent();
   setTxt('st-boost', '+' + fmtPct(totalPct));
   setTxt('st-rank', rankOf(state.points || 0)[1]);
   const lbl = document.getElementById('st-girls-lbl');
   if (lbl) lbl.textContent = cardWord(nftCount);
+}
+
+function applyAvatarSelection(it) {
+  state.avatarItem = it.address;
+  saveState();
+  renderAvatarFromItems(walletItems);
+  renderCollectionGrid();
+  renderBonfireCells();
+  renderProfileStats();
+  toast('Аватарка выбрана ⭐');
+}
+
+function toggleMineSelection(it) {
+  const onMine = (state.mineSlots || []).indexOf(it.address) !== -1;
+  state.mineSlots = state.mineSlots || [];
+  if (onMine) {
+    state.mineSlots = state.mineSlots.filter(a => a !== it.address);
+    toast('Карточка снята с добычи');
+  } else {
+    if (!isCardGirlsItem(it)) {
+      toast('На добычу у костра ставятся карточки CardGirls');
+      return;
+    }
+    if (state.mineSlots.length >= MAX_CG_CELLS) {
+      toast('Все 6 ячеек заняты — сними одну из карточек');
+      return;
+    }
+    state.mineSlots.push(it.address);
+    toast('Карточка поставлена на добычу: +3% к фарму ⛏');
+  }
+  saveState();
+  renderCollectionGrid();
+  renderBonfireCells();
+  renderProfileStats();
 }
 
 function renderCollectionGrid() {
@@ -1002,34 +1085,37 @@ function renderCollectionGrid() {
     el.innerHTML = (img ? '<img src="' + img + '" loading="lazy" alt="">' : '<div class="col-fake">🎴</div>') +
       '<div class="col-badges">' + (onMine ? '<span class="cb-pick">⛏</span>' : '') + (onAvatar ? '<span class="cb-star">⭐</span>' : '') + '</div>' +
       '<div class="col-fire">🔥 +' + fmtPct(pct) + '</div>' +
+      '<div class="col-quick-hover">' +
+        '<button type="button" class="col-qbtn" data-q="avatar">⭐ На аватарку</button>' +
+        '<button type="button" class="col-qbtn" data-q="mine">' + (onMine ? '⛏ Снять с добычи' : '⛏ На добычу') + '</button>' +
+      '</div>' +
       '<div class="col-name">' + name + '</div>';
+    el.querySelector('[data-q="avatar"]').addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      applyAvatarSelection(it);
+    });
+    el.querySelector('[data-q="mine"]').addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      toggleMineSelection(it);
+    });
     el.addEventListener('click', () => {
       const box = document.createElement('div');
       box.innerHTML =
         '<button type="button" class="ref-copy" style="width:100%;margin-bottom:6px;" data-act="avatar">⭐ На аватарку</button>' +
-        '<button type="button" class="ref-copy" style="width:100%;margin-bottom:6px;" data-act="mine">⛏ На добычу (у костра)</button>' +
-        '<button type="button" class="ref-copy" style="width:100%;" data-act="burn">🔥 Сжечь в костре</button>';
+        '<button type="button" class="ref-copy" style="width:100%;margin-bottom:6px;" data-act="mine">' + (onMine ? '⛏ Снять с добычи' : '⛏ На добычу (у костра)') + '</button>' +
+        '<button type="button" class="ref-copy" style="width:100%;" data-act="burn">🔥 Сжечь в костре (+' + fmtPct(pct) + ')</button>';
       const acts = box.querySelectorAll('button');
-      acts[0].addEventListener('click', () => { state.avatarItem = it.address; saveState(); renderCollectionGrid(); renderBonfireCells(); renderProfileStats(); toast('Аватарка обновлена ⭐'); });
+      acts[0].addEventListener('click', () => {
+        applyAvatarSelection(it);
+        document.getElementById('gift-modal').classList.remove('open');
+      });
       acts[1].addEventListener('click', () => {
-        state.mineSlots = state.mineSlots || [];
-        if (onMine) {
-          state.mineSlots = state.mineSlots.filter(a => a !== it.address);
-          toast('Карточка снята с добычи');
-        } else {
-          if (state.mineSlots.length >= MAX_CG_CELLS) { toast('Все 6 ячеек заняты — сними что-нибудь'); return; }
-          state.mineSlots.push(it.address);
-          toast('Карточка у костра: +3% к фарму ⛏');
-        }
-        saveState();
-        renderCollectionGrid();
-        renderBonfireCells();
-        renderProfileStats();
+        toggleMineSelection(it);
+        document.getElementById('gift-modal').classList.remove('open');
       });
       acts[2].addEventListener('click', () => {
         closeProfile();
         document.getElementById('gift-modal').classList.remove('open');
-        const pct = estimateBurnPct(it);
         sendNftToProjectAddress(it.address, FAIR_BURN_ADDRESS, () => registerBurn(pct, false, name));
       });
       const gm = document.getElementById('gm-body');
@@ -1052,10 +1138,11 @@ function renderRefData() {
   if (linkEl) linkEl.textContent = 'https://t.me/CardGemsBot?start=' + (code || 'yourcode');
   const rows = document.getElementById('ref-rows');
   if (rows) {
-    const list = state.refData || [];
+    const list = qualifiedReferrals();
+    state.refCount = list.length;
     rows.innerHTML = list.length
       ? list.map(r => '<div class="rt-row"><b>' + (r.user || '—') + '</b><span>' + (r.burned || 0) + '</span><span>+' + fmtPct(r.boost || 0) + '</span><span>' + (r.points || 0) + '</span></div>').join('')
-      : '<div class="rt-row"><span style="grid-column:1/5;color:var(--dim);font-size:10px;">Пока пусто — рефералы появятся после сожжения первого NFT в костре.</span></div>';
+      : '<div class="rt-row"><span style="grid-column:1/5;color:var(--dim);font-size:10px;">Пока пусто — реферал засчитывается после сжигания хотя бы одного NFT в костре.</span></div>';
   }
 }
 document.getElementById('ref-copy').addEventListener('click', () => {
@@ -1069,20 +1156,48 @@ function renderSubs() {
   const chan = document.querySelector('[data-state="channel"]');
   const chat = document.querySelector('[data-state="chat"]');
   if (chan) {
-    chan.textContent = subs.channel ? 'буст: активен +2%' : 'буст: выключен';
+    chan.textContent = subs.channel ? 'буст x2: активен (+2%)' : 'буст x2: выключен';
     chan.closest('.social-pill').classList.toggle('on', !!subs.channel);
   }
   if (chat) {
-    chat.textContent = subs.chat ? 'буст: активен +2%' : 'буст: выключен';
+    chat.textContent = subs.chat ? 'буст x2: активен (+2%)' : 'буст x2: выключен';
     chat.closest('.social-pill').classList.toggle('on', !!subs.chat);
   }
 }
+document.getElementById('sub-channel').addEventListener('click', () => {
+  state.subs = Object.assign({}, state.subs, { channelPending: true });
+  saveState();
+});
+document.getElementById('sub-chat').addEventListener('click', () => {
+  state.subs = Object.assign({}, state.subs, { chatPending: true });
+  saveState();
+});
 document.getElementById('sub-check').addEventListener('click', () => {
-  state.subs = { channel: true, chat: true };
+  const prev = state.subs || {};
+  const nextChannel = prev.channel ? false : !!prev.channelPending;
+  const nextChat = prev.chat ? false : !!prev.chatPending;
+  if (!prev.channelPending && !prev.chatPending && (prev.channel || prev.chat)) {
+    state.subs = { channel: false, chat: false, channelPending: false, chatPending: false };
+    saveState();
+    renderSubs();
+    renderProfileStats();
+    toast('Подписка не подтверждена — буст x2 снят');
+    return;
+  }
+  state.subs = {
+    channel: nextChannel,
+    chat: nextChat,
+    channelPending: false,
+    chatPending: false
+  };
   saveState();
   renderSubs();
   renderProfileStats();
-  toast('Буст подписок активен: +4% к фарму 🔥');
+  if (nextChannel || nextChat) {
+    toast('Буст x2 за подписку обновлён');
+  } else {
+    toast('Сначала перейди в канал или чат по кнопке');
+  }
 });
 
 /* ================= ПОДАРКИ (каталог) ================= */
@@ -1179,9 +1294,8 @@ function renderPointsChip() {
   const chip = document.getElementById('points-chip');
   if (chip) chip.textContent = 'Gems: ' + (state.points || 0).toFixed(6);
 }
-function addPoints(a) { state.points = (state.points || 0) + a; saveState(); renderPointsChip(); }
 
-/* ================= ВХОД, TonConnect (не трогаем логику) ================= */
+/* ================= ВХОД, TonConnect ================= */
 function syncUserIdentity() {
   const tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
   const nick = tgUser && tgUser.username ? '@' + tgUser.username : '@игрок';
@@ -1229,6 +1343,15 @@ const cardWord = n => {
   return 'карточек';
 };
 
+function renderAvatarFromItems(items) {
+  let avatarSrc = null;
+  const saved = state.avatarItem && (items || []).find(x => x.address === state.avatarItem);
+  const chosen = saved || (items || [])[0];
+  if (chosen) avatarSrc = pickNftImage(chosen.metadata || {});
+  const avatar = document.getElementById('avatar');
+  if (avatar && avatarSrc) { avatar.src = avatarSrc; avatar.style.display = 'block'; }
+}
+
 function enterApp(items) {
   const colSub = document.getElementById('collection-sub');
   if (colSub) colSub.textContent = nftCount + ' ' + cardWord(nftCount) + ' в твоём кошельке';
@@ -1245,15 +1368,6 @@ function enterApp(items) {
   renderGifts();
   renderSubs();
   renderPointsChip();
-}
-
-function renderAvatarFromItems(items) {
-  let avatarSrc = null;
-  const saved = state.avatarItem && (items || []).find(x => x.address === state.avatarItem);
-  const chosen = saved || (items || [])[0];
-  if (chosen) avatarSrc = pickNftImage(chosen.metadata || {});
-  const avatar = document.getElementById('avatar');
-  if (avatar && avatarSrc) { avatar.src = avatarSrc; avatar.style.display = 'block'; }
 }
 
 const ageCheckbox = document.getElementById('age-checkbox');
@@ -1309,8 +1423,8 @@ function initTonConnect() {
         const { hasNFT, items, allItems } = await checkNFTOwnership(address);
         if (hasNFT) {
           nftCount = items.length;
-          walletItems = items;
-          walletGifts = await scanWalletGifts(address, allItems);
+          walletItems = allItems && allItems.length ? allItems : items;
+          walletGifts = await scanWalletGifts(address, walletItems);
           state.mineSlots = (state.mineSlots || []).filter(a => (items || []).some(x => x.address === a));
           if (!state.mineSlots.length) state.mineSlots = items.slice(0, MAX_CG_CELLS).map(x => x.address);
           showStatus('Добро пожаловать! Карточек: ' + nftCount, 'success');
