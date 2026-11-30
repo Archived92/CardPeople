@@ -41,22 +41,22 @@
     }
     .accent-yellow { color: var(--amber); text-shadow: 0 0 12px rgba(255, 158, 0, .4); }
     .footer-note {
-      display: block; text-align: center; padding: 4px 12px 8px;
+      display: block; text-align: center; padding: 2px 12px 6px;
       text-decoration: none; cursor: pointer;
     }
     .gta6-sub {
-      font-size: 8.5px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase;
+      font-size: 8px; font-weight: 800; letter-spacing: 2.4px; text-transform: uppercase;
       color: var(--cyan); opacity: .9; display: block; margin-bottom: 1px;
     }
     .gta6-brand {
-      display: inline-block; font-size: 18px; font-weight: 900; font-style: italic;
+      display: inline-block; font-size: 17px; font-weight: 900; font-style: italic;
       letter-spacing: 1px; line-height: 1.05;
       background: linear-gradient(180deg, #ff70b8 0%, #ff2a85 48%, #ff9e00 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
       filter: drop-shadow(0 0 12px rgba(255, 42, 133, .45));
     }
     .gta6-roman {
-      display: inline-block; margin-left: 4px; font-size: 11px; font-weight: 900;
+      display: inline-block; margin-left: 4px; font-size: 10.5px; font-weight: 900;
       font-style: normal; letter-spacing: 1px; color: var(--cyan);
       text-shadow: 0 0 10px rgba(0, 229, 255, .55); vertical-align: top;
     }
@@ -115,7 +115,7 @@
     #status.success { color: #2ef29b; }
     #status a { color: var(--cyan); font-weight: 800; text-decoration: underline; }
 
-    #main-screen { display: none; padding-bottom: 6px; }
+    #main-screen { display: none; padding-bottom: 4px; }
     .header {
       padding: 6px 12px; border-bottom: 1px solid var(--border);
       display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
@@ -137,7 +137,7 @@
       min-width: 0; gap: 10px; padding-left: 4px;
     }
     .avatar-wrap {
-      width: 60px; height: 60px; border-radius: 50%; overflow: hidden;
+      width: 58px; height: 58px; border-radius: 50%; overflow: hidden;
       border: 2px solid var(--pink);
       box-shadow: 0 0 0 2px rgba(0, 229, 255, .38), 0 0 20px rgba(255, 42, 133, .55);
       background: #0d0e16; flex-shrink: 0; position: relative; cursor: pointer;
@@ -154,7 +154,7 @@
     }
     .nick-chip {
       font-size: 12px; font-weight: 900; color: #ffb8d9;
-      max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;
+      max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;
     }
     .points-chip {
       font-size: 12px; color: var(--cyan); font-weight: 900;
@@ -169,7 +169,7 @@
       white-space: nowrap;
     }
 
-    .bar-sign-wrap { display: flex; justify-content: center; margin: 6px 12px 5px; }
+    .bar-sign-wrap { display: flex; justify-content: center; margin: 5px 12px 5px; }
     .bar-sign {
       position: relative; max-width: 368px; width: 100%;
       padding: 6px 12px; border-radius: 11px; text-align: center;
@@ -194,10 +194,13 @@
     }
     .bar-sign-text b { color: var(--cyan); text-shadow: 0 0 8px rgba(0, 229, 255, .5); }
 
-    .arena-wrap { max-width: 392px; margin: 0 auto; padding: 0 10px; }
+    .arena-wrap {
+      max-width: 392px; margin: 0 auto; padding: 0 10px;
+      display: flex; flex-direction: column; align-items: center;
+    }
     .cg-grid-2x3 {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      margin: 0 auto 8px;
+      width: 100%; margin: 0 auto;
     }
     .cg-cell-card {
       display: flex; flex-direction: column;
@@ -211,8 +214,9 @@
     .cg-cell-card:active { transform: scale(.97); }
     .cg-cell-card.mining { border-color: var(--amber); box-shadow: 0 0 12px rgba(255, 158, 0, .3); }
     .cg-art-box {
-      position: relative; width: 100%; height: 92px; overflow: hidden;
+      position: relative; width: 100%; height: 84px; overflow: hidden;
       background: linear-gradient(165deg, rgba(0, 229, 255, .14), rgba(8, 16, 36, .95));
+      display: flex; align-items: center; justify-content: center;
     }
     .cg-art-box img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block; }
     .cg-plus-empty {
@@ -235,16 +239,17 @@
     }
 
     .hearth-box {
-      position: relative; width: min(82vw, 276px); margin: 4px auto 0;
-      padding: 4px 10px 2px; cursor: pointer;
+      position: relative; width: 256px; margin: 2px auto 0;
+      padding: 0; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center;
     }
     .hearth-art {
-      position: relative; width: 100%; height: 122px;
+      position: relative; width: 256px; height: 118px;
       display: flex; align-items: flex-end; justify-content: center;
       pointer-events: none;
     }
     .smoke-layer {
-      position: absolute; left: 50%; top: 6px; width: 110px; height: 70px;
+      position: absolute; left: 50%; top: 4px; width: 100px; height: 64px;
       transform: translateX(-50%); pointer-events: none; opacity: 1;
       transition: opacity .35s ease;
     }
@@ -267,12 +272,12 @@
     }
 
     .bf-svg-logs {
-      width: 76%; height: auto; display: block;
+      width: 196px; height: auto; display: block; margin: 0 auto;
       filter: drop-shadow(0 6px 10px rgba(0,0,0,.75));
     }
     .bf-svg-flames {
-      position: absolute; left: 50%; bottom: 34%;
-      width: 48%; height: auto; transform: translateX(-50%) scale(0);
+      position: absolute; left: 50%; bottom: 32%;
+      width: 122px; height: auto; transform: translateX(-50%) scale(0);
       transform-origin: 50% 92%;
       opacity: 0; pointer-events: none;
       filter: drop-shadow(0 0 14px rgba(255,120,0,.72));
@@ -299,19 +304,19 @@
     }
     @keyframes cgIgnitePop {
       0% { transform: translateX(-50%) scale(.15); opacity: .2; }
-      55% { transform: translateX(-50%) scale(1.12); opacity: 1; }
-      100% { transform: translateX(-50%) scale(.92); opacity: 1; }
+      55% { transform: translateX(-50%) scale(1.1); opacity: 1; }
+      100% { transform: translateX(-50%) scale(.9); opacity: 1; }
     }
     .hearth-box.burning .bf-svg-flames {
       opacity: 1;
-      transform: translateX(-50%) scale(.92);
+      transform: translateX(-50%) scale(.9);
     }
 
     .bf-plus {
-      position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 3;
-      width: 38px; height: 38px; border-radius: 11px;
+      position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); z-index: 3;
+      width: 36px; height: 36px; border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 21px; font-weight: 900; color: #fff;
+      font-size: 20px; font-weight: 900; color: #fff;
       background: linear-gradient(135deg, var(--pink), var(--amber));
       border: 1.5px solid rgba(0,229,255,.65);
       box-shadow: 0 0 18px rgba(255,42,133,.5), 0 0 14px rgba(0,229,255,.35), 0 5px 12px rgba(0,0,0,.65);
@@ -482,7 +487,7 @@
       <div class="avatar-wrap" id="avatar-frame" title="Открыть профиль"><img id="avatar" alt=""></div>
       <div class="user-meta-stack">
         <div class="nick-chip" id="nick-display">@игрок</div>
-        <div class="points-chip" id="points-chip">Gems: 0.0000</div>
+        <div class="points-chip" id="points-chip">Gems: 0.000000</div>
       </div>
     </div>
     <div class="right-actions">
@@ -568,8 +573,8 @@
         <div class="fire-hud-val" id="hud-fire-left">0ч 00м 00с</div>
       </div>
       <div class="fire-hud-cell">
-        <div class="fire-hud-lbl">💎 Добыча Gems / мин</div>
-        <div class="fire-hud-val cyan" id="hud-gems-min">0.000000</div>
+        <div class="fire-hud-lbl">💎 Добыча Gems / сек</div>
+        <div class="fire-hud-val cyan" id="hud-gems-min">0.000100</div>
       </div>
     </div>
     <div class="col-toolbar">
@@ -740,7 +745,7 @@ for (let k = GIFT_CATALOG.length + 1; k <= 126; k++) {
 }
 
 const MAX_CG_CELLS = 6;
-const BASE_RATE = 0.000001;
+const BASE_RATE = 0.0001;
 const CARDGIRLS_BURN_PCT = 5;
 
 const LS = 'cardgems_v7';
@@ -853,7 +858,7 @@ const daysInGame = () => state.firstSeen ? Math.max(1, Math.round((Date.now() - 
 
 function isSoulboundNft(it) {
   if (!it) return true;
-  if (it.is_soulbound === true || it.soulbound === true) return true;
+  if (it.is_soulbound === true || it.soulbound === true || it.trust === 'soulbound') return true;
   const meta = it.metadata || {};
   if (meta.is_soulbound === true || meta.soulbound === true) return true;
   const c = it.collection || {};
@@ -863,7 +868,7 @@ function isSoulboundNft(it) {
     c.name || '',
     Array.isArray(meta.attributes) ? meta.attributes.map(a => (a && (a.trait_type || '') + ' ' + (a.value || ''))).join(' ') : ''
   ].join(' ');
-  return /(^|[\s_\-#])sbt($|[\s_\-#])|soulbound/i.test(label);
+  return /(^|[\s_\-#])sbt($|[\s_\-#])|soulbound|\bholder\b/i.test(label);
 }
 
 function isScamNft(it) {
@@ -938,27 +943,54 @@ async function checkNFTOwnership(address) {
 function normalizeImgUrl(u) {
   if (!u || typeof u !== 'string') return null;
   let s = u.trim();
-  if (s.startsWith('ipfs://')) s = 'https://ipfs.io/ipfs/' + s.slice(7);
+  if (!s) return null;
+  if (s.startsWith('data:image/')) return s;
+  if (s.startsWith('ipfs://ipfs/')) s = 'https://dweb.link/ipfs/' + s.slice(12);
+  else if (s.startsWith('ipfs://')) s = 'https://dweb.link/ipfs/' + s.slice(7);
   if (s.startsWith('https://') || s.startsWith('http://')) return s;
   return null;
 }
-function pickNftImage(meta, item) {
-  if (!meta && !item) return null;
+function getNftImageList(meta, item) {
   const m = meta || {};
-  const candidates = [];
+  const col = (item && item.collection) || {};
+  const raw = [];
   if (m.previews && typeof m.previews === 'object') {
-    ['600x600', '450x450', '150x150', '100x100'].forEach(sz => {
-      if (m.previews[sz]) candidates.push(m.previews[sz]);
+    ['1500x1500', '1000x1000', '600x600', '450x450', '150x150', '100x100'].forEach(sz => {
+      if (m.previews[sz]) raw.push(m.previews[sz]);
     });
-    Object.values(m.previews).forEach(v => candidates.push(v));
+    Object.values(m.previews).forEach(v => raw.push(v));
   }
-  candidates.push(m.image, m.image_url, m.image_data, m.lottie, item && item.image);
-  for (const c of candidates) {
+  raw.push(m.image, m.image_url, m.image_data, item && item.image, col.image);
+  const out = [];
+  for (const c of raw) {
     const clean = normalizeImgUrl(c);
-    if (clean) return clean;
+    if (clean && !out.includes(clean)) {
+      out.push(clean);
+      if (clean.includes('dweb.link/ipfs/')) {
+        const alt = clean.replace('https://dweb.link/ipfs/', 'https://ipfs.io/ipfs/');
+        if (!out.includes(alt)) out.push(alt);
+      }
+    }
   }
-  return null;
+  return out;
 }
+function pickNftImage(meta, item) {
+  const list = getNftImageList(meta, item);
+  return list.length ? list[0] : null;
+}
+window.onNftImgError = function(imgEl) {
+  try {
+    const list = JSON.parse(decodeURIComponent(imgEl.dataset.fallbacks || '[]'));
+    const nextIdx = (Number(imgEl.dataset.idx || 0)) + 1;
+    if (nextIdx < list.length) {
+      imgEl.dataset.idx = String(nextIdx);
+      imgEl.src = list[nextIdx];
+      return;
+    }
+  } catch (_) {}
+  imgEl.style.display = 'none';
+  if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = 'flex';
+};
 
 function loadTonWeb() {
   if (window.TonWeb) return Promise.resolve();
@@ -1018,6 +1050,13 @@ function fmtPct(p) {
   return (Math.round(p * 100) / 100) + '%';
 }
 
+function buildImgTag(it, clsFallback) {
+  const list = getNftImageList(it.metadata || {}, it);
+  if (!list.length) return '<div class="' + clsFallback + '">🎴</div>';
+  const encoded = encodeURIComponent(JSON.stringify(list));
+  return '<img src="' + list[0] + '" data-fallbacks="' + encoded + '" data-idx="0" loading="lazy" alt="" onerror="window.onNftImgError(this)"><div class="' + clsFallback + '" style="display:none;">🎴</div>';
+}
+
 function renderBonfireCells() {
   const grid = document.getElementById('cg-grid-2x3');
   if (!grid) return;
@@ -1032,13 +1071,12 @@ function renderBonfireCells() {
     const item = addr ? (walletItems || []).find(x => x.address === addr) : null;
     c.className = 'cg-cell-card' + (item ? ' mining' : '');
     if (item) {
-      const img = pickNftImage(item.metadata || {}, item);
       const isAvatar = state.avatarItem === item.address;
       const numStr = extractCardNumber(item, i);
       c.innerHTML =
         '<div class="cg-art-box">' +
           (isAvatar ? '<span class="bc-star">⭐</span>' : '') +
-          (img ? '<img src="' + img + '" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';"><div class="cg-plus-empty" style="display:none;">🎴</div>' : '<div class="cg-plus-empty">🎴</div>') +
+          buildImgTag(item, 'cg-plus-empty') +
         '</div>' +
         '<div class="cg-num-bar">Girl Card № ' + numStr + '</div>';
     } else {
@@ -1059,14 +1097,14 @@ function updateFireStage() {
   const until = fireActiveUntil();
   const rem = Math.max(0, until - Date.now());
   if (hudLeft) hudLeft.textContent = rem > 0 ? fmtTime(rem) : '0ч 00м 00с';
-  if (hudMin) hudMin.textContent = (ratePerSecond() * 60).toFixed(6);
+  if (hudMin) hudMin.textContent = ratePerSecond().toFixed(6);
   if (stage.classList.contains('ignite')) return;
   if (rem > 0) {
     stage.classList.remove('ashes');
     stage.classList.add('burning');
     if (line) {
       line.innerHTML = 'Костёр горит · <b>' + fmtTime(rem) + '</b> · <b>+' + fmtPct(fireBoostPercent()) + '</b><br>Добыча: <b>' +
-        (ratePerSecond() * 60).toFixed(5) + '</b> Gems/мин';
+        ratePerSecond().toFixed(5) + '</b> Gems/сек';
     }
   } else {
     stage.classList.add('ashes');
@@ -1214,7 +1252,7 @@ function renderProfileStats() {
   setTxt('st-days', daysInGame());
   setTxt('st-girls', visibleCount);
   setTxt('st-burned', state.totalBurned || 0);
-  setTxt('st-points', (state.points || 0) >= 1 ? Math.floor(state.points) : (state.points || 0).toFixed(2));
+  setTxt('st-points', (state.points || 0) >= 1 ? Math.floor(state.points) : (state.points || 0).toFixed(4));
   const totalPct = nftBonusPercent() + refBonusPercent(qRefs) + fireBoostPercent() + refSharePercent() + subBoostPercent();
   setTxt('st-boost', '+' + fmtPct(totalPct));
   setTxt('st-rank', rankOf(state.points || 0)[1]);
@@ -1254,7 +1292,6 @@ function renderCollectionGrid() {
     toggleBtn.textContent = collectionExpanded ? 'Свернуть' : 'Развернуть (' + items.length + ')';
   }
   items.slice(0, limit).forEach(it => {
-    const img = pickNftImage(it.metadata || {}, it);
     const name = (it.metadata && it.metadata.name) || 'NFT';
     const onMine = (state.mineSlots || []).indexOf(it.address) !== -1;
     const onAvatar = state.avatarItem === it.address;
@@ -1264,7 +1301,7 @@ function renderCollectionGrid() {
     el.className = 'col-item';
     el.innerHTML =
       '<div class="col-thumb">' +
-        (img ? '<img src="' + img + '" loading="lazy" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';"><div class="col-fake" style="display:none;">🎴</div>' : '<div class="col-fake">🎴</div>') +
+        buildImgTag(it, 'col-fake') +
       '</div>' +
       '<div class="col-badges">' + (onMine ? '<span class="cb-pick">⛏</span>' : '') + (onAvatar ? '<span class="cb-star">⭐</span>' : '') + '</div>' +
       '<div class="col-hourglass">⏳ ' + durStr + '</div>' +
@@ -1351,14 +1388,14 @@ function tickPoints() {
   lastTick = now;
   if (fireActiveUntil() > now) {
     state.points = (state.points || 0) + ratePerSecond() * dt;
-    if (Math.random() < 0.12) saveState();
+    if (Math.random() < 0.15) saveState();
   }
   renderPointsChip();
   updateFireStage();
 }
 function renderPointsChip() {
   const chip = document.getElementById('points-chip');
-  if (chip) chip.textContent = 'Gems: ' + (state.points || 0).toFixed(4);
+  if (chip) chip.textContent = 'Gems: ' + (state.points || 0).toFixed(6);
 }
 
 /* ================= ВХОД, TonConnect ================= */
@@ -1549,7 +1586,7 @@ connectBtn.addEventListener('click', async () => {
   }
 });
 
-setInterval(tickPoints, 500);
+setInterval(tickPoints, 100);
 if (window.Telegram?.WebApp) window.Telegram.WebApp.expand();
 </script>
 </body>
