@@ -23,7 +23,6 @@
       --muted: #9aa3bd;
       --dim: #5d657d;
       --key-shadow-pink: 0 4px 0 #8f0d45, 0 8px 22px rgba(255, 42, 133, .28);
-      --key-shadow-cyan: 0 4px 0 #007788, 0 8px 22px rgba(0, 229, 255, .24);
       --key-shadow-dark: 0 3px 0 #040407, 0 6px 14px rgba(0, 0, 0, .55);
     }
     body {
@@ -212,45 +211,47 @@
 
     .bf-center {
       position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: 41%; aspect-ratio: 1; border-radius: 50%;
+      width: 44%; aspect-ratio: 1; border-radius: 50%;
       background:
-        radial-gradient(circle at 50% 78%, rgba(255,72,0,.55), rgba(255,158,0,.22) 48%, rgba(12,6,8,.96) 82%),
-        radial-gradient(circle at 35% 25%, rgba(0,229,255,.08), transparent 60%);
-      border: 1.5px solid rgba(255,158,0,.6);
-      box-shadow: inset 0 -10px 24px rgba(255,90,0,.35), 0 10px 30px rgba(0,0,0,.7);
+        radial-gradient(circle at 50% 76%, rgba(255,95,16,.35), rgba(255,158,0,.12) 52%, rgba(9,10,16,.96) 84%);
+      border: 1.5px solid rgba(255,158,0,.55);
+      box-shadow: inset 0 -10px 24px rgba(255,90,0,.28), 0 10px 30px rgba(0,0,0,.75);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       overflow: hidden; cursor: pointer;
     }
-    .bf-hearth-glow {
-      position: absolute; bottom: 16%; width: 72%; height: 22%; border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,135,20,.65), rgba(255,42,0,0) 75%);
-      filter: blur(5px); pointer-events: none;
+    .bf-art {
+      position: relative; width: 84%; height: 74%;
+      display: flex; align-items: flex-end; justify-content: center;
+      pointer-events: none;
     }
-    .bf-logs { position: absolute; bottom: 20%; width: 60%; height: 14px; display: none; }
-    .bf-logs i {
-      position: absolute; height: 8px; width: 66%; border-radius: 5px;
-      background: linear-gradient(90deg, #24130b, #5b3116 55%, #2b160d);
-      box-shadow: 0 0 8px rgba(255,90,0,.35);
+    .bf-svg-logs {
+      width: 100%; height: auto; display: block;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,.65));
     }
-    .bf-logs i:nth-child(1) { transform: rotate(-16deg); left: 1%; top: 2px; }
-    .bf-logs i:nth-child(2) { transform: rotate(16deg); right: 1%; top: 2px; }
-    .bf-flames { position: absolute; bottom: 25%; width: 100%; height: 54%; display: none; }
-    .bf-flames i {
-      position: absolute; bottom: 0; left: 50%; border-radius: 50% 50% 36% 36% / 65% 65% 28% 28%;
-      transform-origin: 50% 100%; filter: blur(.5px);
+    .bf-svg-flames {
+      position: absolute; left: 50%; bottom: 24%;
+      width: 74%; height: auto; transform: translateX(-50%) scale(0);
+      transform-origin: 50% 92%;
+      opacity: 0; pointer-events: none;
+      filter: drop-shadow(0 0 14px rgba(255,120,0,.65));
+      transition: transform .3s ease, opacity .3s ease;
     }
-    .bf-flames i:nth-child(1) { width: 60%; height: 96%; margin-left: -30%; background: radial-gradient(ellipse at 50% 85%, #fff0a8, #ff8800 54%, rgba(255,35,0,0) 82%); animation: flameA .56s ease-in-out infinite alternate; }
-    .bf-flames i:nth-child(2) { width: 34%; height: 64%; margin-left: -17%; background: radial-gradient(ellipse at 50% 88%, #ffffff, #ffbe0b 58%, rgba(255,110,0,0) 86%); animation: flameB .4s ease-in-out infinite alternate; }
-    .bf-flames i:nth-child(3) { width: 46%; height: 78%; margin-left: -23%; background: radial-gradient(ellipse at 50% 90%, #ffe699, #ff4d00 62%, rgba(255,30,0,0) 88%); animation: flameC .48s ease-in-out infinite alternate; }
-    @keyframes flameA { 0% { transform: translateX(-8%) scale(1, .92) rotate(-3deg); } 100% { transform: translateX(8%) scale(1.08, 1.16) rotate(4deg); } }
-    @keyframes flameB { 0% { transform: translateX(10%) scale(.9, .86); } 100% { transform: translateX(-9%) scale(1.12, 1.2); } }
-    @keyframes flameC { 0% { transform: scale(.86, .82) rotate(5deg); } 100% { transform: scale(1.1, 1.14) rotate(-4deg); } }
-    .bf-embers { position: absolute; bottom: 26%; width: 66%; height: 22%; display: flex; align-items: flex-end; justify-content: center; gap: 7%; }
-    .bf-embers i { width: 13%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #ff8c24, #6d1800 78%); box-shadow: 0 0 10px rgba(255,110,0,.65); animation: emberGlow 2.2s ease-in-out infinite; }
-    .bf-embers i:nth-child(2) { animation-delay: .65s; }
-    .bf-embers i:nth-child(3) { animation-delay: 1.25s; }
-    @keyframes emberGlow { 0%, 100% { opacity: .4; transform: scale(.84); } 50% { opacity: 1; transform: scale(1.14); } }
-    .bf-status { position: absolute; bottom: 7%; width: 100%; text-align: center; font-size: 9.5px; font-weight: 800; color: var(--amber); z-index: 2; padding: 0 6px; }
+    .bf-flame-outer { transform-origin: 50% 92%; animation: cgFlameOuter 1.1s ease-in-out infinite alternate; }
+    .bf-flame-mid { transform-origin: 50% 92%; animation: cgFlameMid .82s ease-in-out infinite alternate; }
+    .bf-flame-inner { transform-origin: 50% 92%; animation: cgFlameInner .62s ease-in-out infinite alternate; }
+    @keyframes cgFlameOuter {
+      0% { transform: rotate(-2.5deg) scale(1, .96); }
+      100% { transform: rotate(2.5deg) scale(1.04, 1.06); }
+    }
+    @keyframes cgFlameMid {
+      0% { transform: rotate(2.5deg) scale(.97, 1.02); }
+      100% { transform: rotate(-2.5deg) scale(1.05, .97); }
+    }
+    @keyframes cgFlameInner {
+      0% { transform: scale(.94, .95); }
+      100% { transform: scale(1.06, 1.07); }
+    }
+    .bf-status { position: relative; margin-top: 2px; width: 100%; text-align: center; font-size: 9px; font-weight: 800; color: var(--amber); z-index: 2; padding: 0 6px; }
 
     .bf-plus {
       position: absolute; right: 2px; bottom: 2px; z-index: 3;
@@ -264,18 +265,27 @@
     }
     .bf-plus:active { transform: scale(.92); }
 
-    .bf-stage.ignite .bf-embers { display: none; }
-    .bf-stage.ignite .bf-flames, .bf-stage.ignite .bf-logs { display: block; }
-    .bf-stage.ignite .bf-flames i { animation: igniteGrow 2.2s ease-out forwards, flameA .56s ease-in-out infinite alternate; }
-    .bf-stage.ignite .bf-flames i:nth-child(2) { animation: igniteGrow 2.2s ease-out forwards, flameB .4s ease-in-out infinite alternate; }
-    .bf-stage.ignite .bf-flames i:nth-child(3) { animation: igniteGrow 2.2s ease-out forwards, flameC .48s ease-in-out infinite alternate; }
-    @keyframes igniteGrow { 0% { transform: scale(.1, .05); opacity: .3; } 55% { transform: scale(1.18, 1.32); opacity: 1; } 100% { transform: scale(1, 1); opacity: 1; } }
-    .bf-stage.burning .bf-embers { display: none; }
-    .bf-stage.burning .bf-flames, .bf-stage.burning .bf-logs { display: block; }
-    .bf-stage.burning .bf-center { border-color: var(--amber); box-shadow: inset 0 -12px 28px rgba(255,140,0,.45), 0 0 34px rgba(255,158,0,.42), 0 10px 30px rgba(0,0,0,.6); }
-    .bf-stage.ashes .bf-flames { display: none; }
-    .bf-stage.ashes .bf-logs { display: none; }
-    .bf-stage.ashes .bf-embers { display: flex; }
+    .bf-stage.ignite .bf-svg-flames {
+      opacity: 1;
+      animation: cgIgnitePop 2.2s ease-out forwards;
+    }
+    @keyframes cgIgnitePop {
+      0% { transform: translateX(-50%) scale(.15); opacity: .2; }
+      55% { transform: translateX(-50%) scale(1.16); opacity: 1; }
+      100% { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+    .bf-stage.burning .bf-svg-flames {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    .bf-stage.burning .bf-center {
+      border-color: var(--amber);
+      box-shadow: inset 0 -12px 28px rgba(255,140,0,.42), 0 0 34px rgba(255,158,0,.4), 0 10px 30px rgba(0,0,0,.6);
+    }
+    .bf-stage.ashes .bf-svg-flames {
+      opacity: 0;
+      transform: translateX(-50%) scale(0);
+    }
 
     .gems-line { text-align: center; font-size: 13px; color: var(--muted); margin: 14px 16px 6px; line-height: 1.45; }
     .gems-line b { color: var(--cyan); font-variant-numeric: tabular-nums; }
@@ -469,10 +479,42 @@
   <div class="bf-stage ashes" id="bf-stage">
     <div class="bf-ring" id="bf-ring"></div>
     <div class="bf-center" id="bf-center" title="Костёр">
-      <div class="bf-hearth-glow"></div>
-      <div class="bf-logs"><i></i><i></i></div>
-      <div class="bf-flames"><i></i><i></i><i></i></div>
-      <div class="bf-embers"><i></i><i></i><i></i><i></i></div>
+      <div class="bf-art">
+        <svg class="bf-svg-flames" viewBox="0 0 140 150" aria-hidden="true">
+          <g class="bf-flame-outer">
+            <path fill="#ff7a00" d="M70 6C82 28 96 42 94 62c9-6 15-16 18-28 7 16 10 34 4 53-4 14-14 26-26 36-8 6-22 10-34 10-16 0-30-7-38-19-10-15-9-37 1-54 4-7 9-12 13-16 0 11 4 19 11 23-3-22 6-46 24-67z"/>
+            <path fill="#ff7a00" d="M26 42c-4 7-5 14-2 20 3-4 5-9 6-14l-4-6zm88-4c3 6 4 12 2 18-3-4-4-8-5-13l3-5z"/>
+          </g>
+          <g class="bf-flame-mid">
+            <path fill="#ffa800" d="M70 30c8 17 17 28 15 44 7-5 12-12 14-21 5 12 6 26 1 40-4 11-12 20-22 27-6 4-16 7-26 7-12 0-22-5-28-14-7-11-6-27 2-39 3-5 6-9 9-12 0 8 3 14 8 17-2-16 5-34 19-49z"/>
+          </g>
+          <g class="bf-flame-inner">
+            <path fill="#ffd84d" d="M70 58c6 12 11 20 10 31 5-3 8-8 10-15 3 9 3 18 0 28-3 8-8 14-15 19-4 3-11 5-18 5-8 0-15-3-19-10-5-8-4-19 2-27 2-4 4-6 6-8 0 6 2 10 6 12-1-11 4-24 14-35z"/>
+          </g>
+        </svg>
+        <svg class="bf-svg-logs" viewBox="0 0 180 84" aria-hidden="true">
+          <g stroke="#2c1409" stroke-width="2.2" stroke-linejoin="round">
+            <path fill="#6d3518" d="M24 44l106-14c5-1 9 3 8 8l-2 10c-1 4-4 7-9 7L26 57c-5 0-8-4-7-8l1-3c1-1 2-2 4-2z"/>
+            <path fill="#8c4722" d="M148 35l22 10c4 2 5 7 3 11l-3 6c-2 4-7 5-11 3l-22-10c-4-2-5-7-3-11l3-6c2-4 7-5 11-3z"/>
+            <ellipse cx="163" cy="54" rx="8" ry="11" transform="rotate(24 163 54)" fill="#c87b3c"/>
+            <path fill="none" stroke="#6d3518" stroke-width="1.3" d="M161 48c3 1 5 5 4 9m-4-12c5 2 8 7 6 13"/>
+            <path fill="#5d2c13" d="M74 16l22 44c2 5-1 10-6 12l-9 3c-5 2-10-1-12-6L55 25c-2-5 1-10 6-12l7-2c3-1 5 2 6 5z"/>
+            <path fill="#7c3e1d" d="M108 18l18 42c2 5-1 10-6 12l-9 3c-5 2-10-1-12-6L81 27c-2-5 1-10 6-12l15-2c3 0 5 2 6 5z"/>
+            <path fill="#87431f" d="M12 46l24 6c5 1 8 6 7 11l-2 8c-1 5-6 8-11 7l-24-6c-5-1-8-6-7-11l2-8c1-5 6-8 11-7z"/>
+            <ellipse cx="22" cy="61" rx="9" ry="12" transform="rotate(14 22 61)" fill="#c87b3c"/>
+            <path fill="none" stroke="#6d3518" stroke-width="1.3" d="M20 55c3 1 5 6 4 10m-4-13c5 2 8 8 6 14"/>
+            <path fill="#74391a" d="M46 53l18 7c5 2 7 7 5 12l-3 8c-2 5-7 7-12 5l-18-7c-5-2-7-7-5-12l3-8c2-5 7-7 12-5z"/>
+            <ellipse cx="53" cy="69" rx="9" ry="11" transform="rotate(20 53 69)" fill="#c87b3c"/>
+            <path fill="none" stroke="#6d3518" stroke-width="1.3" d="M51 63c3 1 5 5 4 9m-4-12c5 2 7 7 6 13"/>
+            <path fill="#673216" d="M84 55l18 7c5 2 7 7 5 12l-3 7c-2 5-7 7-12 5l-18-7c-5-2-7-7-5-12l3-7c2-5 7-7 12-5z"/>
+            <ellipse cx="91" cy="70" rx="8.5" ry="10.5" transform="rotate(20 91 70)" fill="#c87b3c"/>
+            <path fill="none" stroke="#6d3518" stroke-width="1.3" d="M89 65c3 1 4 5 3 8m-3-11c4 2 7 7 5 12"/>
+            <path fill="#7b3d1c" d="M120 49l22 10c5 2 7 7 5 12l-3 7c-2 5-7 7-12 5l-22-10c-5-2-7-7-5-12l3-7c2-5 7-7 12-5z"/>
+            <ellipse cx="129" cy="66" rx="9" ry="11" transform="rotate(24 129 66)" fill="#c87b3c"/>
+            <path fill="none" stroke="#6d3518" stroke-width="1.3" d="M127 60c3 1 5 5 4 9m-4-12c5 2 8 7 6 13"/>
+          </g>
+        </svg>
+      </div>
       <div class="bf-status" id="bf-status">Костёр погас</div>
     </div>
     <div class="bf-plus" id="bf-plus" title="Подкинуть NFT в костёр">+</div>
@@ -858,40 +900,48 @@ function loadTonWeb() {
   });
 }
 
+function toFriendlyTonAddress(rawOrFriendly) {
+  if (!rawOrFriendly || !window.TonWeb) return rawOrFriendly;
+  const addr = new TonWeb.utils.Address(String(rawOrFriendly).trim());
+  return addr.toString(true, true, false);
+}
+
 async function sendNftToProjectAddress(nftAddress, destAddress, pct, x2, label, onSuccess) {
   if (!tonConnectUI || !tonConnectUI.wallet) { toast('Сначала подключи кошелёк'); return; }
-  const durLabel = fmtDuration(burnDurationMs(x2 ? pct * 2 : pct));
-  const boostLabel = fmtPct(x2 ? pct * 2 : pct);
-  const targetName = x2 ? 'Donate project (×2)' : 'Fair TON wallet';
-  const confirmed = window.confirm(
-    'Подтверди сжигание NFT в костре:\n' +
-    (label ? label + '\n' : '') +
-    'Адрес: ' + targetName + '\n' +
-    'Буст: +' + boostLabel + ' · Время горения: ' + durLabel + '\n\n' +
-    'Отправить транзакцию в кошелёк?'
-  );
-  if (!confirmed) { toast('Отправка отменена'); return; }
+  const senderRaw = myWalletAddr || (tonConnectUI.wallet.account && tonConnectUI.wallet.account.address);
+  if (!senderRaw) { toast('Адрес кошелька не определён'); return; }
   try { await loadTonWeb(); } catch (e) { toast('TonWeb не загрузился — попробуй ещё раз'); return; }
   try {
-    toast('Подтверди перевод в кошельке…');
+    const nftFriendly = toFriendlyTonAddress(nftAddress);
+    const destFriendly = toFriendlyTonAddress(destAddress || BURN_ADDRESS);
+    const senderFriendly = toFriendlyTonAddress(senderRaw);
+    toast('Подтверди транзакцию в кошельке…');
     const cell = new TonWeb.boc.Cell();
-    cell.bits.writeUint(0x5fcc3c14, 32);
+    cell.bits.writeUint(0x5fcc3d14, 32);
     cell.bits.writeUint(0, 64);
-    cell.bits.writeAddress(new TonWeb.Address(destAddress || BURN_ADDRESS));
-    cell.bits.writeAddress(new TonWeb.Address(myWalletAddr || tonConnectUI.wallet.account.address));
-    cell.bits.writeUint(0, 1);
+    cell.bits.writeAddress(new TonWeb.utils.Address(destFriendly));
+    cell.bits.writeAddress(new TonWeb.utils.Address(senderFriendly));
+    cell.bits.writeBit(false);
     cell.bits.writeCoins(new TonWeb.utils.BN('10000000'));
     cell.bits.writeBit(false);
     const boc = await cell.toBoc();
     const body = TonWeb.utils.bytesToBase64(boc);
     await tonConnectUI.sendTransaction({
-      validUntil: Math.floor(Date.now() / 1000) + 300,
-      messages: [{ address: nftAddress, amount: '50000000', payload: body }]
+      validUntil: Math.floor(Date.now() / 1000) + 600,
+      network: '-239',
+      messages: [{ address: nftFriendly, amount: '60000000', payload: body }]
     });
-    onSuccess();
+    if (typeof onSuccess === 'function') onSuccess();
   } catch (e) {
-    console.error(e);
-    toast('Транзакция не подписана — проверь кошелёк');
+    console.error('sendNftToProjectAddress error:', e);
+    const msg = (e && (e.message || e.errorMessage)) || '';
+    if (/reject|cancel|declin|300/i.test(msg)) {
+      toast('Перевод отклонён в кошельке');
+    } else if (/network|chain/i.test(msg)) {
+      toast('Проверь сеть кошелька — нужен Mainnet');
+    } else {
+      toast('Транзакция не подтверждена: проверь TON на газ и сеть');
+    }
   }
 }
 
