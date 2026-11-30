@@ -12,7 +12,6 @@
     :root {
       --pink: #ff2a85;
       --cyan: #00e5ff;
-      --blue-cp: #0a244c;
       --amber: #ff9e00;
       --bg: #06060a;
       --bg-elev: #0d0e16;
@@ -41,22 +40,22 @@
     }
     .accent-yellow { color: var(--amber); text-shadow: 0 0 12px rgba(255, 158, 0, .4); }
     .footer-note {
-      display: block; text-align: center; padding: 2px 12px 4px;
-      text-decoration: none; cursor: pointer;
+      display: block; text-align: center; padding: 4px 12px 6px;
+      text-decoration: none; cursor: pointer; flex-shrink: 0;
     }
     .gta6-sub {
-      font-size: 7.5px; font-weight: 800; letter-spacing: 2.3px; text-transform: uppercase;
-      color: var(--cyan); opacity: .92; display: block; margin-bottom: 1px;
+      font-size: 8px; font-weight: 800; letter-spacing: 2.4px; text-transform: uppercase;
+      color: var(--cyan); opacity: .95; display: block; margin-bottom: 1px;
     }
     .gta6-brand {
-      display: inline-block; font-size: 16px; font-weight: 900; font-style: italic;
+      display: inline-block; font-size: 18px; font-weight: 900; font-style: italic;
       letter-spacing: 1px; line-height: 1.05;
       background: linear-gradient(180deg, #ff70b8 0%, #ff2a85 48%, #ff9e00 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
-      filter: drop-shadow(0 0 12px rgba(255, 42, 133, .45));
+      filter: drop-shadow(0 0 12px rgba(255, 42, 133, .5));
     }
     .gta6-roman {
-      display: inline-block; margin-left: 4px; font-size: 10px; font-weight: 900;
+      display: inline-block; margin-left: 4px; font-size: 11px; font-weight: 900;
       font-style: normal; letter-spacing: 1px; color: var(--cyan);
       text-shadow: 0 0 10px rgba(0, 229, 255, .55); vertical-align: top;
     }
@@ -65,22 +64,9 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       min-height: 100vh; padding: 24px; text-align: center; position: relative; overflow: hidden;
     }
-    #login-screen::before {
-      content: ''; position: absolute; left: 0; right: 0; height: 2px; top: 0;
-      background: linear-gradient(90deg, transparent, var(--cyan), var(--pink), transparent);
-      box-shadow: 0 0 18px var(--cyan), 0 0 28px var(--pink);
-      opacity: .65; pointer-events: none;
-      animation: keyScan 5.5s linear infinite;
-    }
-    @keyframes keyScan {
-      0% { top: 6%; opacity: 0; }
-      10% { opacity: .75; }
-      90% { opacity: .75; }
-      100% { top: 94%; opacity: 0; }
-    }
     .logo {
       font-size: 46px; font-weight: 900; letter-spacing: 2px; margin-bottom: 10px;
-      color: #fff; text-transform: uppercase; position: relative;
+      color: #fff; text-transform: uppercase;
       text-shadow: 0 0 24px rgba(0, 229, 255, .25);
     }
     .logo .gems { color: var(--pink); text-shadow: 0 0 20px rgba(255, 42, 133, .65); }
@@ -90,7 +76,6 @@
       font-size: 12px; font-weight: 900; letter-spacing: 1.5px;
       padding: 5px 12px; border-radius: 6px;
       background: linear-gradient(135deg, rgba(255, 42, 133, .28), rgba(0, 229, 255, .12));
-      box-shadow: 0 0 16px rgba(255, 42, 133, .3);
     }
     .tagline { font-size: 14px; color: var(--muted); margin-bottom: 30px; max-width: 310px; line-height: 1.6; }
     #age-check {
@@ -104,11 +89,9 @@
       border: none; padding: 15px 24px; border-radius: 12px;
       font-size: 14px; font-weight: 900; cursor: pointer;
       width: 100%; max-width: 320px; letter-spacing: .6px; text-transform: uppercase;
-      transition: transform .1s ease, box-shadow .15s ease, opacity .2s ease;
       background: linear-gradient(135deg, var(--pink), #ff6a3d);
       color: #fff; box-shadow: var(--key-shadow-pink);
     }
-    #connect-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #8f0d45, 0 4px 12px rgba(255, 42, 133, .25); }
     #connect-btn:disabled { opacity: .38; cursor: not-allowed; box-shadow: none; }
     #status { margin-top: 18px; font-size: 13px; color: var(--muted); max-width: 320px; line-height: 1.55; }
     #status.error { color: #ff5c8a; }
@@ -128,7 +111,7 @@
       padding: 5px 12px; border-bottom: 1px solid var(--border);
       display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
       width: 100%; max-width: 100vw;
-      background: rgba(8, 9, 15, .92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: rgba(8, 9, 15, .92); backdrop-filter: blur(14px);
       z-index: 5; flex-shrink: 0;
     }
     .brand-col { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0; }
@@ -179,8 +162,8 @@
 
     .bar-sign-wrap { display: flex; justify-content: center; margin: 4px 10px 4px; flex-shrink: 0; }
     .bar-sign {
-      position: relative; max-width: 376px; width: 100%;
-      padding: 5px 12px; border-radius: 11px; text-align: center;
+      position: relative; max-width: 396px; width: 100%;
+      padding: 6px 12px; border-radius: 11px; text-align: center;
       background:
         repeating-linear-gradient(92deg, rgba(255,170,90,.05) 0px, rgba(255,170,90,.05) 2px, transparent 2px, transparent 9px),
         linear-gradient(180deg, #4b2814 0%, #2c1509 55%, #1d0d05 100%);
@@ -196,34 +179,34 @@
       100% { box-shadow: 0 0 20px rgba(255, 158, 0, .78), inset 0 0 16px rgba(255, 42, 133, .45), 0 6px 18px rgba(0, 0, 0, .75); }
     }
     .bar-sign-text {
-      font-size: 10.5px; font-weight: 900; letter-spacing: .35px; color: #ffe7b3;
+      font-size: 11px; font-weight: 900; letter-spacing: .35px; color: #ffe7b3;
       text-shadow: 0 0 10px rgba(255, 158, 0, .65), 0 2px 2px rgba(0, 0, 0, .9);
-      line-height: 1.3; text-align: center;
+      line-height: 1.32; text-align: center;
     }
     .bar-sign-text b { color: var(--cyan); text-shadow: 0 0 8px rgba(0, 229, 255, .5); }
 
     @keyframes cyberBorderGlow {
       0% {
         border-color: var(--cyan);
-        box-shadow: 0 0 12px rgba(0, 229, 255, .55), inset 0 0 8px rgba(0, 229, 255, .22);
+        box-shadow: 0 0 14px rgba(0, 229, 255, .62), inset 0 0 10px rgba(0, 229, 255, .24);
       }
       50% {
         border-color: var(--pink);
-        box-shadow: 0 0 16px rgba(255, 42, 133, .65), inset 0 0 10px rgba(255, 42, 133, .25);
+        box-shadow: 0 0 18px rgba(255, 42, 133, .72), inset 0 0 12px rgba(255, 42, 133, .28);
       }
       100% {
         border-color: var(--cyan);
-        box-shadow: 0 0 12px rgba(0, 229, 255, .55), inset 0 0 8px rgba(0, 229, 255, .22);
+        box-shadow: 0 0 14px rgba(0, 229, 255, .62), inset 0 0 10px rgba(0, 229, 255, .24);
       }
     }
 
     .arena-wrap {
-      max-width: 396px; width: 100%; margin: 0 auto; padding: 0 10px;
+      max-width: 404px; width: 100%; margin: 0 auto; padding: 2px 10px 0;
       flex: 1; min-height: 0;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
     }
     .cg-grid-2x3 {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
       width: 100%; margin: 0 auto; flex-shrink: 0;
     }
     .cg-cell-card {
@@ -239,17 +222,17 @@
     .cg-cell-card:nth-child(3n) { animation-delay: -2.1s; }
     .cg-cell-card:active { transform: scale(.97); }
     .cg-art-box {
-      position: relative; width: 100%; height: 104px; overflow: hidden;
+      position: relative; width: 100%; height: 124px; overflow: hidden;
       background: linear-gradient(165deg, rgba(0, 229, 255, .14), rgba(8, 16, 36, .95));
       display: flex; align-items: center; justify-content: center;
     }
     .cg-art-box img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block; }
     .cg-plus-empty {
       width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
-      font-size: 22px; font-weight: 900; color: var(--cyan); opacity: .88;
+      font-size: 24px; font-weight: 900; color: var(--cyan); opacity: .9;
     }
     .cg-cell-card .bc-star {
-      position: absolute; top: 3px; left: 3px; z-index: 2;
+      position: absolute; top: 4px; left: 4px; z-index: 2;
       font-size: 9px; background: rgba(5, 12, 26, .88); border-radius: 5px; padding: 1px 4px;
       border: 1px solid rgba(255, 214, 0, .75); color: #ffd700; pointer-events: none;
     }
@@ -257,55 +240,55 @@
       background: linear-gradient(90deg, #061b3a 0%, #102b5c 50%, #061b3a 100%);
       border-top: 1px solid rgba(0, 229, 255, .7);
       color: #9cf6ff;
-      font-size: 8.5px; font-weight: 900; letter-spacing: .2px;
-      text-align: center; padding: 3px 3px;
+      font-size: 9px; font-weight: 900; letter-spacing: .2px;
+      text-align: center; padding: 4px 3px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       text-shadow: 0 0 8px rgba(0, 229, 255, .55);
     }
 
     .hearth-box {
-      position: relative; width: 236px; margin: 6px auto 0;
+      position: relative; width: 280px; margin: 2px auto 0;
       padding: 0; cursor: pointer; flex-shrink: 0;
       display: flex; flex-direction: column; align-items: center;
     }
     .hearth-art {
-      position: relative; width: 236px; height: 96px;
+      position: relative; width: 280px; height: 126px;
       display: flex; align-items: flex-end; justify-content: center;
       pointer-events: none;
     }
     .smoke-layer {
-      position: absolute; left: 50%; top: 2px; width: 90px; height: 50px;
+      position: absolute; left: 50%; top: 4px; width: 110px; height: 56px;
       transform: translateX(-50%); pointer-events: none; opacity: 1;
       transition: opacity .35s ease;
     }
     .hearth-box.burning .smoke-layer, .hearth-box.ignite .smoke-layer { opacity: .15; }
     .smoke-p {
-      position: absolute; bottom: 0; width: 16px; height: 16px; border-radius: 50%;
+      position: absolute; bottom: 0; width: 18px; height: 18px; border-radius: 50%;
       background: radial-gradient(circle, rgba(215, 224, 240, .42), rgba(140, 152, 175, .08) 70%, transparent 100%);
       filter: blur(4px);
       animation: smokeRise 3.2s ease-out infinite;
     }
     .smoke-p:nth-child(1) { left: 26%; animation-delay: 0s; }
-    .smoke-p:nth-child(2) { left: 46%; width: 20px; height: 20px; animation-delay: .8s; }
-    .smoke-p:nth-child(3) { left: 62%; width: 14px; height: 14px; animation-delay: 1.6s; }
-    .smoke-p:nth-child(4) { left: 38%; width: 18px; height: 18px; animation-delay: 2.4s; }
+    .smoke-p:nth-child(2) { left: 46%; width: 22px; height: 22px; animation-delay: .8s; }
+    .smoke-p:nth-child(3) { left: 62%; width: 16px; height: 16px; animation-delay: 1.6s; }
+    .smoke-p:nth-child(4) { left: 38%; width: 20px; height: 20px; animation-delay: 2.4s; }
     @keyframes smokeRise {
       0% { transform: translate(0, 4px) scale(.55); opacity: 0; }
       20% { opacity: .55; }
       75% { opacity: .25; }
-      100% { transform: translate(10px, -36px) scale(1.5); opacity: 0; }
+      100% { transform: translate(10px, -38px) scale(1.5); opacity: 0; }
     }
 
     .bf-svg-logs {
-      width: 174px; height: auto; display: block; margin: 0 auto;
-      filter: drop-shadow(0 6px 10px rgba(0,0,0,.75));
+      width: 214px; height: auto; display: block; margin: 0 auto 10px;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,.8));
     }
     .bf-svg-flames {
-      position: absolute; left: 50%; bottom: 38%;
-      width: 82px; height: auto; transform: translateX(-50%) scale(0);
+      position: absolute; left: 50%; bottom: 42%;
+      width: 108px; height: auto; transform: translateX(-50%) scale(0);
       transform-origin: 50% 92%;
       opacity: 0; pointer-events: none;
-      filter: drop-shadow(0 0 12px rgba(255,120,0,.72));
+      filter: drop-shadow(0 0 16px rgba(255,120,0,.82));
       transition: transform .3s ease, opacity .3s ease;
     }
     .bf-flame-outer { transform-origin: 50% 92%; animation: cgFlameOuter 1.1s ease-in-out infinite alternate; }
@@ -329,19 +312,19 @@
     }
     @keyframes cgIgnitePop {
       0% { transform: translateX(-50%) scale(.15); opacity: .2; }
-      55% { transform: translateX(-50%) scale(1.05); opacity: 1; }
-      100% { transform: translateX(-50%) scale(.82); opacity: 1; }
+      55% { transform: translateX(-50%) scale(1.12); opacity: 1; }
+      100% { transform: translateX(-50%) scale(.96); opacity: 1; }
     }
     .hearth-box.burning .bf-svg-flames {
       opacity: 1;
-      transform: translateX(-50%) scale(.82);
+      transform: translateX(-50%) scale(.96);
     }
 
     .bf-plus {
-      position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); z-index: 3;
-      width: 34px; height: 34px; border-radius: 10px;
+      position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 3;
+      width: 36px; height: 36px; border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 19px; font-weight: 900; color: #fff;
+      font-size: 20px; font-weight: 900; color: #fff;
       background: linear-gradient(135deg, var(--pink), var(--amber));
       border: 1.5px solid rgba(0,229,255,.75);
       box-shadow: 0 0 16px rgba(255,42,133,.5), 0 0 12px rgba(0,229,255,.38), 0 4px 10px rgba(0,0,0,.65);
@@ -375,17 +358,6 @@
     }
     .card h3 { font-size: 15px; margin-bottom: 8px; font-weight: 800; letter-spacing: .3px; color: #fff; }
     .card p { font-size: 13px; color: var(--muted); line-height: 1.58; }
-
-    .fire-hud-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;
-    }
-    .fire-hud-cell {
-      background: rgba(6, 8, 15, .85); border: 1px solid rgba(255, 158, 0, .42);
-      border-radius: 12px; padding: 11px 12px;
-    }
-    .fire-hud-lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
-    .fire-hud-val { font-size: 15px; font-weight: 900; color: var(--amber); margin-top: 3px; font-variant-numeric: tabular-nums; }
-    .fire-hud-val.cyan { color: var(--cyan); }
 
     .nft-stats { display: flex; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
     .nft-stats .stat { font-size: 12px; color: var(--muted); }
@@ -469,7 +441,7 @@
     .ref-table .rt-head { background: rgba(0,229,255,.08); color: var(--cyan); font-weight: 900; text-transform: uppercase; letter-spacing: .4px; }
     .ref-table .rt-row b { color: #fff; }
 
-    .col-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+    .col-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
     .col-toggle-btn {
       background: rgba(0, 229, 255, .1); border: 1px solid rgba(0, 229, 255, .38);
       color: var(--cyan); border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
@@ -630,18 +602,8 @@
   <div class="card">
     <h3>Коллекция кошелька</h3>
     <p id="collection-sub">Подключи кошелёк, чтобы загрузить NFT.</p>
-    <div class="fire-hud-row">
-      <div class="fire-hud-cell">
-        <div class="fire-hud-lbl">⏳ Осталось гореть</div>
-        <div class="fire-hud-val" id="hud-fire-left">0ч 00м 00с</div>
-      </div>
-      <div class="fire-hud-cell">
-        <div class="fire-hud-lbl">💎 Добыча Gems / сек</div>
-        <div class="fire-hud-val cyan" id="hud-gems-min">0.0001</div>
-      </div>
-    </div>
     <div class="col-toolbar">
-      <span style="font-size:10.5px;color:var(--dim);">⭐ — аватар · ⛏ — добыча · 🔥 — буст · ⏳ — время</span>
+      <span style="font-size:10.5px;color:var(--dim);">⭐ — аватар · ⛏ — добыча · 🔥 — буст по floor · ⏳ — время</span>
       <button type="button" class="col-toggle-btn" id="col-toggle-btn">Развернуть все</button>
     </div>
     <div id="collection-grid"></div>
@@ -702,13 +664,13 @@
     <div class="bcm-addr" id="burn-addr-fair">
       <span class="sub-x2-badge" style="background:linear-gradient(135deg,var(--cyan),#4895ef);color:#04121e;">Fair</span>
       <div class="bca-name">Fair TON wallet</div>
-      <div class="bca-note">Сжигание NFT честно: без множителя. Буст по градации, время горения зависит от ценности NFT.</div>
+      <div class="bca-note">Сжигание NFT честно: без множителя. Буст и время зависят от floor-цены NFT.</div>
       <div class="bca-addr">UQCwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACNjA</div>
     </div>
     <div class="bcm-addr" id="burn-addr-donate">
       <span class="sub-x2-badge">x2</span>
       <div class="bca-name">Donate project</div>
-      <div class="bca-note">Сжигание NFT в фонд проекта: весь буст сжигания усиливается ×2.</div>
+      <div class="bca-note">Сжигание NFT в фонд проекта: буст ×2 и время горения ×1.5.</div>
       <div class="bca-addr">UQCptdQlbLP2jO-MLEdoJi-jaigjRSrhK9REV2b7sFhqQ8QP</div>
     </div>
     <button type="button" class="ref-copy" id="burn-choice-close" style="width:100%;">Закрыть</button>
@@ -745,73 +707,60 @@ const BURN_ADDRESS = 'UQCptdQlbLP2jO-MLEdoJi-jaigjRSrhK9REV2b7sFhqQ8QP';
 const FAIR_BURN_ADDRESS = 'UQCwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACNjA';
 
 const GIFT_CATALOG = [
-  { name: 'Chill Flames', floor: 3.8, bonus: 5, addr: 'EQBlBJ4n01pmYez5VPd8Wo598s8agbQCyVOjucXKxLDAi9r7' },
-  { name: 'Pool Floats', floor: 5.2, bonus: 6, addr: 'EQD1YFp12AGEgX6C3uiWh751EcRxPZo6GtBmHziY29jcbQzS' },
-  { name: 'Vice Creams', floor: 5.2, bonus: 6, addr: 'EQDc08YxzZWtlKAohSybNc3kXAkAPPtHch-jY_E6KMQ3b1mn' },
-  { name: 'Наборы настроения', floor: 5.7, bonus: 7, addr: 'EQBV5XozKA0e06Z5y6eL7pWrUUpEolbPhNdcNS0K4ZDk1jCs' },
-  { name: 'Stellar Rockets', floor: 6, bonus: 8, addr: 'EQDIruSTyxvq60gUH8j2kkj3qzoBrBaJy9WkKbeNNRasWe4j' },
-  { name: 'Домашние торты', floor: 6.1, bonus: 9, addr: 'EQCefrjhCD2_7HRIr2lmwt9ZaqeG_tdseBvADC66833kBS3y' },
-  { name: 'Clover Pins', floor: 6.3, bonus: 10, addr: 'EQAXHW9KVYYgDmLaUNcgzNPZ4WKGek97-ldsd0fPUHg4K7SU' },
-  { name: 'Moon Pendants', floor: 6.6, bonus: 11, addr: 'EQC7oPa-gJDZ6JRwW0WW4WH_Vjn7ioKmfDdFItD7nYFGdbuU' },
-  { name: 'Spring Baskets', floor: 6.9, bonus: 12, addr: 'EQCZ4-h65iTiWDPRPcLlS63gbcS40YBadEFLA4W-iIWUZld0' },
-  { name: 'Liberty Figures', floor: 7, bonus: 14, addr: 'EQBEngWldzev9oqzctu59Go9afX8HF8HksZ9pJ7x1bRJXsc7' },
-  { name: 'Snoop Doggs', floor: 7.2, bonus: 15, addr: 'EQAoJw7BpOcBD3y9voMuEQ-qhS3K4gtM-6EePLxkzk8iSifX' },
-  { name: 'Swag Bags', floor: 7.2, bonus: 17, addr: 'EQCgaTxb2wA_3Bi8Ec4FFNu8CauoHo0VPpnwxdrhAgOrOXvA' },
-  { name: 'Input Keys', floor: 7.6, bonus: 19, addr: 'EQBSIId7sMmlqN8oBGaMNtUeuaLeSQPUR1ByMwpnfWL3hhZq' },
-  { name: 'Light Swords', floor: 7.7, bonus: 22, addr: 'EQDRrfw5pgIC4e6NafUAx52Z9Ym6q1k26xxaXR_qx0LKJJ7D' },
-  { name: 'Myth Masks', floor: 9.6, bonus: 24, addr: 'EQAl7z15dToc3k4Znk77i9laWPU3HvNXkwhn76fgHcUi9YSa' },
-  { name: 'Злые глаза', floor: 10.2, bonus: 27, addr: 'EQDQ6DjRabTYSAxf2xrZsnsXtqcIm1bj9dF5x_h8lNjWPmH4' },
-  { name: 'Hanging Stars', floor: 11.5, bonus: 30, addr: 'EQB8zLzEOFQK3qTyMYgPD8BuzmNwblnouqaB80PW-s2E7nct' },
-  { name: 'Record Players', floor: 15.2, bonus: 34, addr: 'EQDr4xn5_GoCzDxhGJMek7fv3nm6W7bhRvlDSBjcNZul52tZ' },
-  { name: 'Хрустальные шары', floor: 16.1, bonus: 38, addr: 'EQAtgbhSHOqTxjuRLLOAab6T66FPcQWTNd_DT3VgCG1-tHJw' },
-  { name: 'Lucky Lockets', floor: 16.5, bonus: 43, addr: 'EQArKKrJoXA8ZF4wBoP88HfW1bB6WsD2fyZSoTThDNEZRcoo' },
-  { name: 'Snoop Cigars', floor: 19.3, bonus: 48, addr: 'EQA72Uevr_MHvzYwSCHJUK-uC6kd-w8kbxzhJ49WIiG-o6CD' },
-  { name: 'UFC Strikes', floor: 21, bonus: 53, addr: 'EQDaj18cd61VLZHCHsM7sKbfxBudD3gaSfcN02olVnQ3BCIB' },
-  { name: 'Редкие птицы', floor: 32.2, bonus: 60, addr: 'EQAIwEMO6wB8Iby8Va0EQGPkDWcVc6uUmMOfXmEyqZmM93sl' },
-  { name: 'Bling Binkies', floor: 32.3, bonus: 67, addr: 'EQARIAumGWBmKSv2BoMxtunCEFybIn6nimCq_laeqkD-AVSk' },
-  { name: 'Вечные розы', floor: 34, bonus: 75, addr: 'EQDumy3bnZYzV4bSWMSSZkmXqx50XuH5d9RlX_yEi2FNlivk' },
-  { name: 'Electric Skulls', floor: 36.6, bonus: 84, addr: 'EQAOYYJib8K6-91TjeOYRbWEtbtRJHXKoWltnULwdaqd7mR5' },
-  { name: 'Игрушечные медведи', floor: 43, bonus: 94, addr: 'EQC1gud6QO8NdJjVrqr7qFBMO0oQsktkvzhmIRoMKo8vxiyL' },
-  { name: 'Diamond Rings', floor: 45, bonus: 105, addr: 'EQCWh1lPltyTwCWxCXm4umL5tPZoXR8kTIcT-pd0JqoadLHo' },
-  { name: 'Voodoo Dolls', floor: 48.4, bonus: 117, addr: 'EQCNsmpHqRSY_Dxnyh6P0MMO7zcABf8sVvG0wr245pBzO3B3' },
-  { name: 'Винтажные сигары', floor: 50, bonus: 131, addr: 'EQACcQpR2fmdeENWdE2YGQWHVxSTyA8Zq4_k7rk_IaxCRXNe' },
-  { name: 'Bonded Rings', floor: 52.2, bonus: 147, addr: 'EQCMBgeRNOjZo6A_GpF4G66VTA8V4vpSitIZzJP3Qz4ZO5YM' },
-  { name: 'Kissed Frogs', floor: 54.9, bonus: 165, addr: 'EQDTro-ogJbS7o-OBD6bt2NysPt7SnGm5zfuRXGB1nE_rbGa' },
-  { name: 'Острые языки', floor: 56.7, bonus: 184, addr: 'EQBw2tO5UaJ4c_YXt3I8y5KD0k37staZxedV2O5HmryiK0dN' },
-  { name: 'Swiss Watches', floor: 71.9, bonus: 206, addr: 'EQBI07PXew94YQz7GwN72nPNGF6htSTOJkuU4Kx_bjTZv32U' },
-  { name: 'Gem Signets', floor: 79, bonus: 231, addr: 'EQAqtF5tZIgNZal80ChzdPMvZCN8OEbJCVJPn_0xNPghQJPW' },
-  { name: 'Ion Gems', floor: 89.6, bonus: 259, addr: 'EQDL7HMbca0FufrjHFcRoiLkEiOXkXoO_vH2gVUN8JNp4khK' },
-  { name: 'Low Riders', floor: 95.8, bonus: 289, addr: 'EQDCPq7QSUvCmq7kBhmDulxVdeFHKFc1wT9MQxnesanl1Hql' },
-  { name: 'Loot Bags', floor: 151, bonus: 324, addr: 'EQCE80Aln8YfldnQLwWMvOfloLGgmPY0eGDJz9ufG3gRui3D' },
-  { name: 'Браслеты из гвоздей', floor: 152.9, bonus: 363, addr: 'EQAZjuUJmbP-V4Ryowjexh7bIcdNrrojr0WKSpdggB0zbst5' },
-  { name: 'Westside Signs', floor: 152.9, bonus: 406, addr: 'EQDvZ_9Z3tJ9k6eELLtTeuQAz4yOOWyYFZfzqNv2dGJiHvrF' },
-  { name: 'Astral Shards', floor: 154.8, bonus: 454, addr: 'EQDIReleOkTxCD4g_XEm8xj0LYNg6-zMsTGAAwCA-vEbkGBu' },
-  { name: 'Хриплые лошади', floor: 186, bonus: 508, addr: 'EQCg0hbGPZjRBdcrE4yyPfMkdpZsYlVzlWQffqgT0r-r_4ya' },
-  { name: 'Героические шлемы', floor: 206, bonus: 569, addr: 'EQAlROpjm1k1mW30r61qRx3lYHsZkTKXVSiaHEIhOlnYA4oy' },
-  { name: 'Scared Cats', floor: 279.1, bonus: 637, addr: 'EQATuUGdvrjLvTWE5ppVFOVCqU2dlCLUnKTsu0n1JYm9la10' },
-  { name: 'Precious Peaches', floor: 304.7, bonus: 713, addr: 'EQA4i58iuS9DUYRtUZ97sZo5mnkbiYUBpWXQOe3dEUCcP1W8' },
-  { name: 'Капсулы Дурова', floor: 423, bonus: 798, addr: 'EQD9ikZq6xPgKjzmdBG0G0S80RvUJjbwgHrPZXDKc_wsE84w' },
-  { name: 'Собаки сопротивления', floor: 515.1, bonus: 893, addr: 'EQAHWCcCPemUaTE5FCrsMkD07LdYIlitIJqi-IYNHldKEhCH' },
-  { name: 'Plush Pepes', floor: 6500, bonus: 1000, addr: 'EQBG-g6ahkAUGWpefWbx-D_9sQ8oWbvy6puuq78U2c4NUDFS' }
+  { name: 'Chill Flames', floor: 3.8 },
+  { name: 'Pool Floats', floor: 5.2 },
+  { name: 'Vice Creams', floor: 5.2 },
+  { name: 'Наборы настроения', floor: 5.7 },
+  { name: 'Stellar Rockets', floor: 6.0 },
+  { name: 'Домашние торты', floor: 6.1 },
+  { name: 'Clover Pins', floor: 6.3 },
+  { name: 'Moon Pendants', floor: 6.6 },
+  { name: 'Spring Baskets', floor: 6.9 },
+  { name: 'Liberty Figures', floor: 7.0 },
+  { name: 'Snoop Doggs', floor: 7.2 },
+  { name: 'Swag Bags', floor: 7.2 },
+  { name: 'Input Keys', floor: 7.6 },
+  { name: 'Light Swords', floor: 7.7 },
+  { name: 'Myth Masks', floor: 9.6 },
+  { name: 'Злые глаза', floor: 10.2 },
+  { name: 'Hanging Stars', floor: 11.5 },
+  { name: 'Record Players', floor: 15.2 },
+  { name: 'Хрустальные шары', floor: 16.1 },
+  { name: 'Lucky Lockets', floor: 16.5 },
+  { name: 'Snoop Cigars', floor: 19.3 },
+  { name: 'UFC Strikes', floor: 21.0 },
+  { name: 'Редкие птицы', floor: 32.2 },
+  { name: 'Bling Binkies', floor: 32.3 },
+  { name: 'Вечные розы', floor: 34.0 },
+  { name: 'Electric Skulls', floor: 36.6 },
+  { name: 'Игрушечные медведи', floor: 43.0 },
+  { name: 'Diamond Rings', floor: 45.0 },
+  { name: 'Voodoo Dolls', floor: 48.4 },
+  { name: 'Винтажные сигары', floor: 50.0 },
+  { name: 'Bonded Rings', floor: 52.2 },
+  { name: 'Kissed Frogs', floor: 54.9 },
+  { name: 'Острые языки', floor: 56.7 },
+  { name: 'Swiss Watches', floor: 71.9 },
+  { name: 'Gem Signets', floor: 79.0 },
+  { name: 'Ion Gems', floor: 89.6 },
+  { name: 'Low Riders', floor: 95.8 },
+  { name: 'Loot Bags', floor: 151.0 },
+  { name: 'Браслеты из гвоздей', floor: 152.9 },
+  { name: 'Westside Signs', floor: 152.9 },
+  { name: 'Astral Shards', floor: 154.8 },
+  { name: 'Хриплые лошади', floor: 186.0 },
+  { name: 'Героические шлемы', floor: 206.0 },
+  { name: 'Scared Cats', floor: 279.1 },
+  { name: 'Precious Peaches', floor: 304.7 },
+  { name: 'Капсулы Дурова', floor: 423.0 },
+  { name: 'Собаки сопротивления', floor: 515.1 },
+  { name: 'Plush Pepes', floor: 6500.0 }
 ];
-
-for (let k = GIFT_CATALOG.length + 1; k <= 126; k++) {
-  const rankIdx = k - 1;
-  const bonus = Math.min(1000, Math.round(5 * Math.pow(1000 / 5, rankIdx / 125)));
-  const floor = Number((3.5 * Math.pow(1.06, rankIdx)).toFixed(1));
-  GIFT_CATALOG.push({
-    name: 'Gift Collection #' + k,
-    floor: floor,
-    bonus: bonus,
-    addr: 'EQ' + String(k).padStart(46, '0')
-  });
-}
 
 const MAX_CG_CELLS = 6;
 const BASE_RATE = 0.0001;
-const CARDGIRLS_BURN_PCT = 5;
 
-const LS = 'cardgems_v7';
+const LS = 'cardgems_v8';
 let state = JSON.parse(localStorage.getItem(LS) || JSON.stringify({
   points: 0, totalFarmRuns: 0, rpsWins: 0, rpsTotal: 0,
   firstSeen: null, lastVisit: null, streak: 1, transferred: [],
@@ -823,7 +772,7 @@ function saveState() { localStorage.setItem(LS, JSON.stringify(state)); }
 let nftCount = 0;
 let walletItems = [];
 let myWalletAddr = null;
-let collectionExpanded = false;
+let collectionExpanded = true;
 
 function getConnectedAddress() {
   return myWalletAddr ||
@@ -839,12 +788,25 @@ function isWalletConnected() {
   );
 }
 
-function burnDurationMs(pct) {
-  if (pct >= 100) return 24 * 60 * 60 * 1000;
-  if (pct >= 25) return 12 * 60 * 60 * 1000;
-  if (pct >= 5) return 4 * 60 * 60 * 1000;
-  if (pct >= 1) return 1 * 60 * 60 * 1000;
-  return 30 * 60 * 1000;
+/* Метрика по floor-цене (TON): буст и длительность горения */
+function nftFloorPrice(it) {
+  if (isCardGirlsItem(it)) return 5.0;
+  const coll = ((it && it.collection && it.collection.name) || (it && it.metadata && it.metadata.name) || '').trim();
+  const g = matchCatalog(coll);
+  return g ? g.floor : 3.5;
+}
+function estimateBurnPct(it) {
+  const floor = nftFloorPrice(it);
+  const raw = 2.2 + Math.pow(Math.max(0.5, floor), 0.72) * 1.45;
+  return Math.min(250, Math.round(raw * 10) / 10);
+}
+function burnDurationMsByFloor(floor, x2) {
+  let baseHours = 2;
+  if (floor >= 200) baseHours = 24;
+  else if (floor >= 50) baseHours = 12;
+  else if (floor >= 10) baseHours = 6;
+  const mult = x2 ? 1.5 : 1;
+  return Math.round(baseHours * mult * 60 * 60 * 1000);
 }
 function fmtDuration(ms) {
   const mins = Math.max(1, Math.round(ms / 60000));
@@ -899,7 +861,7 @@ function toast(text) {
   t.classList.add('show');
   t.classList.toggle('toast-long', text.length > 44);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
 }
 
 function trackVisit() {
@@ -956,21 +918,6 @@ function isVerifiedBurnableNft(it) {
   return !isScamNft(it);
 }
 
-function nftFloorPrice(it) {
-  if (isCardGirlsItem(it)) return 5;
-  const coll = (it && it.collection && it.collection.name) || (it && it.metadata && it.metadata.name) || '';
-  const g = matchCatalog(coll);
-  return g ? g.floor : 3.5;
-}
-function estimateBurnPct(it) {
-  const coll = (it && it.collection && it.collection.name) || (it && it.metadata && it.metadata.name) || '';
-  const g = matchCatalog(coll);
-  if (g) return g.bonus;
-  if (isCardGirlsItem(it)) return CARDGIRLS_BURN_PCT;
-  const floor = nftFloorPrice(it);
-  return Math.max(1, Math.round(floor * 1.4 * 10) / 10);
-}
-
 function extractCardNumber(it, indexFallback) {
   const name = (it && it.metadata && it.metadata.name) || '';
   const m = name.match(/#?\s*0*(\d{1,5})\s*$/);
@@ -983,23 +930,43 @@ function extractCardNumber(it, indexFallback) {
 
 function fetchWithTimeout(url, ms) {
   const ctrl = new AbortController();
-  const id = setTimeout(() => ctrl.abort(), ms || 10000);
+  const id = setTimeout(() => ctrl.abort(), ms || 12000);
   return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(id));
 }
+
 async function fetchAllNfts(address) {
-  const res = await fetchWithTimeout(TON_API_BASE + '/accounts/' + address + '/nfts?limit=1000');
-  if (!res.ok) throw new Error('TON API error');
-  const data = await res.json();
-  return (data.nft_items || []).filter(it => !isScamNft(it));
+  const all = [];
+  let offset = 0;
+  const limit = 100;
+  for (let page = 0; page < 15; page++) {
+    const res = await fetchWithTimeout(`${TON_API_BASE}/accounts/${encodeURIComponent(address)}/nfts?limit=${limit}&offset=${offset}`);
+    if (!res.ok) throw new Error('TON API error');
+    const data = await res.json();
+    const batch = Array.isArray(data.nft_items) ? data.nft_items : [];
+    if (!batch.length) break;
+    all.push(...batch);
+    if (batch.length < limit) break;
+    offset += batch.length;
+  }
+  const seen = new Set();
+  return all.filter(it => {
+    if (!it || isScamNft(it)) return false;
+    const key = it.address || JSON.stringify(it.metadata || {});
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
+
 async function checkNFTOwnership(address) {
-  const url = TON_API_BASE + '/accounts/' + address + '/nfts?collection=' + COLLECTION_ADDRESS + '&limit=1000';
+  const url = `${TON_API_BASE}/accounts/${encodeURIComponent(address)}/nfts?collection=${encodeURIComponent(COLLECTION_ADDRESS)}&limit=100`;
   const res = await fetchWithTimeout(url);
   if (!res.ok) throw new Error('TON API error');
   const data = await res.json();
   const items = (data.nft_items || []).filter(it => !isScamNft(it));
-  return { hasNFT: items.length > 0, items: items };
+  return { hasNFT: items.length > 0, items };
 }
+
 function normalizeImgUrl(u) {
   if (!u || typeof u !== 'string') return null;
   let s = u.trim();
@@ -1010,11 +977,14 @@ function normalizeImgUrl(u) {
   if (s.startsWith('https://') || s.startsWith('http://')) return s;
   return null;
 }
+
 function getNftImageList(meta, item) {
   const m = meta || {};
   const col = (item && item.collection) || {};
   const raw = [];
-  if (m.previews && typeof m.previews === 'object') {
+  if (Array.isArray(m.previews)) {
+    m.previews.forEach(p => { if (p && p.url) raw.push(p.url); });
+  } else if (m.previews && typeof m.previews === 'object') {
     ['600x600', '450x450', '1500x1500', '1000x1000', '150x150', '100x100'].forEach(sz => {
       if (m.previews[sz]) raw.push(m.previews[sz]);
     });
@@ -1027,17 +997,19 @@ function getNftImageList(meta, item) {
     if (clean && !out.includes(clean)) {
       out.push(clean);
       if (clean.startsWith('https://') || clean.startsWith('http://')) {
-        const proxied = 'https://wsrv.nl/?url=' + encodeURIComponent(clean) + '&w=300&h=300&fit=cover';
+        const proxied = 'https://wsrv.nl/?url=' + encodeURIComponent(clean) + '&w=320&h=320&fit=cover';
         if (!out.includes(proxied)) out.push(proxied);
       }
     }
   }
   return out;
 }
+
 function pickNftImage(meta, item) {
   const list = getNftImageList(meta, item);
   return list.length ? list[0] : null;
 }
+
 window.onNftImgError = function(imgEl) {
   try {
     const list = JSON.parse(decodeURIComponent(imgEl.dataset.fallbacks || '[]'));
@@ -1062,14 +1034,27 @@ function loadTonWeb() {
     document.head.appendChild(s);
   });
 }
+
 function toFriendlyTonAddress(rawOrFriendly) {
-  if (!rawOrFriendly || !window.TonWeb) return rawOrFriendly;
-  const addr = new TonWeb.utils.Address(String(rawOrFriendly).trim());
-  return addr.toString(true, true, false);
+  const clean = String(rawOrFriendly || '').trim();
+  if (!clean) throw new Error('Пустой адрес TON');
+  if (!window.TonWeb) throw new Error('TonWeb не загружен');
+  const addr = new TonWeb.utils.Address(clean);
+  const friendly = addr.toString(true, true, false);
+  if (!friendly || friendly.length !== 48) {
+    throw new Error('Некорректный адрес TON (ожидается 48 символов)');
+  }
+  return friendly;
 }
-async function sendNftToProjectAddress(nftAddress, destAddress, pct, x2, label, onSuccess) {
-  if (!isWalletConnected() || !tonConnectUI) { toast('Сначала подключи кошелёк'); return; }
-  const senderRaw = getConnectedAddress();
+
+async function sendNftToProjectAddress(nftAddress, destAddress, pct, floorTon, x2, label, onSuccess) {
+  if (!tonConnectUI) { toast('Модуль кошелька не инициализирован'); return; }
+  if (!tonConnectUI.connected && !tonConnectUI.wallet) {
+    toast('Подключи кошелёк для отправки транзакции');
+    try { await tonConnectUI.openModal(); } catch (_) {}
+    if (!tonConnectUI.connected && !tonConnectUI.wallet) return;
+  }
+  const senderRaw = (tonConnectUI.wallet && tonConnectUI.wallet.account && tonConnectUI.wallet.account.address) || getConnectedAddress();
   if (!senderRaw) { toast('Адрес кошелька не определён'); return; }
   try { await loadTonWeb(); } catch (e) { toast('TonWeb не загрузился — попробуй ещё раз'); return; }
   try {
@@ -1096,7 +1081,7 @@ async function sendNftToProjectAddress(nftAddress, destAddress, pct, x2, label, 
   } catch (e) {
     console.error('sendNftToProjectAddress error:', e);
     const msg = (e && (e.message || e.errorMessage)) || '';
-    toast(msg ? 'Ошибка перевода: ' + msg : 'Транзакция отменена или не подтверждена');
+    toast('Ошибка перевода: ' + (msg || 'транзакция отменена'));
   }
 }
 
@@ -1151,13 +1136,9 @@ function renderBonfireCells() {
 function updateFireStage() {
   const stage = document.getElementById('bf-stage');
   const line = document.getElementById('gems-line');
-  const hudLeft = document.getElementById('hud-fire-left');
-  const hudMin = document.getElementById('hud-gems-min');
   if (!stage) return;
   const until = fireActiveUntil();
   const rem = Math.max(0, until - Date.now());
-  if (hudLeft) hudLeft.textContent = rem > 0 ? fmtTime(rem) : '0ч 00м 00с';
-  if (hudMin) hudMin.textContent = ratePerSecond().toFixed(4);
   if (stage.classList.contains('ignite')) return;
   if (rem > 0) {
     stage.classList.remove('ashes');
@@ -1185,18 +1166,17 @@ function animateIgnite() {
   }, 2300);
 }
 
-function registerBurn(pct, x2, label) {
+function registerBurn(pct, floorTon, x2, label) {
   const effPct = x2 ? pct * 2 : pct;
-  const dur = burnDurationMs(effPct);
+  const dur = burnDurationMsByFloor(floorTon, x2);
   const now = Date.now();
   state.bonfireBurns = state.bonfireBurns || [];
-  state.bonfireBurns.push({ ts: now, expiresAt: now + dur, pct: pct, x2: !!x2 });
+  state.bonfireBurns.push({ ts: now, expiresAt: now + dur, pct: pct, floor: floorTon, x2: !!x2 });
   state.totalBurned = (state.totalBurned || 0) + 1;
   saveState();
   animateIgnite();
   renderBonfireCells();
   renderProfileStats();
-  renderBurnNftGrid();
   toast((x2 ? '🔥×2 ' : '🔥 ') + (label ? label + ': ' : '') + '+' + fmtPct(effPct) + ' (' + fmtDuration(dur) + ')');
 }
 
@@ -1235,9 +1215,10 @@ document.getElementById('burn-nft-close').addEventListener('click', closeBurnNft
 
 function openBurnDestinationModal(it) {
   const name = (it.metadata && it.metadata.name) || 'NFT';
+  const floorTon = nftFloorPrice(it);
   const pct = estimateBurnPct(it);
-  const durFair = fmtDuration(burnDurationMs(pct));
-  const durX2 = fmtDuration(burnDurationMs(pct * 2));
+  const durFair = fmtDuration(burnDurationMsByFloor(floorTon, false));
+  const durX2 = fmtDuration(burnDurationMsByFloor(floorTon, true));
   const gm = document.getElementById('gm-body');
   const gmt = document.querySelector('#gift-modal .title');
   if (!gm || !gmt) return;
@@ -1246,7 +1227,7 @@ function openBurnDestinationModal(it) {
 
   const info = document.createElement('div');
   info.style.cssText = 'font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.45;';
-  info.textContent = 'Выбери кошелёк для сжигания:';
+  info.textContent = 'Floor: ~' + floorTon.toFixed(1) + ' TON · Выбери кошелёк для сжигания:';
   gm.appendChild(info);
 
   const btnFair = document.createElement('button');
@@ -1259,7 +1240,7 @@ function openBurnDestinationModal(it) {
   btnFair.addEventListener('click', () => {
     document.getElementById('gift-modal').classList.remove('open');
     closeProfile();
-    sendNftToProjectAddress(it.address, FAIR_BURN_ADDRESS, pct, false, name, () => registerBurn(pct, false, name));
+    sendNftToProjectAddress(it.address, FAIR_BURN_ADDRESS, pct, floorTon, false, name, () => registerBurn(pct, floorTon, false, name));
   });
 
   const btnDonate = document.createElement('button');
@@ -1271,7 +1252,7 @@ function openBurnDestinationModal(it) {
   btnDonate.addEventListener('click', () => {
     document.getElementById('gift-modal').classList.remove('open');
     closeProfile();
-    sendNftToProjectAddress(it.address, BURN_ADDRESS, pct, true, name, () => registerBurn(pct, true, name));
+    sendNftToProjectAddress(it.address, BURN_ADDRESS, pct, floorTon, true, name, () => registerBurn(pct, floorTon, true, name));
   });
 
   gm.appendChild(btnFair);
@@ -1283,7 +1264,6 @@ function openBurnDestinationModal(it) {
 /* ================= ПРОФИЛЬ ================= */
 function openProfile() {
   document.getElementById('profile-overlay').classList.add('open');
-  updateFireStage();
   renderProfileStats();
   renderCollectionGrid();
   renderRefData();
@@ -1336,8 +1316,7 @@ function renderCollectionGrid() {
   items.forEach(it => { it.__cg = isCardGirlsItem(it); });
   items.sort((a, b) => {
     if (a.__cg !== b.__cg) return a.__cg ? -1 : 1;
-    const fa = nftFloorPrice(a), fb = nftFloorPrice(b);
-    return fa - fb;
+    return nftFloorPrice(a) - nftFloorPrice(b);
   });
   if (subEl && isWalletConnected()) {
     subEl.textContent = items.length + ' ' + cardWord(items.length) + ' в кошельке (нажми на карточку, чтобы сжечь)';
@@ -1356,8 +1335,9 @@ function renderCollectionGrid() {
     const name = (it.metadata && it.metadata.name) || 'NFT';
     const onMine = (state.mineSlots || []).indexOf(it.address) !== -1;
     const onAvatar = state.avatarItem === it.address;
+    const floorTon = nftFloorPrice(it);
     const pct = estimateBurnPct(it);
-    const durStr = fmtDuration(burnDurationMs(pct));
+    const durStr = fmtDuration(burnDurationMsByFloor(floorTon, false));
     const el = document.createElement('div');
     el.className = 'col-item';
     el.innerHTML =
