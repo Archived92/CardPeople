@@ -258,7 +258,7 @@
       text-shadow: 0 0 8px rgba(0, 229, 255, .55);
     }
 
-    /* Увеличенный камин + рождественское заполнение пространства до футера */
+    /* Киберпанк-камин и заполнение сцены до футера */
     .hearth-bottom-group {
       position: relative;
       width: 100%;
@@ -268,42 +268,38 @@
       padding: 6px 6px 2px;
       border-radius: 16px;
       background:
-        radial-gradient(circle at 50% 56%, rgba(255, 42, 133, .22), rgba(255, 158, 0, .12) 42%, transparent 72%),
-        radial-gradient(circle at 16% 24%, rgba(0, 229, 255, .14), transparent 45%),
-        radial-gradient(circle at 84% 28%, rgba(255, 42, 133, .16), transparent 45%),
-        linear-gradient(180deg, rgba(16, 12, 28, .65), rgba(8, 10, 20, .88));
-      border: 1px solid rgba(255, 42, 133, .28);
-      box-shadow: inset 0 0 24px rgba(0, 229, 255, .08);
+        radial-gradient(circle at 50% 54%, rgba(0, 229, 255, .18), rgba(255, 42, 133, .14) 44%, transparent 74%),
+        linear-gradient(180deg, rgba(10, 14, 28, .78), rgba(5, 7, 14, .95));
+      border: 1px solid rgba(0, 229, 255, .3);
+      box-shadow: inset 0 0 28px rgba(255, 42, 133, .12), 0 0 18px rgba(0, 229, 255, .1);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       overflow: hidden;
     }
-    .xmas-snow {
+    .cyber-particles {
       position: absolute; inset: 0; pointer-events: none; z-index: 1;
       background-image:
-        radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,.8), transparent),
-        radial-gradient(2.5px 2.5px at 28% 42%, rgba(255,230,170,.75), transparent),
-        radial-gradient(2px 2px at 47% 14%, rgba(255,255,255,.85), transparent),
-        radial-gradient(2.5px 2.5px at 73% 22%, rgba(255,150,210,.75), transparent),
-        radial-gradient(2px 2px at 88% 48%, rgba(150,245,255,.8), transparent),
-        radial-gradient(2px 2px at 64% 68%, rgba(255,255,255,.7), transparent);
-      animation: snowDrift 5.5s linear infinite;
+        radial-gradient(2px 2px at 14% 22%, rgba(0, 229, 255, .85), transparent),
+        radial-gradient(2.5px 2.5px at 26% 62%, rgba(255, 42, 133, .85), transparent),
+        radial-gradient(2px 2px at 50% 15%, rgba(255, 224, 102, .85), transparent),
+        radial-gradient(2.5px 2.5px at 74% 25%, rgba(0, 229, 255, .85), transparent),
+        radial-gradient(2px 2px at 86% 66%, rgba(255, 42, 133, .85), transparent);
+      animation: cyberFloat 4.8s ease-in-out infinite alternate;
     }
-    @keyframes snowDrift {
-      0% { transform: translateY(-8px); opacity: .75; }
-      50% { opacity: 1; }
-      100% { transform: translateY(10px); opacity: .75; }
+    @keyframes cyberFloat {
+      0% { transform: translateY(-5px); opacity: .65; }
+      100% { transform: translateY(6px); opacity: 1; }
     }
 
     .hearth-box {
-      position: relative; width: 344px; max-width: 100%; margin: auto;
+      position: relative; width: 356px; max-width: 100%; margin: auto;
       padding: 0; cursor: pointer; z-index: 2;
       display: flex; flex-direction: column; align-items: center;
     }
     .hearth-art {
-      position: relative; width: 344px; max-width: 100%; height: 218px;
+      position: relative; width: 356px; max-width: 100%; height: 222px;
       display: flex; align-items: flex-end; justify-content: center;
       pointer-events: none;
     }
@@ -317,7 +313,7 @@
     .hearth-box.ignite .smoke-layer { opacity: .1; }
     .smoke-p {
       position: absolute; bottom: 0; width: 16px; height: 16px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 220, 240, .48), rgba(255, 140, 190, .08) 70%, transparent 100%);
+      background: radial-gradient(circle, rgba(0, 229, 255, .42), rgba(255, 42, 133, .08) 70%, transparent 100%);
       filter: blur(4px);
       animation: smokeRise 3s ease-out infinite;
     }
@@ -333,39 +329,39 @@
     }
 
     .bf-svg-logs {
-      width: 326px; max-width: 100%; height: auto; display: block; margin: 0 auto 6px;
-      filter: drop-shadow(0 0 16px rgba(255, 42, 133, .45)) drop-shadow(0 8px 14px rgba(0,0,0,.85));
+      width: 344px; max-width: 100%; height: auto; display: block; margin: 0 auto 4px;
+      filter: drop-shadow(0 0 18px rgba(0, 229, 255, .38)) drop-shadow(0 8px 16px rgba(0,0,0,.92));
     }
     .ember-glow {
-      animation: emberPulse 1.6s ease-in-out infinite alternate;
+      animation: emberPulse 1.5s ease-in-out infinite alternate;
     }
     @keyframes emberPulse {
+      0% { opacity: .6; }
+      100% { opacity: 1; }
+    }
+    .cyber-neon-pulse {
+      animation: neonHudBlink 2.2s ease-in-out infinite alternate;
+    }
+    @keyframes neonHudBlink {
       0% { opacity: .65; }
       100% { opacity: 1; }
     }
-    .xmas-lights {
-      animation: xmasBlink 1.8s ease-in-out infinite alternate;
-    }
-    @keyframes xmasBlink {
-      0% { opacity: .55; }
-      100% { opacity: 1; }
-    }
 
-    /* Яркое многослойное пламя внутри арки камина */
+    /* Плазменное пламя внутри киберпанк-камина */
     .bf-svg-flames {
       position: absolute; left: 50%; bottom: 26px;
-      width: 96px; height: auto; transform: translateX(-50%) scale(0);
+      width: 98px; height: auto; transform: translateX(-50%) scale(0);
       transform-origin: 50% 94%;
       opacity: 0; pointer-events: none; z-index: 3;
-      filter: drop-shadow(0 0 18px rgba(255, 42, 133, .85)) drop-shadow(0 0 12px rgba(255, 165, 0, .9));
+      filter: drop-shadow(0 0 18px rgba(255, 42, 133, .9)) drop-shadow(0 0 14px rgba(0, 229, 255, .85));
       transition: transform .45s ease, opacity .45s ease;
     }
-    .bf-flame-outer { transform-origin: 50% 92%; animation: cgFlameOuter 1.05s ease-in-out infinite alternate; }
-    .bf-flame-mid { transform-origin: 50% 92%; animation: cgFlameMid .78s ease-in-out infinite alternate; }
-    .bf-flame-inner { transform-origin: 50% 92%; animation: cgFlameInner .58s ease-in-out infinite alternate; }
+    .bf-flame-outer { transform-origin: 50% 92%; animation: cgFlameOuter 1.0s ease-in-out infinite alternate; }
+    .bf-flame-mid { transform-origin: 50% 92%; animation: cgFlameMid .75s ease-in-out infinite alternate; }
+    .bf-flame-inner { transform-origin: 50% 92%; animation: cgFlameInner .55s ease-in-out infinite alternate; }
     @keyframes cgFlameOuter {
       0% { transform: rotate(-3deg) scale(1, .95); }
-      100% { transform: rotate(3deg) scale(1.06, 1.07); }
+      100% { transform: rotate(3deg) scale(1.06, 1.08); }
     }
     @keyframes cgFlameMid {
       0% { transform: rotate(2.5deg) scale(.96, 1.03); }
@@ -391,7 +387,7 @@
     .hearth-box.burning.low-flame .bf-svg-flames {
       opacity: .9;
       transform: translateX(-50%) scale(.68);
-      filter: drop-shadow(0 0 10px rgba(255,100,0,.7));
+      filter: drop-shadow(0 0 10px rgba(0, 229, 255, .75));
     }
 
     .bf-plus {
@@ -399,9 +395,9 @@
       width: 36px; height: 36px; border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
       font-size: 20px; font-weight: 900; color: #fff;
-      background: linear-gradient(135deg, var(--pink), var(--amber));
-      border: 1.5px solid rgba(0,229,255,.8);
-      box-shadow: 0 0 18px rgba(255,42,133,.65), 0 0 12px rgba(0,229,255,.45), 0 4px 10px rgba(0,0,0,.65);
+      background: linear-gradient(135deg, var(--pink), var(--cyan));
+      border: 1.5px solid rgba(255,255,255,.75);
+      box-shadow: 0 0 18px rgba(255,42,133,.7), 0 0 14px rgba(0,229,255,.55), 0 4px 10px rgba(0,0,0,.7);
       cursor: pointer; transition: transform .12s ease;
     }
     .bf-plus:active { transform: translateX(-50%) scale(.92); }
@@ -612,8 +608,8 @@
     <div class="cg-grid-2x3" id="cg-grid-2x3"></div>
 
     <div class="hearth-bottom-group">
-      <div class="xmas-snow" aria-hidden="true"></div>
-      <div class="hearth-box ashes" id="bf-stage" title="Камин">
+      <div class="cyber-particles" aria-hidden="true"></div>
+      <div class="hearth-box ashes" id="bf-stage" title="Киберпанк-камин">
         <div class="hearth-art">
           <div class="smoke-layer" id="smoke-layer" aria-hidden="true">
             <span class="smoke-p"></span>
@@ -623,63 +619,78 @@
           </div>
           <svg class="bf-svg-flames" viewBox="0 0 140 150" aria-hidden="true">
             <g class="bf-flame-outer">
-              <path fill="#ff2a85" stroke="#2c0918" stroke-width="2.5" d="M70 6C85 28 100 44 98 65c10-6 16-17 19-30 7 18 10 37 4 57-5 15-15 28-28 38-9 7-23 11-36 11-17 0-32-8-40-21-11-16-10-40 1-58 4-7 10-13 14-17 0 12 4 20 12 24-3-24 6-49 26-71z"/>
+              <path fill="#ff2a85" d="M70 6C85 28 100 44 98 65c10-6 16-17 19-30 7 18 10 37 4 57-5 15-15 28-28 38-9 7-23 11-36 11-17 0-32-8-40-21-11-16-10-40 1-58 4-7 10-13 14-17 0 12 4 20 12 24-3-24 6-49 26-71z"/>
             </g>
             <g class="bf-flame-mid">
-              <path fill="#ff7b00" stroke="#4a1600" stroke-width="2" d="M70 30c9 18 18 30 16 47 7-5 13-13 15-22 5 13 7 28 2 43-4 12-13 21-24 29-7 5-17 8-28 8-13 0-24-6-30-15-8-12-7-29 2-42 3-5 7-9 10-13 0 9 3 15 9 18-2-17 5-36 20-52z"/>
+              <path fill="#00e5ff" d="M70 30c9 18 18 30 16 47 7-5 13-13 15-22 5 13 7 28 2 43-4 12-13 21-24 29-7 5-17 8-28 8-13 0-24-6-30-15-8-12-7-29 2-42 3-5 7-9 10-13 0 9 3 15 9 18-2-17 5-36 20-52z"/>
             </g>
             <g class="bf-flame-inner">
               <path fill="#ffe156" d="M70 56c6 13 12 22 11 33 5-4 9-9 11-16 3 10 4 20 1 30-3 9-9 15-17 20-5 3-12 6-20 6-9 0-16-4-21-11-5-9-4-21 2-30 2-4 5-7 7-9 0 6 2 11 6 13-1-12 4-25 15-37z"/>
             </g>
           </svg>
-          <!-- Яркий анимированный камин в стиле аниме-скетча с рождественскими деталями -->
-          <svg class="bf-svg-logs" viewBox="0 0 320 176" aria-hidden="true">
-            <!-- Рождественская ёлочка и гирлянды за камином -->
-            <g class="xmas-lights">
-              <circle cx="24" cy="36" r="3.5" fill="#ff2a85"/>
-              <circle cx="52" cy="22" r="3" fill="#00e5ff"/>
-              <circle cx="268" cy="22" r="3" fill="#ffe156"/>
-              <circle cx="296" cy="36" r="3.5" fill="#ff2a85"/>
-              <circle cx="282" cy="68" r="3" fill="#00e5ff"/>
-              <circle cx="38" cy="68" r="3" fill="#ffe156"/>
+          <!-- Высокотехнологичный киберпанк-камин -->
+          <svg class="bf-svg-logs" viewBox="0 0 340 184" aria-hidden="true">
+            <defs>
+              <linearGradient id="cyberMetal" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1b2238"/>
+                <stop offset="50%" stop-color="#0f1424"/>
+                <stop offset="100%" stop-color="#1e1530"/>
+              </linearGradient>
+              <linearGradient id="cyberHearthBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#070912"/>
+                <stop offset="60%" stop-color="#1b0a1e"/>
+                <stop offset="100%" stop-color="#380c28"/>
+              </linearGradient>
+              <linearGradient id="neonTrim" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#00e5ff"/>
+                <stop offset="50%" stop-color="#ff2a85"/>
+                <stop offset="100%" stop-color="#00e5ff"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Задние неоновые пилоны и голо-кольцо -->
+            <circle cx="170" cy="96" r="76" fill="none" stroke="rgba(0,229,255,.16)" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <circle cx="170" cy="96" r="64" fill="none" stroke="rgba(255,42,133,.2)" stroke-width="1.5"/>
+
+            <!-- Верхний карниз с неоновой полосой -->
+            <polygon points="26,24 314,24 302,42 38,42" fill="url(#cyberMetal)" stroke="#00e5ff" stroke-width="2"/>
+            <rect x="38" y="42" width="264" height="8" fill="#101526" stroke="#ff2a85" stroke-width="1.6"/>
+            <line x1="48" y1="32" x2="292" y2="32" stroke="url(#neonTrim)" stroke-width="2.5"/>
+
+            <!-- Боковые титановые колонны с вентиляцией -->
+            <polygon points="44,50 86,50 86,156 38,156" fill="url(#cyberMetal)" stroke="#00e5ff" stroke-width="1.8"/>
+            <polygon points="254,50 296,50 302,156 254,156" fill="url(#cyberMetal)" stroke="#00e5ff" stroke-width="1.8"/>
+            <!-- Неоновые полосы и решётки на колоннах -->
+            <g class="cyber-neon-pulse">
+              <line x1="56" y1="62" x2="56" y2="144" stroke="#ff2a85" stroke-width="2.5"/>
+              <line x1="284" y1="62" x2="284" y2="144" stroke="#ff2a85" stroke-width="2.5"/>
+              <rect x="64" y="68" width="14" height="4" rx="2" fill="#00e5ff"/>
+              <rect x="64" y="80" width="14" height="4" rx="2" fill="#00e5ff"/>
+              <rect x="64" y="92" width="14" height="4" rx="2" fill="#00e5ff"/>
+              <rect x="262" y="68" width="14" height="4" rx="2" fill="#00e5ff"/>
+              <rect x="262" y="80" width="14" height="4" rx="2" fill="#00e5ff"/>
+              <rect x="262" y="92" width="14" height="4" rx="2" fill="#00e5ff"/>
             </g>
-            <polygon points="282,42 262,84 302,84" fill="#176b3a" stroke="#11131a" stroke-width="2.4" stroke-linejoin="round"/>
-            <polygon points="282,62 256,112 308,112" fill="#1f8a4c" stroke="#11131a" stroke-width="2.4" stroke-linejoin="round"/>
-            <rect x="277" y="112" width="10" height="12" fill="#6b3e26" stroke="#11131a" stroke-width="2"/>
 
-            <!-- Верхняя каминная полка -->
-            <polygon points="34,32 286,32 276,46 44,46" fill="#f5b971" stroke="#11131a" stroke-width="2.8" stroke-linejoin="round"/>
-            <rect x="44" y="46" width="232" height="10" fill="#e08938" stroke="#11131a" stroke-width="2.8"/>
+            <!-- Центральный портал камина -->
+            <rect x="86" y="50" width="168" height="106" fill="#0b0e19" stroke="#283554" stroke-width="1.8"/>
+            <!-- Шестиугольная кибер-топка -->
+            <polygon points="104,156 104,96 128,68 212,68 236,96 236,156" fill="url(#cyberHearthBg)" stroke="#ff2a85" stroke-width="2.6"/>
+            <polygon points="110,156 110,99 131,74 209,74 230,99 230,156" fill="none" stroke="#00e5ff" stroke-width="1.4" opacity=".85"/>
 
-            <!-- Боковые колонны и каменный фасад -->
-            <rect x="52" y="56" width="38" height="96" fill="#f3be82" stroke="#11131a" stroke-width="2.8"/>
-            <rect x="230" y="56" width="38" height="96" fill="#f3be82" stroke="#11131a" stroke-width="2.8"/>
-            <rect x="90" y="56" width="140" height="96" fill="#e6a865" stroke="#11131a" stroke-width="2.8"/>
-
-            <!-- Линии каменной кладки -->
-            <path d="M52 80h38M52 104h38M52 128h38M230 80h38M230 104h38M230 128h38M90 84h26M196 84h34" stroke="#11131a" stroke-width="2.2"/>
-
-            <!-- Арка и тёмно-алый задник топки -->
-            <path fill="#9e1424" stroke="#11131a" stroke-width="2.8" d="M112 152V104c0-26 15-42 48-42s48 16 48 42v48H112z"/>
-            <path fill="none" stroke="#f7cb94" stroke-width="7" d="M108 152V102c0-28 17-44 52-44s52 16 52 44v50"/>
-            <path fill="none" stroke="#11131a" stroke-width="2.6" d="M104 152V101c0-30 19-47 56-47s56 17 56 47v51"/>
-
-            <!-- Тлеющие угли и поленья -->
+            <!-- Энерго-ядра и кристаллы внутри топки -->
             <g class="ember-glow">
-              <ellipse cx="160" cy="140" rx="34" ry="8" fill="rgba(255, 62, 128, .45)"/>
-              <circle cx="144" cy="137" r="3" fill="#ff2a85"/>
-              <circle cx="160" cy="135" r="3.4" fill="#ffe156"/>
-              <circle cx="176" cy="138" r="3" fill="#ff7b00"/>
+              <ellipse cx="170" cy="144" rx="44" ry="9" fill="rgba(0, 229, 255, .32)"/>
+              <polygon points="146,148 154,132 162,148" fill="#00e5ff"/>
+              <polygon points="164,148 172,128 180,148" fill="#ff2a85"/>
+              <polygon points="178,148 186,133 194,148" fill="#ffe156"/>
             </g>
-            <g stroke="#11131a" stroke-width="2.4" stroke-linejoin="round">
-              <polygon points="132,144 162,123 169,130 139,150" fill="#8c4622"/>
-              <polygon points="188,144 158,123 151,130 181,150" fill="#a8562b"/>
-              <rect x="136" y="142" width="48" height="7" rx="3" fill="#3a2838"/>
-            </g>
+            <!-- Титановая решётка плазмо-горелки -->
+            <rect x="128" y="146" width="84" height="6" rx="2" fill="#1b243b" stroke="#00e5ff" stroke-width="1.4"/>
 
-            <!-- Нижняя каменная ступень -->
-            <polygon points="32,152 288,152 294,164 26,164" fill="#f5be82" stroke="#11131a" stroke-width="2.8" stroke-linejoin="round"/>
-            <rect x="26" y="164" width="268" height="8" rx="2" fill="#d98236" stroke="#11131a" stroke-width="2.8"/>
+            <!-- Нижний подиум -->
+            <polygon points="24,156 316,156 324,168 16,168" fill="url(#cyberMetal)" stroke="#00e5ff" stroke-width="2"/>
+            <rect x="16" y="168" width="308" height="8" rx="2" fill="#090c16" stroke="#ff2a85" stroke-width="1.8"/>
           </svg>
         </div>
         <div class="bf-plus" id="bf-plus" title="Подкинуть NFT в камин">+</div>
@@ -765,7 +776,7 @@
       <span class="sub-x2-badge" style="background:linear-gradient(135deg,var(--cyan),#4895ef);color:#04121e;">Fair</span>
       <div class="bca-name">Fair TON wallet</div>
       <div class="bca-note">Сжигание NFT честно: без множителя. Буст и время зависят от floor-цены NFT.</div>
-      <div class="bca-addr">EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c</div>
+      <div class="bca-addr">UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ</div>
     </div>
     <div class="bcm-addr" id="burn-addr-donate">
       <span class="sub-x2-badge">x2</span>
@@ -804,7 +815,7 @@ const COLLECTION_ADDRESS = 'EQD7cU-R2qCwWabTEqGQ_YuJ44-b1RKxvfH1keVM50jYhpk5';
 const COLLECTION_URL = 'https://getgems.io/girls-game';
 const TON_API_BASE = 'https://tonapi.io/v2';
 const BURN_ADDRESS = 'UQCptdQlbLP2jO-MLEdoJi-jaigjRSrhK9REV2b7sFhqQ8QP';
-const FAIR_BURN_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
+const FAIR_BURN_ADDRESS = 'UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ';
 
 const GIFT_CATALOG = [
   { name: 'Chill Flames', floor: 3.8 },
@@ -860,7 +871,7 @@ const GIFT_CATALOG = [
 const MAX_CG_CELLS = 6;
 const BASE_RATE = 0.0001;
 
-const LS = 'cardgems_v12';
+const LS = 'cardgems_v13';
 let state = JSON.parse(localStorage.getItem(LS) || JSON.stringify({
   points: 0, totalFarmRuns: 0, rpsWins: 0, rpsTotal: 0,
   firstSeen: null, lastVisit: null, streak: 1, transferred: [],
@@ -874,6 +885,7 @@ let walletItems = [];
 let cardGirlsItems = [];
 let myWalletAddr = null;
 let collectionExpanded = true;
+const confirmedSbtAddresses = new Set();
 
 function getConnectedAddress() {
   return myWalletAddr ||
@@ -1006,23 +1018,36 @@ function trackVisit() {
 }
 const daysInGame = () => state.firstSeen ? Math.max(1, Math.round((Date.now() - new Date(state.firstSeen).getTime()) / 86400000) + 1) : 1;
 
-/* Полная фильтрация Soulbound / SBT / бейджей-активностей — скрываем в профиле и запрещаем перевод */
+/* Полное исключение Soulbound / SBT / Telegram Apps / TON Showcase / бейджей */
 function isSoulboundNft(it) {
   if (!it) return true;
+  if (it.address && confirmedSbtAddresses.has(it.address)) return true;
+  if (isStrictCardGirlsItem(it)) return false;
+
   if (it.is_soulbound === true || it.soulbound === true || it.non_transferable === true) return true;
   const trust = String(it.trust || '').toLowerCase();
   if (trust === 'soulbound' || trust === 'sbt') return true;
+  if (Array.isArray(it.interfaces) && it.interfaces.some(x => /sbt|soulbound/i.test(String(x)))) return true;
+
   const meta = it.metadata || {};
   if (meta.is_soulbound === true || meta.soulbound === true || meta.non_transferable === true) return true;
   const c = it.collection || {};
-  const label = [
+
+  const fullText = [
     meta.name || '',
     meta.description || '',
     c.name || '',
     c.description || '',
     Array.isArray(meta.attributes) ? meta.attributes.map(a => (a && (a.trait_type || '') + ' ' + (a.value || ''))).join(' ') : ''
   ].join(' ');
-  return /(^|[^a-zа-яё])(sbt|soulbound|соулбанд|badge|бейдж)([^a-zа-яё]|$)|\b(holder|open\s*league|ton\s*showcase|ama\s*сессия)\b/i.test(label);
+
+  if (/(^|[^a-zа-яё])(sbt|soulbound|соулбанд|badge|бейдж)([^a-zа-яё]|$)/i.test(fullText)) return true;
+  if (/\b(holder|open\s*league|ton\s*showcase|telegram\s*apps|collector\s*crypt|gm\s*gm|gm\s*if\s*you|ama\s*сессия|postmark|developer\s*meetup|ton\s*dns|\.ton)\b/i.test(fullText)) return true;
+  if (/TON開発者|ミーティング/i.test(fullText)) return true;
+  if (/^@[a-z0-9_]{3,}$/i.test((meta.name || '').trim())) return true;
+  if ((meta.name || '').trim().toUpperCase() === 'TON' && !c.address) return true;
+
+  return false;
 }
 
 function isScamNft(it) {
@@ -1074,7 +1099,7 @@ async function fetchAllNfts(address) {
   }
   const seen = new Set();
   return all.filter(it => {
-    if (!it || isSoulboundNft(it) || isScamNft(it)) return false;
+    if (!it || !isVerifiedBurnableNft(it)) return false;
     const key = it.address || JSON.stringify(it.metadata || {});
     if (seen.has(key)) return false;
     seen.add(key);
@@ -1087,7 +1112,7 @@ async function checkNFTOwnership(address) {
   const res = await fetchWithTimeout(url);
   if (!res.ok) throw new Error('TON API error');
   const data = await res.json();
-  const items = (data.nft_items || []).filter(it => !isSoulboundNft(it) && !isScamNft(it));
+  const items = (data.nft_items || []).filter(it => !isScamNft(it));
   return { hasNFT: items.length > 0, items };
 }
 
@@ -1169,28 +1194,40 @@ window.onNftImgError = function(imgEl) {
 let hydratingPreviews = false;
 async function hydrateMissingNftPreviews() {
   if (hydratingPreviews || !walletItems || !walletItems.length) return;
-  const missing = walletItems.filter(it => it && isVerifiedBurnableNft(it) && !getNftImageList(it.metadata || {}, it).length);
-  if (!missing.length) return;
+  const targets = walletItems.filter(it => it && it.address && !isStrictCardGirlsItem(it));
+  if (!targets.length) return;
   hydratingPreviews = true;
   let updated = false;
   try {
-    for (const it of missing.slice(0, 24)) {
+    for (const it of targets.slice(0, 30)) {
       try {
         const res = await fetchWithTimeout(`${TON_API_BASE}/nfts/${encodeURIComponent(it.address)}`, 8000);
         if (!res.ok) continue;
         const fresh = await res.json();
-        if (fresh && !isSoulboundNft(fresh) && (Array.isArray(fresh.previews) || (fresh.metadata && fresh.metadata.image))) {
-          it.previews = fresh.previews || it.previews;
-          it.metadata = Object.assign({}, it.metadata, fresh.metadata || {});
-          updated = true;
+        if (fresh) {
+          if (isSoulboundNft(fresh) || (Array.isArray(fresh.interfaces) && fresh.interfaces.some(x => /sbt|soulbound/i.test(String(x))))) {
+            confirmedSbtAddresses.add(it.address);
+            updated = true;
+            continue;
+          }
+          if (Array.isArray(fresh.previews) || (fresh.metadata && fresh.metadata.image)) {
+            it.previews = fresh.previews || it.previews;
+            it.metadata = Object.assign({}, it.metadata, fresh.metadata || {});
+            updated = true;
+          }
         }
       } catch (_) {}
     }
   } finally {
     hydratingPreviews = false;
   }
-  if (updated && document.getElementById('profile-overlay').classList.contains('open')) {
-    renderCollectionGrid();
+  if (updated) {
+    walletItems = walletItems.filter(isVerifiedBurnableNft);
+    nftCount = walletItems.length;
+    renderProfileStats();
+    if (document.getElementById('profile-overlay').classList.contains('open')) {
+      renderCollectionGrid();
+    }
   }
 }
 
@@ -1205,16 +1242,20 @@ function loadTonWeb() {
   });
 }
 
-function toFriendlyTonAddress(rawOrFriendly) {
+function toBounceableTonAddress(rawOrFriendly) {
   const clean = String(rawOrFriendly || '').trim();
   if (!clean) throw new Error('Пустой адрес TON');
   if (!window.TonWeb) throw new Error('TonWeb не загружен');
   const addr = new TonWeb.utils.Address(clean);
-  const friendly = addr.toString(true, true, false);
-  if (!friendly || friendly.length !== 48) {
-    throw new Error('Некорректный адрес TON (ожидается 48 символов)');
-  }
-  return friendly;
+  return addr.toString(true, true, true);
+}
+
+function toNonBounceableTonAddress(rawOrFriendly) {
+  const clean = String(rawOrFriendly || '').trim();
+  if (!clean) throw new Error('Пустой адрес TON');
+  if (!window.TonWeb) throw new Error('TonWeb не загружен');
+  const addr = new TonWeb.utils.Address(clean);
+  return addr.toString(true, true, false);
 }
 
 async function sendNftToProjectAddress(nftAddress, destAddress, pct, floorTon, x2, label, onSuccess) {
@@ -1233,9 +1274,9 @@ async function sendNftToProjectAddress(nftAddress, destAddress, pct, floorTon, x
   if (!senderRaw) { toast('Адрес кошелька не определён'); return; }
   try { await loadTonWeb(); } catch (e) { toast('TonWeb не загрузился — попробуй ещё раз'); return; }
   try {
-    const nftFriendly = toFriendlyTonAddress(nftAddress);
-    const destFriendly = toFriendlyTonAddress(destAddress || BURN_ADDRESS);
-    const senderFriendly = toFriendlyTonAddress(senderRaw);
+    const nftFriendly = toBounceableTonAddress(nftAddress);
+    const destFriendly = toNonBounceableTonAddress(destAddress || BURN_ADDRESS);
+    const senderFriendly = toNonBounceableTonAddress(senderRaw);
     toast('Подтверди транзакцию в кошельке…');
     const cell = new TonWeb.boc.Cell();
     cell.bits.writeUint(0x5fcc3d14, 32);
@@ -1243,14 +1284,14 @@ async function sendNftToProjectAddress(nftAddress, destAddress, pct, floorTon, x
     cell.bits.writeAddress(new TonWeb.utils.Address(destFriendly));
     cell.bits.writeAddress(new TonWeb.utils.Address(senderFriendly));
     cell.bits.writeBit(false);
-    cell.bits.writeCoins(new TonWeb.utils.BN('10000000'));
+    cell.bits.writeCoins(new TonWeb.utils.BN('1'));
     cell.bits.writeBit(false);
     const boc = await cell.toBoc();
     const body = TonWeb.utils.bytesToBase64(boc);
     await tonConnectUI.sendTransaction({
       validUntil: Math.floor(Date.now() / 1000) + 600,
       network: '-239',
-      messages: [{ address: nftFriendly, amount: '60000000', payload: body }]
+      messages: [{ address: nftFriendly, amount: '50000000', payload: body }]
     });
     if (typeof onSuccess === 'function') onSuccess();
   } catch (e) {
